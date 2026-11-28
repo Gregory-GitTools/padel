@@ -16,6 +16,20 @@
   .actions button { padding:14px 16px; font-size:16px; }
   .next { padding:16px 20px; font-size:17px; }
   .hint { color:var(--dim); font-size:15.5px; margin-top:8px; line-height:1.45; }
+  .stand .nw { white-space:nowrap; }
+  /* телефон: «пропущено» и «игр» прячем — разница и В-Н-П говорят то же */
+  @media (max-width:520px){ .stand th, .stand td { padding-left:4px; padding-right:4px; } .stand th { letter-spacing:0; }
+    .stand .opt2 { display:none; } }
+  .match .side .p { overflow-wrap:anywhere; }
+  .chart svg { width:100%; height:auto; display:block; }
+  .legend { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .legend button { padding:8px 12px; font-size:15px; border-radius:999px; display:flex; align-items:center; gap:7px; }
+  .legend button i { width:12px; height:12px; border-radius:50%; display:inline-block; }
+  .legend.focus button:not(.on) { opacity:.4; }
+  .gap { display:grid; gap:8px; }
+  .gap div { display:flex; gap:10px; align-items:baseline; padding:10px 12px; border-radius:14px; background:rgba(255,255,255,.05); font-size:16.5px; line-height:1.4; }
+  .gap b { min-width:26px; font-family:Unbounded; color:var(--dim); }
+  .gap span { flex:1; } .gap em { font-style:normal; color:var(--ball); font-weight:800; }
   .champ { text-align:center; font-family:Unbounded; font-size:22px; padding:18px; border-radius:var(--r);
            background:linear-gradient(135deg, rgba(245,197,24,.25), rgba(245,197,24,.05)); border:1px solid rgba(245,197,24,.6); }
 </style>
@@ -66,6 +80,9 @@
     </div>
     <div class="champ hidden" id="champ"></div>
     <div class="box hidden" id="standBox"><h2>Таблица</h2><table class="stand" id="stand"></table></div>
+    <div class="box hidden chart" id="chartBox"><h2>Очки по раундам</h2><div id="chart"></div><div class="legend" id="legend"></div></div>
+    <div class="box hidden" id="gapBox"><h2>Расклад</h2><div class="gap" id="gap"></div>
+      <p class="hint">Сколько очков отделяет от места выше и сколько это за игру до конца турнира.</p></div>
     <div class="box" id="ideasBox"><h2>Ещё форматы и правила счёта</h2><div class="ideas" id="ideas"></div></div>
   </div>
 </div>
@@ -76,17 +93,26 @@ const FORMATS = {
     rules:['Индивидуальный зачёт: каждый играет с каждым в паре ровно один раз и против каждого — ровно два раза.',
            '8 игроков → 7 раундов на 2 кортах. 12 → 11 раундов на 3 кортах, 16 → 15 на 4.',
            'Каждый игрок получает в таблицу столько очков, сколько набрала его пара в матче.',
-           'Место: сумма очков → больше побед → лучше разница.'] },
+           'Место: сумма очков → больше побед → лучше разница.'],
+    tactics:true },
   mexicano:  { name:'Мексикано', sub:'Пары по таблице — сильные с сильными', unit:'Игроков', counts:[4,8,12,16], def:8,
     rules:['Первый раунд — по порядку списка. Дальше пары составляются по текущей таблице.',
            'В каждой четвёрке по таблице: 1-й + 3-й против 2-го + 4-го. Лидеры играют на корте 1.',
            'Следующий раунд появляется, только когда внесены все счета текущего.',
-           'Очки — как в Американо: каждому игроку идёт счёт его пары.'] },
+           'Очки — как в Американо: каждому игроку идёт счёт его пары.'],
+    tactics:true },
   team:      { name:'Командное американо', sub:'Постоянные пары, круговая система', unit:'Пар', counts:[4,6,8], def:4,
     rules:['Пары не меняются весь турнир. Каждая пара играет с каждой по одному разу.',
            '4 пары → 3 раунда на 2 кортах, 6 → 5 раундов на 3 кортах, 8 → 7 раундов на 4 кортах.',
            'Таблица — по парам: сумма очков → победы → разница.'] },
 };
+// тактика для зачёта по очкам (разбор реального турнира: 4 победы дали 5-е место, 2 победы — 4-е)
+const TACTICS = [
+  'Считаются очки, а не победы. Проиграл 3:4 — всё равно унёс 3 очка.',
+  'Разгром 0:8 стоит дороже трёх проигрышей по одному очку. Даже в проигранном матче бейся за каждый мяч.',
+  'Ведёшь — добивай. 8:0 даёт вдвое больше, чем 4:3.',
+  'Очки пары идут обоим: со слабым партнёром — надёжно и без риска, с сильным — помогай ему атаковать.',
+];
 const SCORING = {
   points: { name:'До N очков', sub:'Сумма розыгрышей фиксирована', vals:[16,21,24,32], def:24, unit:'очков',
             rule:n => `Матч — ровно ${n} розыгрышей. Счёт может быть ${Math.ceil(n / 2) + 2}:${Math.floor(n / 2) - 2} или ${n / 2}:${n / 2}, сумма всегда ${n}. Подача — по 4 мяча подряд, по кругу всех четверых. Введите очки одной пары, вторые подставятся сами.` },
@@ -210,6 +236,7 @@ function render() {
   const live = !!T;
   $('setup').classList.toggle('hidden', live);
   ['roundBox', 'standBox'].forEach(id => $(id).classList.toggle('hidden', !live));
+  if (!live) ['chartBox', 'gapBox'].forEach(id => $(id).classList.add('hidden'));
   $('timerBox').classList.toggle('hidden', !live || T.cfg.scoring !== 'time' || finished());
   renderRules();
   if (!live) { $('champ').classList.add('hidden'); return; }
@@ -241,15 +268,74 @@ function render() {
   else { nb.textContent = view < T.rounds.length - 1 ? `К раунду ${view + 2} →` : 'Внесите все счета раунда'; nb.disabled = view >= T.rounds.length - 1; }
   // таблица
   const st = standings();
-  let h = `<tr><th>#</th><th>${T.cfg.format === 'team' ? 'Пара' : 'Игрок'}</th><th>Очки</th><th>И</th><th>В</th><th>Н</th><th>П</th><th>±</th></tr>`;
+  let h = `<tr><th>#</th><th>${T.cfg.format === 'team' ? 'Пара' : 'Игрок'}</th><th>Очки</th><th class="opt2">Проп</th><th>±</th><th class="opt2">И</th><th class="nw">В-Н-П</th><th>%</th></tr>`;
   st.forEach((x, i) => {
     const diff = x.pts - x.ag;
-    h += `<tr class="p${i + 1}"><td class="pl">${i + 1}</td><td>${x.n}</td><td class="big">${x.pts}</td><td>${x.pl}</td><td>${x.w}</td><td>${x.d}</td><td>${x.l}</td><td class="${diff > 0 ? 'pos' : diff < 0 ? 'neg' : ''}">${diff > 0 ? '+' : ''}${diff}</td></tr>`;
+    h += `<tr class="p${i + 1}"><td class="pl">${i + 1}</td><td>${x.n}</td><td class="big">${x.pts}</td><td class="opt2">${x.ag}</td><td class="nw ${diff > 0 ? 'pos' : diff < 0 ? 'neg' : ''}">${diff > 0 ? '+' : ''}${diff}</td><td class="opt2">${x.pl}</td><td class="nw">${x.w}-${x.d}-${x.l}</td><td>${x.pl ? Math.round(x.w / x.pl * 100) : 0}</td></tr>`;
   });
   $('stand').innerHTML = h;
+  renderChart(st); renderGap(st);
   $('champ').classList.toggle('hidden', !finished());
   if (finished()) $('champ').innerHTML = `🏆 Победитель: ${st[0].n} — ${st[0].pts} очков`;
   renderTimer();
+}
+
+// ---------- график и расклад ----------
+const COLORS = ['#d7f205', '#3d8bff', '#ff5a5f', '#7fd3ff', '#f5a524', '#b980ff', '#3ddc97', '#ff8fd0',
+                '#ffffff', '#c47a3c', '#8fa8ff', '#ffd166', '#06d6a0', '#ef476f', '#a0c4ff', '#9b9b9b'];
+let focus = null;
+// накопленные очки каждого после каждого полностью сыгранного раунда
+function timeline() {
+  const sum = T.names.map(() => 0), line = T.names.map(() => [0]);
+  for (const rd of T.rounds) {
+    if (!rd.every(done)) break;
+    for (const m of rd) { m.a.forEach(p => sum[p] += m.sa); m.b.forEach(p => sum[p] += m.sb); }
+    sum.forEach((v, p) => line[p].push(v));
+  }
+  return line;
+}
+function renderChart(st) {
+  const line = timeline(), R = line[0].length - 1;
+  $('chartBox').classList.toggle('hidden', R < 1);
+  if (R < 1) return;
+  const W = 340, H = 200, L = 30, B = 22, top = Math.max(...line.map(l => l[R])) || 1;
+  const X = r => L + r * (W - L - 8) / R, Y = v => H - B - v * (H - B - 10) / top;
+  let g = '';
+  for (let k = 0; k <= 4; k++) { const v = Math.round(top * k / 4), y = Y(v);
+    g += `<line x1="${L}" x2="${W - 8}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.1)"/><text x="${L - 6}" y="${y + 4}" text-anchor="end" fill="#9fb0cc" font-size="11">${v}</text>`; }
+  for (let r = 0; r <= R; r++) g += `<text x="${X(r)}" y="${H - 5}" text-anchor="middle" fill="#9fb0cc" font-size="11">${r ? 'Р' + r : 'Старт'}</text>`;
+  // лидеры рисуются последними — поверх остальных
+  [...st].reverse().forEach(x => {
+    const on = focus === null || focus === x.i;
+    g += `<polyline fill="none" stroke="${COLORS[x.i % COLORS.length]}" stroke-width="${focus === x.i ? 4 : 2.5}" stroke-linejoin="round" opacity="${on ? 1 : .15}"
+      points="${line[x.i].map((v, r) => X(r) + ',' + Y(v)).join(' ')}"/>`;
+  });
+  $('chart').innerHTML = `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
+  $('legend').classList.toggle('focus', focus !== null);
+  $('legend').innerHTML = st.map(x => `<button data-p="${x.i}" class="${focus === x.i ? 'on' : ''}"><i style="background:${COLORS[x.i % COLORS.length]}"></i>${x.n}</button>`).join('');
+}
+$('legend').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; focus = focus === +b.dataset.p ? null : +b.dataset.p; render(); };
+
+const pts = n => n % 10 === 1 && n % 100 !== 11 ? 'очко' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'очка' : 'очков';
+function renderGap(st) {
+  const any = st.some(x => x.pl);
+  $('gapBox').classList.toggle('hidden', !any);
+  if (!any) return;
+  const fin = finished(), N = T.cfg.scoring === 'points' ? T.cfg.val : 0;
+  $('gap').innerHTML = st.map((x, i) => {
+    const rem = T.total - x.pl;
+    let t;
+    if (i === 0) t = fin ? '🏆 Победитель' : `Лидер, отрыв <em>${x.pts - st[1].pts}</em>`;
+    else {
+      const gap = st[i - 1].pts - x.pts;
+      if (gap === 0) t = `Столько же очков, что у ${i}-го, — ниже по победам или разнице`;
+      else if (fin) t = `До ${i}-го места не хватило <em>${gap} ${pts(gap)}</em>`;
+      else t = `До ${i}-го места <em>${gap} ${pts(gap)}</em>` + (rem ? ` — это <em>+${(gap / rem).toFixed(1).replace('.', ',')}</em> за игру к его темпу` : '');
+      // при счёте «до N» видно, когда 1-е место уже не догнать
+      if (!fin && N && x.pts + rem * N < st[0].pts) t += ' · 1-е место уже не догнать';
+    }
+    return `<div><b>${i + 1}</b><span>${x.n}: ${t}</span></div>`;
+  }).join('');
 }
 
 $('roundTabs').onclick = e => { const b = e.target.closest('[data-view]'); if (b) { view = +b.dataset.view; render(); } };
@@ -315,7 +401,8 @@ $('tReset').onclick = () => { resetTimer(); save(); };
 function renderRules() {
   const c = T ? T.cfg : cfg, F = FORMATS[c.format], S = SCORING[c.scoring];
   $('rules').innerHTML = `<h2>${F.name}</h2><ul>${F.rules.map(r => `<li>${r}</li>`).join('')}</ul>
-    <h2>Счёт: ${S.name.replace('N', c.val)}</h2><ul><li>${S.rule(c.val)}</li></ul>`;
+    <h2>Счёт: ${S.name.replace('N', c.val)}</h2><ul><li>${S.rule(c.val)}</li></ul>` +
+    (F.tactics ? `<h2>Тактика</h2><ul>${TACTICS.map(t => `<li>${t}</li>`).join('')}</ul>` : '');
 }
 $('ideas').innerHTML = IDEAS.map(([t, d, k]) => `<div class="idea"><b>${t}</b>${d}<br><em>${k}</em></div>`).join('');
 
