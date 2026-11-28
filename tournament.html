@@ -30,6 +30,11 @@
   .gap div { display:flex; gap:10px; align-items:baseline; padding:10px 12px; border-radius:14px; background:rgba(255,255,255,.05); font-size:16.5px; line-height:1.4; }
   .gap b { min-width:26px; font-family:Unbounded; color:var(--dim); }
   .gap span { flex:1; } .gap em { font-style:normal; color:var(--ball); font-weight:800; }
+  .hist h3 { margin:14px 0 8px; font-size:16px; color:var(--dim); } .hist h3:first-of-type { margin-top:0; }
+  .hist .hm { display:grid; grid-template-columns:1fr auto 1fr; gap:10px; align-items:center; padding:10px 12px; margin-bottom:6px;
+              border-radius:14px; background:rgba(255,255,255,.05); font-size:15.5px; font-weight:700; line-height:1.35; }
+  .hist .hm .r { text-align:right; } .hist .hm .w { color:var(--ball); }
+  .hist .hm b { font-family:Unbounded; font-size:18px; white-space:nowrap; }
   .champ { text-align:center; font-family:Unbounded; font-size:22px; padding:18px; border-radius:var(--r);
            background:linear-gradient(135deg, rgba(245,197,24,.25), rgba(245,197,24,.05)); border:1px solid rgba(245,197,24,.6); }
 </style>
@@ -83,6 +88,7 @@
     <div class="box hidden chart" id="chartBox"><h2>Очки по раундам</h2><div id="chart"></div><div class="legend" id="legend"></div></div>
     <div class="box hidden" id="gapBox"><h2>Расклад</h2><div class="gap" id="gap"></div>
       <p class="hint">Сколько очков отделяет от места выше и сколько это за игру до конца турнира.</p></div>
+    <div class="box hidden hist" id="histBox"><h2>История матчей</h2><div id="hist"></div></div>
     <div class="box" id="ideasBox"><h2>Ещё форматы и правила счёта</h2><div class="ideas" id="ideas"></div></div>
   </div>
 </div>
@@ -236,7 +242,7 @@ function render() {
   const live = !!T;
   $('setup').classList.toggle('hidden', live);
   ['roundBox', 'standBox'].forEach(id => $(id).classList.toggle('hidden', !live));
-  if (!live) ['chartBox', 'gapBox'].forEach(id => $(id).classList.add('hidden'));
+  if (!live) ['chartBox', 'gapBox', 'histBox'].forEach(id => $(id).classList.add('hidden'));
   $('timerBox').classList.toggle('hidden', !live || T.cfg.scoring !== 'time' || finished());
   renderRules();
   if (!live) { $('champ').classList.add('hidden'); return; }
@@ -274,7 +280,7 @@ function render() {
     h += `<tr class="p${i + 1}"><td class="pl">${i + 1}</td><td>${x.n}</td><td class="big">${x.pts}</td><td class="opt2">${x.ag}</td><td class="nw ${diff > 0 ? 'pos' : diff < 0 ? 'neg' : ''}">${diff > 0 ? '+' : ''}${diff}</td><td class="opt2">${x.pl}</td><td class="nw">${x.w}-${x.d}-${x.l}</td><td>${x.pl ? Math.round(x.w / x.pl * 100) : 0}</td></tr>`;
   });
   $('stand').innerHTML = h;
-  renderChart(st); renderGap(st);
+  renderChart(st); renderGap(st); renderHist();
   $('champ').classList.toggle('hidden', !finished());
   if (finished()) $('champ').innerHTML = `🏆 Победитель: ${st[0].n} — ${st[0].pts} очков`;
   renderTimer();
@@ -313,6 +319,19 @@ function renderChart(st) {
   $('chart').innerHTML = `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
   $('legend').classList.toggle('focus', focus !== null);
   $('legend').innerHTML = st.map(x => `<button data-p="${x.i}" class="${focus === x.i ? 'on' : ''}"><i style="background:${COLORS[x.i % COLORS.length]}"></i>${x.n}</button>`).join('');
+}
+// все сыгранные матчи по раундам, как «Match History» в PadelMix
+function renderHist() {
+  const side = ps => ps.map(entName).join('<br>');
+  let h = '';
+  T.rounds.forEach((rd, r) => {
+    const ms = rd.map((m, k) => [m, k]).filter(([m]) => done(m));
+    if (!ms.length) return;
+    h += `<h3>Раунд ${r + 1}</h3>` + ms.map(([m, k]) => `<div class="hm"><span class="${m.sa > m.sb ? 'w' : ''}">${side(m.a)}</span>
+      <b>${m.sa}:${m.sb}</b><span class="r ${m.sb > m.sa ? 'w' : ''}">${side(m.b)}</span></div>`).join('');
+  });
+  $('histBox').classList.toggle('hidden', !h);
+  $('hist').innerHTML = h;
 }
 $('legend').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; focus = focus === +b.dataset.p ? null : +b.dataset.p; render(); };
 
