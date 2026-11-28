@@ -60,7 +60,7 @@
 ### Просто Падел — https://www.youtube.com/channel/UChvWeYjapYz-afKmJkLH-_w
 
 Разборы с тренером на русском, для новичков. Глав в роликах нет — 6 ситуаций набора «Просто Падел» по описаниям:
-[подача](https://youtu.be/I0ARR_SkTuk), [волей](https://youtu.be/EUY9Xom8OGw), [игра от стекла](https://youtu.be/UyfCtjb-YXc), [свеча](https://youtu.be/DhOYYT1D108), [бандеха](https://youtu.be/fFC5aPBGKqU), [бэкхенд](https://youtu.be/w2fdzkhQCYI).
+[волей](https://youtu.be/EUY9Xom8OGw), [игра от стекла](https://youtu.be/UyfCtjb-YXc), [свеча](https://youtu.be/DhOYYT1D108), [бандеха](https://youtu.be/fFC5aPBGKqU), [бэкхенд](https://youtu.be/w2fdzkhQCYI), [ганчо](https://youtu.be/tulpc7IacGo), [бахада](https://youtu.be/5LxsJ1UUvwg).
 Ещё есть: [форхенд](https://youtu.be/YrghDb89glI), [бахада](https://youtu.be/5LxsJ1UUvwg), [ганчо](https://youtu.be/tulpc7IacGo).
 
 ### Padel Chess — https://www.facebook.com/profile.php?id=61586022092935
