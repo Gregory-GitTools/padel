@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08111f">
+<title>Падел — настройки</title>
+<link rel="stylesheet" href="app.css">
+<style>
+  .acts { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:10px; }
+  .acts button { min-height:96px; border-radius:20px; font-size:20px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; }
+  .acts button i { font-style:normal; font-size:34px; line-height:1; }
+  .hint { min-height:26px; margin:0 0 18px; color:var(--ball); font-weight:800; font-size:17px; line-height:1.4; text-align:center; }
+  .row { display:flex; align-items:center; gap:14px; padding:14px 16px; }
+  .row b { flex:1; font-size:19px; }
+  .row button { min-width:120px; min-height:60px; border-radius:16px; font-size:18px; }
+  .row button.on { border-color:var(--ball); color:var(--ball); }
+  h2.sec { margin:26px 0 12px; }
+  .about { padding:18px 16px; font-size:17px; line-height:1.5; color:#d6e0f3; }
+  .about .brand { display:flex; align-items:center; gap:14px; margin-bottom:12px; }
+  .about .brand img { width:64px; height:64px; border-radius:16px; }
+  .about .brand b { display:block; font-family:Unbounded, sans-serif; font-size:22px; color:var(--text); }
+  .about .brand span { color:var(--dim); font-weight:700; }
+  .about p { margin:0 0 10px; }
+  .about .credits { color:var(--dim); font-size:15px; margin:0; }
+  .about a, .src a { color:var(--ball); font-weight:800; text-decoration:none; }
+  .src { display:block; padding:14px 16px; color:inherit; text-decoration:none; }
+  .src b { display:block; font-size:19px; color:var(--ball); }
+  .src span { display:block; margin-top:4px; color:#d6e0f3; font-size:16px; line-height:1.4; }
+  .src small { color:var(--dim); font-weight:800; font-size:14px; }
+</style>
+</head>
+<body>
+<nav class="top">
+  <a class="logo" href="index.html"><span class="dot"></span>ПАДЕЛ</a>
+  <div class="tabs"><a href="rules.html"><span>📜</span>Правила</a><a href="score.html"><span>🎾</span>Счёт</a><a href="ref.html"><span>📚</span>Справка</a><a href="academy.html"><span>🎓</span>Академия</a><a href="training.html"><span>🏃</span>Тренинг</a><a href="tournament.html"><span>🏆</span>Турнир</a></div><script src="menu.js" defer></script><script src="player.js" defer></script><script src="pwa.js" defer></script>
+</nav>
+<main class="page">
+  <section class="hero">
+    <h1>Настройки</h1>
+    <p>Приложение на телефон, ссылка друзьям, голос.</p>
+  </section>
+
+  <div class="acts">
+    <button class="primary" id="install"><i>📲</i>Установить</button>
+    <button id="share"><i>🔗</i>Поделиться</button>
+  </div>
+  <p class="hint" id="hint" aria-live="polite"></p>
+
+  <div class="card row"><b>🔊 Голос</b><button id="voice"></button></div>
+
+  <h2 class="sec">О сайте</h2>
+  <div class="card about">
+    <div class="brand"><img src="icons/icon_192.png" alt=""><div><b>Падел</b><span>Учимся играть: правила, тесты, тренировки</span></div></div>
+    <p>Сайт сделан с помощью ИИ-ассистента Claude.</p>
+    <p>Личный некоммерческий проект: без рекламы, без аналитики, без сбора данных. Прогресс и история видео хранятся только в вашем браузере.</p>
+    <p>Больше — на канале <a href="https://www.youtube.com/@Gregory-Flow" target="_blank" rel="noopener">Gregory Flow</a>.</p>
+    <p class="credits">Шрифты Unbounded и Manrope (Google Fonts), видео — YouTube, голос — синтез речи вашего браузера. Код открыт на <a href="https://github.com/Gregory-GitTools/padel" target="_blank" rel="noopener">GitHub</a>.</p>
+  </div>
+
+  <h2 class="sec">Первоисточники</h2>
+  <div id="srcs"></div>
+</main>
+
+<script src="voice.js"></script>
+<script src="tests.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const SITE = 'https://gregory-gittools.github.io/padel/';
+const hint = t => { $('hint').textContent = t; };
+
+// «Установить»: браузер сам предлагает окно установки; где не умеет — подсказка, как сделать вручную
+function paintInstall() {
+  const b = $('install');
+  if (PadelApp.installed) { b.disabled = true; b.innerHTML = '<i>✅</i>Установлено'; }
+}
+$('install').onclick = async () => {
+  if (PadelApp.prompt) {
+    const p = PadelApp.prompt; PadelApp.prompt = null;
+    p.prompt();
+    const r = await p.userChoice.catch(() => ({}));
+    hint(r.outcome === 'accepted' ? 'Готово — значок появится на экране телефона.' : 'Можно установить позже.');
+  } else if (PadelApp.ios) hint('iPhone: в Safari нажмите «Поделиться» ⬆ → «На экран Домой».');
+  else hint('Меню браузера ⋮ → «Установить приложение» или «Добавить на главный экран».');
+};
+addEventListener('padel-install', paintInstall);
+
+// «Поделиться»: окно телефона (WhatsApp, Telegram…), а на компьютере — ссылка в буфер
+$('share').onclick = async () => {
+  const data = { title:'Падел — учимся играть', text:'Правила, тесты по ситуациям и тренировки по таймеру:', url:SITE };
+  if (navigator.share) { try { await navigator.share(data); } catch (e) {} return; }
+  try { await navigator.clipboard.writeText(SITE); hint('Ссылка скопирована — вставьте в сообщение.'); }
+  catch (e) { hint(SITE); }
+};
+
+function paintVoice() { const b = $('voice'); b.textContent = Voice.on ? 'Вкл' : 'Выкл'; b.classList.toggle('on', Voice.on); }
+$('voice').onclick = () => { Voice.on = !Voice.on; paintVoice(); if (Voice.on) Voice.say('Голос включён'); };
+
+// первоисточники: правила FIP + каналы и сайты, по которым сделаны тесты (оценка — наша)
+const SRC = [
+  { name:'Правила падела FIP', url:'https://www.padelfip.com/wp-content/uploads/2024/11/FIP-Rules-of-Padel.pdf', lang:'EN',
+    note:'Официальные правила Международной федерации падела. По ним проверены «Правила» и «Справка».' },
+  ...CHANNELS,
+];
+$('srcs').innerHTML = SRC.map(c => `<a class="card src" href="${c.url}" target="_blank" rel="noopener">
+  <b>${c.name} ↗</b><small>${c.lang}${c.rate ? ' · ' + '★'.repeat(c.rate) + '☆'.repeat(5 - c.rate) : ''}</small><span>${c.note}</span></a>`).join('');
+
+paintVoice();
+addEventListener('DOMContentLoaded', paintInstall);   // pwa.js грузится с defer — после этого скрипта
+</script>
+</body>
+</html>

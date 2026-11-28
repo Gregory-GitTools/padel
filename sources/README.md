@@ -41,7 +41,7 @@
 - [Как улучшить игру](https://youtu.be/lOhy-DGT7h0) — удержать сетку, свеча, двигай соперника по корту.
 - [Волей](https://youtu.be/l9Ot7symHqU) — позиция, хват, слайс, мяч в тело.
 - [Правила за 5 минут](https://youtu.be/5-p0Ea-Q7O4) — подача, розыгрыш, игра с лёта, счёт.
-- Ещё: [подача](https://youtu.be/irQFXcJgSdo), [смэш](https://youtu.be/0pw5agmdvBM), [слайс за 5 минут](https://youtu.be/slpBX5Npojc), [гайд с нуля](https://youtu.be/kmOHQz0sdvM).
+- Ещё: [смэш](https://youtu.be/0pw5agmdvBM), [слайс за 5 минут](https://youtu.be/slpBX5Npojc), [гайд с нуля](https://youtu.be/kmOHQz0sdvM).
 
 ### Статьи
 

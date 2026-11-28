@@ -411,7 +411,7 @@ const CHANNELS = [
   { name:'Padel Chess', lang:'EN', rate:4, who:'Проверить свою тактику', url:'https://www.padelchess.me/puzzles', 
     note:'Тактические задачки на схеме корта, новая каждый день. Бесплатно в браузере; часть — по подписке.' },
   { name:'Никита Польщиков', lang:'RU', rate:4, who:'Новичкам', url:'https://www.youtube.com/channel/UCrT1LVH0BojxI84c1BYfsdg', q:'np',
-    note:'Тренер на русском: тактика, защита, подача, ошибки новичков. Понятно, с главами.' },
+    note:'Тренер на русском: тактика, защита, стекло, удары сверху, ошибки новичков. Ролики и короткие видео по делу.' },
   { name:'Просто Падел', lang:'RU', rate:3, who:'Совсем новичкам', url:'https://www.youtube.com/channel/UChvWeYjapYz-afKmJkLH-_w', q:'pp',
     note:'Разборы ударов с тренером — для старта. Остальное на канале — влоги с турниров.' },
   { name:'Padel.ru — блог', lang:'RU', rate:3, who:'Новичкам', url:'https://padel.ru/blog/obuchenie/',

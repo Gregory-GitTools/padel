@@ -7,7 +7,7 @@
   const NAV = [
     ['index.html', '🏠', 'Главная'], ['rules.html', '📜', 'Правила'], ['score.html', '🎾', 'Счёт'],
     ['ref.html', '📚', 'Справка'], ['academy.html', '🎓', 'Академия'], ['training.html', '🏃', 'Тренинг'],
-    ['tournament.html', '🏆', 'Турнир'], ['comic.html', '💬', 'Комикс'],
+    ['tournament.html', '🏆', 'Турнир'], ['comic.html', '💬', 'Комикс'], ['settings.html', '⚙️', 'Настройки'],
   ];
   const BTN = 64, GAP = 78, DETENT = 0.7, LABEL_MS = 2000;
   const here = location.pathname.split('/').pop() || 'index.html';
