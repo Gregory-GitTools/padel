@@ -64,12 +64,11 @@
   .legend button i { width:12px; height:12px; border-radius:50%; display:inline-block; }
   .legend.focus button:not(.on) { opacity:.4; }
   .hist h3 { margin:14px 0 8px; font-size:16px; color:var(--dim); }
-  .hm { padding:6px 12px; margin-bottom:8px; border-radius:14px; background:rgba(255,255,255,.05); }
-  .hm .t { display:flex; align-items:center; gap:10px; padding:6px 0; font-size:15.5px; font-weight:700; line-height:1.35; }
-  .hm .t + .t { border-top:1px solid var(--line); }
-  .hm .t span { flex:1; } .hm .t b { font-family:Unbounded; font-size:20px; min-width:34px; text-align:right; }
-  .hm .t small { font-size:12px; color:var(--dim); font-weight:700; min-width:40px; }
-  .hm .w { color:var(--ball); }
+  .hm { display:grid; grid-template-columns:1fr auto auto auto 1fr; gap:4px; align-items:center; padding:9px 8px; margin-bottom:6px;
+        border-radius:14px; background:rgba(255,255,255,.05); font-size:13px; font-weight:700; line-height:1.4; }
+  .hm span { min-width:0; } .hm span s { display:block; text-decoration:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .hm .r { text-align:right; } .hm b { font-family:Unbounded; font-size:17px; min-width:1.2em; text-align:center; }
+  .hm i { font-style:normal; color:var(--dim); font-weight:800; } .hm .w { color:var(--ball); }
   .danger { color:#ff8f8f; }
   .hidden { display:none !important; }
 </style>
@@ -342,12 +341,12 @@ function renderChart(st) {
 }
 $('legend').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; focus = focus === +b.dataset.p ? null : +b.dataset.p; renderResult(); };
 function renderHist() {
-  const side = ps => ps.map(p => esc(nm(p))).join(' + ');
-  const word = n => n % 10 === 1 && n % 100 !== 11 ? 'очко' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'очка' : 'очков';
-  const team = (ps, me, them) => `<div class="t ${me > them ? 'w' : ''}"><span>${side(ps)}</span><b>${me}</b><small>${word(me)}</small></div>`;
+  const side = ps => ps.map(p => `<s>${esc(nm(p))}</s>`).join('');
+  const w = (me, them) => me > them ? 'w' : '';
   $('hist').innerHTML = T.rounds.map((rd, r) => {
     const ms = rd.filter(done); if (!ms.length) return '';
-    return `<h3>Игра ${r + 1}</h3>` + ms.map(m => `<div class="hm">${team(m.a, m.sa, m.sb)}${team(m.b, m.sb, m.sa)}</div>`).join('');
+    return `<h3>Игра ${r + 1}</h3>` + ms.map(m => `<div class="hm"><span class="${w(m.sa, m.sb)}">${side(m.a)}</span><b class="${w(m.sa, m.sb)}">${m.sa}</b><i>:</i>`
+      + `<b class="${w(m.sb, m.sa)}">${m.sb}</b><span class="r ${w(m.sb, m.sa)}">${side(m.b)}</span></div>`).join('');
   }).join('');
 }
 
