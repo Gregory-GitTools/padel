@@ -493,6 +493,7 @@ function addFromLink() {
     else if (JSON.stringify(had.rounds) !== JSON.stringify(t.rounds) || JSON.stringify(had.names) !== JSON.stringify(t.names)) {
       if (confirm('Этот турнир уже сохранён, но игры или игроки в нём отличаются от ссылки. Вернуть данные из ссылки?')) persist(t);
     }
+    else if ((t.updated || 0) > (had.updated || 0)) persist(t);   // те же игры, но ссылка новее: дописаны место, время…
     history.replaceState(null, '', '#' + t.id);
   } catch (err) { alert('Ссылка с турниром повреждена.'); history.replaceState(null, '', location.pathname); }
   return true;
