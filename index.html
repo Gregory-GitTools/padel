@@ -55,7 +55,7 @@
 <script>
 // сколько тестов и где остановился — чтобы продолжить с главной
 const total = Object.values(SETS).reduce((s, v) => s + v.q.length, 0);
-document.getElementById('acaSub').textContent = `${total} ситуаций, ${Object.keys(SETS).length} источника`.replace(/(\d+) источника$/, (m, n) => n >= 5 ? `${n} источников` : m);
+document.getElementById('acaSub').textContent = `${total} ситуаций, ${CHANNELS.filter(c => c.q).length} источника`.replace(/(\d+) источника$/, (m, n) => n >= 5 ? `${n} источников` : m);
 const st = JSON.parse(localStorage.getItem('padel-tests') || '{}'), last = st.last && SETS[st.last] && st[st.last];
 if (last) {
   const n = SETS[st.last].q.length, done = Object.keys(last.a || {}).length;

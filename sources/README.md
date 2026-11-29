@@ -29,6 +29,7 @@
 - [Finish Points: 3 Tips](https://youtu.be/45FaHNUxKWs) — подготовка → что будет дальше → бей туда, где их нет.
 - [How Pros Deal With Corners](https://youtu.be/77VVlM7aVZc) — в углу решай заранее «боковое или заднее», в защите играй мягко.
 - [Padel Tactics Every Player Gets Wrong](https://youtu.be/_tHe1NCuH70) — ничья земля; говори партнёру, где соперники, а не командуй.
+- [Challenge: Attack Your Bajadas](https://youtu.be/5HC3OXirLOk) — шорт-задание: мяч от стекла — встань за мяч и атакуй; исключения — угол, мяч вплотную, сетка-забор.
 
 ### Никита Польщиков — https://www.youtube.com/channel/UCrT1LVH0BojxI84c1BYfsdg
 Тренер на русском (телеграм [@padelschool1](https://t.me/padelschool1)). 12 ситуаций набора «Никита Польщиков» в [Академии](../academy.html) — по главам роликов, ссылки ведут на нужную минуту:
@@ -56,12 +57,14 @@
 - [5 Rules I Wish I Knew When I Started](https://youtu.be/rXUYiZkS5E0) — не менять направление у сетки, не резать сзади, атака или защита.
 - [Контрапаред](https://youtu.be/NfJiVCir0B4), [укороченный](https://youtu.be/dLH6SsNeK7I), [5 простых советов](https://youtu.be/8WXlT6bOGZY) — скорость и запас на лёгком мяче.
 - Ещё не разобраны: [2 удара решают 80% матчей](https://youtu.be/46vLTaxjk_E), [Stop playing safe](https://youtu.be/JrG9KoStIBU), [6 советов](https://youtu.be/RGD4wpcidDc), [Тактика, эп. 1](https://youtu.be/cvKXciBpXA4).
+- [Smash Analysis — Andrea Ustero](https://youtu.be/qzMsdpJ0ygE) — короткий разбор смэша профессионалки (рекламы нет).
 
 ### Просто Падел — https://www.youtube.com/channel/UChvWeYjapYz-afKmJkLH-_w
 
 Разборы с тренером на русском, для новичков. Глав в роликах нет — 6 ситуаций набора «Просто Падел» по описаниям:
 [волей](https://youtu.be/EUY9Xom8OGw), [игра от стекла](https://youtu.be/UyfCtjb-YXc), [свеча](https://youtu.be/DhOYYT1D108), [бандеха](https://youtu.be/fFC5aPBGKqU), [бэкхенд](https://youtu.be/w2fdzkhQCYI), [ганчо](https://youtu.be/tulpc7IacGo), [бахада](https://youtu.be/5LxsJ1UUvwg).
 Ещё есть: [форхенд](https://youtu.be/YrghDb89glI), [бахада](https://youtu.be/5LxsJ1UUvwg), [ганчо](https://youtu.be/tulpc7IacGo).
+Матчи ФПР 250, Краснодар (уровень 5.0–5.5, рекламы нет) — смотреть движение пары и выбор мишени: [четвертьфинал](https://youtu.be/ALtp8JeKiYM), [тренеры против полупрофи](https://youtu.be/TNmiEESOBuE).
 
 ### Padel Chess — https://www.facebook.com/profile.php?id=61586022092935
 Страница в Facebook, без входа не открывается. Ждёт разбора.
