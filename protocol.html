@@ -21,7 +21,7 @@
   .meta { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
   .meta .wide { grid-column:1 / -1; }
   .tm { display:flex; align-items:center; gap:8px; } .tm span { color:var(--dim); font-weight:800; }
-  .meta .tm input { flex:1; min-width:0; color-scheme:dark; }
+  .meta .tm input { flex:1; min-width:0; text-align:center; }
   .ttl { font-size:17px; font-weight:800; color:var(--ball); margin:0 0 14px; line-height:1.35; overflow-wrap:anywhere; }
   .stepper { display:flex; align-items:center; gap:10px; }
   .stepper button { width:52px; height:52px; font-size:24px; border-radius:14px; }
@@ -105,8 +105,8 @@
         <div class="wide"><label class="f" for="tOrg">Организатор</label><input id="tOrg" data-f="org" type="text" placeholder="Клуб, тренер"></div>
         <div><label class="f" for="tLevel">Уровень группы</label><input id="tLevel" data-f="level" type="text" placeholder="C+"></div>
         <div><label class="f" for="tDate">Дата</label><input id="tDate" data-f="date" type="text" placeholder="дд.мм.гг"></div>
-        <div class="wide"><label class="f" for="tFrom">Время</label><div class="tm"><input id="tFrom" data-f="from" type="time" aria-label="Начало">
-          <span>–</span><input id="tTo" data-f="to" type="time" aria-label="Конец"></div></div>
+        <div class="wide"><label class="f" for="tFrom">Время</label><div class="tm"><input id="tFrom" data-f="from" type="text" inputmode="numeric" maxlength="5" placeholder="00:00" aria-label="Начало">
+          <span>–</span><input id="tTo" data-f="to" type="text" inputmode="numeric" maxlength="5" placeholder="00:00" aria-label="Конец"></div></div>
       </div>
       <p class="ttl" id="tTitle"></p>
       <h2>Игроков</h2>
@@ -258,7 +258,10 @@ function renderRounds() {
   $('nextR').textContent = view < T.rounds.length - 1 ? `К игре ${view + 2} →` : 'К итогу ↓';
   renderResult();
 }
+// время набирается цифрами: «1200» → «12:00»
+const hhmm = v => { const d = v.replace(/\D/g, '').slice(0, 4); return d.length > 2 ? d.slice(0, 2) + ':' + d.slice(2) : d; };
 document.querySelector('.meta').oninput = e => { const f = e.target.dataset.f; if (!f) return;
+  if (f === 'from' || f === 'to') e.target.value = hhmm(e.target.value);
   T[f] = e.target.value; T.name = title(); $('tTitle').textContent = title(); save(); };
 $('names').oninput = e => { const i = e.target.dataset.i; if (i == null) return; T.names[+i] = e.target.value.trim(); save(); renderRounds(); };
 $('counts').onclick = e => {
