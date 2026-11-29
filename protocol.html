@@ -59,7 +59,7 @@
   .stand .nw { white-space:nowrap; } .stand td.big { font-size:14px; } .stand td.pl { width:22px; font-size:12px; }
   .stand td.nm { padding-left:6px; letter-spacing:-.2px; }
   .stand th:first-child, .stand th:nth-child(n+3), .stand td:nth-child(n+3) { text-align:center; }
-  .chart svg { width:100%; height:auto; display:block; }
+  #chart svg { width:100%; height:auto; display:block; }
   .legend { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
   .legend button { padding:8px 12px; font-size:15px; border-radius:999px; display:flex; align-items:center; gap:7px; }
   .legend button i { width:12px; height:12px; border-radius:50%; display:inline-block; }
@@ -82,23 +82,23 @@
   .row3 button { min-height:52px; font-size:15.5px; border-radius:16px; display:flex; align-items:center; justify-content:center; gap:7px; padding:0 6px; }
   .ico { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
   /* календарь на странице «Все турниры» */
-  .calhd { display:grid; grid-template-columns:44px 1fr 44px; align-items:center; gap:8px; margin-bottom:10px; }
-  .calhd button { height:44px; padding:0; border-radius:12px; display:grid; place-items:center; }
+  .calhd { display:grid; grid-template-columns:40px 1fr 40px; align-items:center; gap:8px; margin-bottom:6px; }
+  .calhd button { height:36px; padding:0; border-radius:12px; display:grid; place-items:center; }
   .calhd b { text-align:center; font-family:Unbounded; font-size:16px; }
   .calhd .prev .chev { transform:rotate(-90deg); } .calhd .next .chev { transform:rotate(90deg); }
-  .calgrid { display:grid; grid-template-columns:repeat(7, 1fr); gap:4px; }
-  .calgrid i { font-style:normal; text-align:center; font-size:12px; font-weight:800; color:var(--dim); padding:2px 0 4px; }
-  .calgrid button, .calgrid span { aspect-ratio:1; padding:0; border-radius:11px; font-size:15px; font-weight:700; display:flex; flex-direction:column;
+  .calgrid { display:grid; grid-template-columns:repeat(7, 1fr); gap:3px; }
+  .calgrid i { font-style:normal; text-align:center; font-size:12px; font-weight:800; color:var(--dim); padding:0 0 2px; }
+  .calgrid button, .calgrid span { height:26px; padding:0; border-radius:8px; font-size:14px; font-weight:700; display:flex;
          align-items:center; justify-content:center; gap:2px; line-height:1; }
   .calgrid span { color:rgba(255,255,255,.45); }
   .calgrid .today { box-shadow:inset 0 0 0 2px rgba(255,255,255,.45); }
   .calgrid button { background:rgba(215,242,5,.14); border-color:rgba(215,242,5,.55); color:var(--ball); font-weight:900; }
-  .calgrid button small { font-size:10px; font-weight:800; }
+  .calgrid button small { font-size:9px; font-weight:800; }
   .calgrid button.on { background:var(--ball); color:#0b1426; }
-  .calnote { color:var(--dim); font-size:14px; font-weight:700; margin:10px 0 0; text-align:center; }
-  .calnote button { padding:4px 10px; font-size:13.5px; border-radius:999px; margin-left:6px; }
+  .calnote { display:flex; justify-content:flex-end; align-items:center; gap:10px; font-size:17px; font-weight:800; margin:10px 0 0; }
+  .calnote button { padding:8px 16px; font-size:16px; font-weight:800; border-radius:12px; }
   .tcard .dt { display:block; color:var(--ball); font-size:15px; font-weight:800; margin-bottom:2px; }
-  .box.shut > :not(h2):not(.fold) { display:none; } .box.shut > h2 { margin-bottom:0; }
+  .box.shut > :not(:first-child):not(.fold) { display:none; } .box.shut > h2 { margin-bottom:0; }
   /* выбранный игрок — один цвет во всех разделах */
   #result [data-p] { cursor:pointer; }
   .stand tr.sel td { background:rgba(61,139,255,.3); border-radius:0; } .stand tr.sel td.nm { color:#fff; }
@@ -272,9 +272,8 @@ function renderCal() {
     h += n ? `<button data-day="${k}" class="${cl}">${d}<small>${n > 1 ? n : '●'}</small></button>` : `<span class="${cl}">${d}</span>`;
   }
   $('calGrid').innerHTML = h;
-  const inMonth = Object.keys(cnt).filter(k => k.startsWith(iso(1).slice(0, 8))).reduce((a, k) => a + cnt[k], 0);
-  $('calNote').innerHTML = pick ? `Показаны турниры за ${pick.split('-').reverse().join('.')}<button id="calAll">Все</button>`
-    : inMonth ? `Турниров в этом месяце: ${inMonth}` : 'В этом месяце турниров нет';
+  const short = k => { const [yy, mm, dd] = k.split('-'); return `${dd}.${mm}.${yy.slice(2)}`; };
+  $('calNote').innerHTML = pick ? `Турнир ${short(pick)}<button id="calAll">Все</button>` : 'Турнир: все';
 }
 $('calPrev').onclick = () => { calM = new Date(calM.getFullYear(), calM.getMonth() - 1, 1); renderCal(); };
 $('calNext').onclick = () => { calM = new Date(calM.getFullYear(), calM.getMonth() + 1, 1); renderCal(); };
