@@ -65,13 +65,21 @@
   .legend button i { width:12px; height:12px; border-radius:50%; display:inline-block; }
   .legend.focus button:not(.on) { opacity:.4; }
   .hist h3 { margin:14px 0 8px; font-size:16px; color:var(--dim); }
-  .hm { display:grid; grid-template-columns:1fr auto auto auto 1fr; gap:3px; align-items:center; padding:9px 7px; margin:0 -10px 6px;
+  .hm { display:grid; grid-template-columns:1fr auto auto auto 1fr; gap:2px; align-items:center; padding:9px 5px; margin:0 -11px 6px;
         border-radius:14px; background:rgba(255,255,255,.05); font-size:12.5px; font-weight:700; line-height:1.4; }
-  .hm span { min-width:0; } .hm span s { display:flex; align-items:baseline; gap:4px; text-decoration:none; }
+  .hm span { min-width:0; } .hm span s { display:flex; align-items:baseline; gap:3px; text-decoration:none; }
   .hm span em { flex:1; min-width:0; font-style:normal; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .hm span u { text-decoration:none; font-size:11px; font-weight:800; color:var(--dim); font-variant-numeric:tabular-nums; }
-  .hm .r { text-align:right; } .hm .r s { flex-direction:row-reverse; } .hm b { font-family:Unbounded; font-size:16px; min-width:1.2em; text-align:center; }
+  .hm span u { text-decoration:none; font-size:14px; font-weight:800; color:#c5d3ea; font-variant-numeric:tabular-nums; }
+  .hm .r { text-align:right; } .hm .r s { flex-direction:row-reverse; } .hm b { font-family:Unbounded; font-size:15px; min-width:1em; text-align:center; }
   .hm i { font-style:normal; color:var(--dim); font-weight:800; } .hm .w { color:var(--ball); }
+  .box[data-fold] { position:relative; } .box[data-fold] > h2 { padding-right:104px; min-height:30px; }
+  .fold { position:absolute; top:13px; right:12px; padding:6px 11px; font-size:12.5px; font-weight:800; border-radius:999px; }
+  .box.shut > :not(h2):not(.fold) { display:none; } .box.shut > h2 { margin-bottom:0; }
+  /* выбранный игрок — один цвет во всех разделах */
+  #result [data-p] { cursor:pointer; }
+  .stand tr.sel td { background:rgba(61,139,255,.3); border-radius:0; } .stand tr.sel td.nm { color:#fff; }
+  .podium div.sel { outline:3px solid #3d8bff; outline-offset:2px; }
+  .hm s.sel em, .hm s.sel u { background:#2c5a9e; box-shadow:0 0 0 3px #2c5a9e; color:#fff; border-radius:4px; }
   .danger { color:#ff8f8f; }
   .hidden { display:none !important; }
 </style>
@@ -101,7 +109,8 @@
   <!-- один турнир: ввод протокола + итог -->
   <section id="editView" class="hidden">
     <button id="backBtn" class="big" style="min-height:52px;font-size:17px">← Все турниры</button>
-    <div class="box">
+    <div class="box" data-fold="head">
+      <h2>Турнир</h2>
       <div class="meta">
         <div class="wide"><label class="f" for="tPlace">Место проведения</label><input id="tPlace" data-f="place" type="text" placeholder="Например, Kesktase"></div>
         <div class="wide"><label class="f" for="tOrg">Организатор</label><input id="tOrg" data-f="org" type="text" placeholder="Клуб, тренер"></div>
@@ -119,7 +128,7 @@
       <div class="stepper"><button id="rMinus">−</button><b id="rN"></b><button id="rPlus">＋</button></div>
     </div>
 
-    <div class="box">
+    <div class="box" data-fold="game">
       <h2 id="rTitle"></h2>
       <div class="rtabs" id="rtabs"></div>
       <div id="matches"></div>
@@ -128,8 +137,8 @@
     </div>
 
     <div id="result" class="hidden">
-      <div class="box"><h2 id="resTitle">Итог</h2><div class="podium" id="podium"></div></div>
-      <div class="box"><h2>Итоговая таблица</h2><div class="tw"><table class="stand" id="stand"></table></div>
+      <div class="box" data-fold="podium"><h2 id="resTitle">Итог</h2><div class="podium" id="podium"></div></div>
+      <div class="box" data-fold="table"><h2>Итоговая таблица</h2><div class="tw"><table class="stand" id="stand"></table></div>
         <div class="note">Пример: твоя пара сыграла <b>5:3</b>. Тебе идёт 5 очков, 3 — в пропущенные, разница +2, это выигрыш.
           <ul>
             <li><b>Очки</b> — счёт твоей пары, сложенный за все игры. Сыграл 5:3 и 2:4 → 5 + 2 = 7.</li>
@@ -138,10 +147,10 @@
             <li><b>Игр</b> — сколько игр сыграл.</li>
             <li><b>В-Н-П</b> — выигрыши, ничьи, проигрыши. 5:3 — выигрыш, 4:4 — ничья, 2:4 — проигрыш.</li>
             <li><b>%</b> — доля выигрышей: 1 выигрыш из 2 игр = 50%.</li>
-          </ul>Место: больше очков → больше выигрышей → лучше разница.</div></div>
-      <div class="box chart"><h2>Очки по играм</h2><div id="chart"></div>
-        <p class="note">Как набирались очки: внизу — номер игры, слева — сумма очков игрока после неё. Нажмите на имя — его линия выделится.</p><div class="legend" id="legend"></div></div>
-      <div class="box hist"><h2>История матчей</h2><p class="note">Серое число у имени — сколько очков у игрока всего после этой игры.</p><div id="hist"></div></div>
+          </ul>Место: больше очков → больше выигрышей → лучше разница.<br>Нажмите на игрока — он выделится во всех разделах.</div></div>
+      <div class="box chart" data-fold="chart"><h2>Итоговый график</h2><div id="chart"></div>
+        <p class="note">Как набирались очки: внизу — номер игры, слева — сумма очков игрока после неё. Нажмите на имя — его линия выделится, а сам игрок — во всех разделах.</p><div class="legend" id="legend"></div></div>
+      <div class="box hist" data-fold="hist"><h2>Результаты матчей</h2><p class="note">Число у имени — сколько очков у игрока всего после этой игры.</p><div id="hist"></div></div>
       <div class="row2"><button id="copyBtn">📋 Скопировать таблицу</button><button id="csvBtn">⬇ CSV</button></div>
     </div>
     <button class="big danger" id="delBtn" style="min-height:52px;font-size:17px">🗑 Удалить турнир</button>
@@ -318,11 +327,12 @@ function renderResult() {
   if (!any) return;
   const st = standings(), full = T.rounds.flat().every(done);
   $('resTitle').textContent = full ? 'Итог' : 'Пока по внесённым играм';
-  const pod = (x, k) => x ? `<div class="p${k}"><i>${k}</i>${esc(x.n)}<small>${x.pts} очк · ${x.w} выигр · ${sign(x.pts - x.ag)}</small></div>` : '<div></div>';
+  const sel = i => focus === i ? 'sel' : '';
+  const pod = (x, k) => x ? `<div class="p${k} ${sel(x.i)}" data-p="${x.i}"><i>${k}</i>${esc(x.n)}<small>${x.pts} очк · ${x.w} выигр · ${sign(x.pts - x.ag)}</small></div>` : '<div></div>';
   $('podium').innerHTML = pod(st[1], 2) + pod(st[0], 1) + pod(st[2], 3);
   let h = '<tr><th>#</th><th>Игрок</th><th>Очки</th><th>Проп.</th><th>+/-</th><th>Игр</th><th class="nw">В-Н-П</th><th>%</th></tr>';
   st.forEach((x, i) => { const d = x.pts - x.ag;
-    h += `<tr class="p${i + 1}"><td class="pl">${i + 1}</td><td class="nm">${esc(x.n)}</td><td class="big">${x.pts}</td><td>${x.ag}</td>
+    h += `<tr class="p${i + 1} ${sel(x.i)}" data-p="${x.i}"><td class="pl">${i + 1}</td><td class="nm">${esc(x.n)}</td><td class="big">${x.pts}</td><td>${x.ag}</td>
       <td class="nw ${d > 0 ? 'pos' : d < 0 ? 'neg' : ''}">${d ? sign(d) : 0}</td><td>${x.pl}</td><td class="nw">${x.w}-${x.d}-${x.l}</td><td>${String(pct(x)).replace('.', ',')}</td></tr>`; });
   $('stand').innerHTML = h;
   renderChart(st); renderHist();
@@ -348,11 +358,12 @@ function renderChart(st) {
   $('legend').classList.toggle('focus', focus !== null);
   $('legend').innerHTML = st.map(x => `<button data-p="${x.i}" class="${focus === x.i ? 'on' : ''}"><i style="background:${COLORS[x.i % 16]}"></i>${esc(x.n)}</button>`).join('');
 }
-$('legend').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; focus = focus === +b.dataset.p ? null : +b.dataset.p; renderResult(); };
+// выбранный игрок выделяется везде: пьедестал, таблица, график, результаты; повторное нажатие снимает выбор
+$('result').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; focus = focus === +b.dataset.p ? null : +b.dataset.p; renderResult(); });
 function renderHist() {
   // очки игрока накопительно: после каждой игры прибавляем счёт его пары
   const sum = Array(T.n).fill(0);
-  const side = ps => ps.map(p => `<s><em>${esc(nm(p))}</em><u>${sum[p]}</u></s>`).join('');
+  const side = ps => ps.map(p => `<s class="${focus === p ? 'sel' : ''}" data-p="${p}"><em>${esc(nm(p))}</em><u>${sum[p]}</u></s>`).join('');
   const w = (me, them) => me > them ? 'w' : '';
   $('hist').innerHTML = T.rounds.map((rd, r) => {
     const ms = rd.filter(done); if (!ms.length) return '';
@@ -363,9 +374,17 @@ function renderHist() {
 }
 
 // ---------- выгрузка ----------
+const tableRows = () => [['#', 'Игрок', 'Очки', 'Пропущено', '+/-', 'Игр', 'В-Н-П', '% выигрышей']]
+  .concat(standings().map((x, i) => [i + 1, x.n, x.pts, x.ag, x.pts - x.ag, x.pl, `${x.w}-${x.d}-${x.l}`, String(pct(x)).replace('.', ',')]));
+// в буфер кладём и таблицу (Excel раскладывает по ячейкам), и текст через табуляцию; В-Н-П — как текст, иначе Excel примет за дату
 $('copyBtn').onclick = async () => {
-  const txt = title() + ' — Американо\n' + standings().map((x, i) => `${i + 1}. ${x.n} — ${x.pts} (${x.w}-${x.d}-${x.l}, ${sign(x.pts - x.ag)})`).join('\n');
-  try { await navigator.clipboard.writeText(txt); $('copyBtn').textContent = 'Скопировано ✓'; } catch (e) { prompt('Скопируйте:', txt); }
+  const rows = tableRows(), tsv = [title(), ...rows.map(r => r.join('\t'))].join('\n');
+  const html = `<table><tr><td colspan="8"><b>${esc(title())}</b></td></tr>` + rows.map((r, k) => '<tr>' + r.map(c =>
+    `<${k ? 'td' : 'th'} style="mso-number-format:'\\@'">${esc(c)}</${k ? 'td' : 'th'}>`).join('') + '</tr>').join('') + '</table>';
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ 'text/plain': new Blob([tsv], { type:'text/plain' }), 'text/html': new Blob([html], { type:'text/html' }) })]);
+    $('copyBtn').textContent = 'Скопировано ✓';
+  } catch (e) { try { await navigator.clipboard.writeText(tsv); $('copyBtn').textContent = 'Скопировано ✓'; } catch (e2) { prompt('Скопируйте:', tsv); } }
   setTimeout(() => $('copyBtn').textContent = '📋 Скопировать таблицу', 1800);
 };
 function download(name, text, type) {
@@ -373,8 +392,7 @@ function download(name, text, type) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 $('csvBtn').onclick = () => {
-  const rows = [['#', 'Игрок', 'Очки', 'Пропущено', '+/-', 'Игр', 'В-Н-П', '% выигрышей']]
-    .concat(standings().map((x, i) => [i + 1, x.n, x.pts, x.ag, x.pts - x.ag, x.pl, `${x.w}-${x.d}-${x.l}`, pct(x)]));
+  const rows = tableRows();
   download(title().replace(/[^\wа-яё.\- ]/gi, '_') + '.csv', '﻿' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\n'), 'text/csv');
 };
 $('exportAll').onclick = () => download(`padel-protocols-${today()}.json`, JSON.stringify(all, null, 1), 'application/json');
@@ -409,6 +427,14 @@ $('delBtn').onclick = () => {
   if (!confirm(`Удалить «${title()}»?`)) return;
   persist(T, true); location.hash = '';
 };
+
+const FOLD = 'padel-protocol-fold', shut = new Set(JSON.parse(localStorage.getItem(FOLD) || '[]'));
+document.querySelectorAll('[data-fold]').forEach(box => {
+  const k = box.dataset.fold, b = document.createElement('button');
+  const set = () => { box.classList.toggle('shut', shut.has(k)); b.textContent = shut.has(k) ? 'Развернуть' : 'Свернуть'; };
+  b.className = 'fold'; b.onclick = () => { shut.has(k) ? shut.delete(k) : shut.add(k); localStorage.setItem(FOLD, JSON.stringify([...shut])); set(); };
+  box.append(b); set();
+});
 
 addFromLink();
 route();
