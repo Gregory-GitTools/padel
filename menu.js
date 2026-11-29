@@ -7,7 +7,8 @@
   const NAV = [
     ['index.html', '🏠', 'Главная'], ['rules.html', '📜', 'Правила'], ['score.html', '🎾', 'Счёт'],
     ['ref.html', '📚', 'Справка'], ['academy.html', '🎓', 'Академия'], ['training.html', '🏃', 'Тренинг'],
-    ['tournament.html', '🏆', 'Турнир'], ['comic.html', '💬', 'Комикс'], ['settings.html', '⚙️', 'Настройки'],
+    ['tournament.html', '🏆', 'Турнир'], ['protocol.html', '📋', 'Протоколы'],
+    ['comic.html', '💬', 'Комикс'], ['settings.html', '⚙️', 'Настройки'],
   ];
   const BTN = 64, GAP = 78, DETENT = 0.7, LABEL_MS = 2000;
   const here = location.pathname.split('/').pop() || 'index.html';
@@ -24,6 +25,8 @@
   shade.hidden = true;
   const box = document.createElement('div');
   box.className = 'drum closed';
+  // номера у подписей выключаются в Настройках
+  if (localStorage.getItem('padel-drum-nums') === '0') box.classList.add('nonum');
   shade.append(box);
   document.body.append(shade, toggle);
 

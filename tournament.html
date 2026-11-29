@@ -42,7 +42,7 @@
 <body>
 <nav class="top">
   <a class="logo" href="index.html"><span class="dot"></span>ПАДЕЛ</a>
-  <div class="tabs"><a href="rules.html"><span>📜</span>Правила</a><a href="score.html"><span>🎾</span>Счёт</a><a href="ref.html"><span>📚</span>Справка</a><a href="academy.html"><span>🎓</span>Академия</a><a href="training.html"><span>🏃</span>Тренинг</a><a href="tournament.html" class="on"><span>🏆</span>Турнир</a></div><script src="menu.js" defer></script><script src="player.js" defer></script><script src="pwa.js" defer></script>
+  <div class="tabs"><a href="rules.html"><span>📜</span>Правила</a><a href="score.html"><span>🎾</span>Счёт</a><a href="ref.html"><span>📚</span>Справка</a><a href="academy.html"><span>🎓</span>Академия</a><a href="training.html"><span>🏃</span>Тренинг</a><a href="tournament.html" class="on"><span>🏆</span>Турнир</a><a href="protocol.html"><span>📋</span>Протоколы</a></div><script src="menu.js" defer></script><script src="player.js" defer></script><script src="pwa.js" defer></script>
 </nav>
 <div class="wrap t">
   <div class="control">
@@ -89,6 +89,7 @@
     <div class="box hidden" id="gapBox"><h2>Расклад</h2><div class="gap" id="gap"></div>
       <p class="hint">Сколько очков отделяет от места выше и сколько это за игру до конца турнира.</p></div>
     <div class="box hidden hist" id="histBox"><h2>История матчей</h2><div id="hist"></div></div>
+    <a class="box" href="protocol.html" style="display:block;text-decoration:none;color:inherit"><h2>📋 Сыгранный турнир?</h2>Перенесите бумажный протокол в «Протоколы» — места посчитаются сами, турнир сохранится.</a>
     <div class="box" id="ideasBox"><h2>Ещё форматы и правила счёта</h2><div class="ideas" id="ideas"></div></div>
   </div>
 </div>
@@ -169,7 +170,7 @@ const mexRound = rank => { const ms = []; for (let i = 0; i < rank.length; i += 
 
 const KEY = 'padel-tournament-v1';
 const $ = id => document.getElementById(id);
-let cfg = { format:'americano', count:8, rounds:7, scoring:'points', val:24, names:{}, shuffle:false };
+let cfg = { format:'americano', count:8, rounds:7, scoring:'time', val:12, names:{}, shuffle:false };
 let T = null, view = 0, tick = null;
 
 const defName = (f, i) => f === 'team' ? `Пара ${i + 1}` : `Игрок ${i + 1}`;
@@ -262,8 +263,8 @@ function render() {
       <div class="court-n">Корт <b>${k + 1}</b></div>
       <div class="vs">
         <div class="side ${win === 'a' ? 'win' : ''}">${m.a.map(p => `<span class="p">${entName(p)}</span>`).join('')}</div>
-        <div class="scoreIn"><input type="number" min="0" inputmode="numeric" data-m="${k}" data-s="a" value="${m.sa ?? ''}"><span>:</span>
-          <input type="number" min="0" inputmode="numeric" data-m="${k}" data-s="b" value="${m.sb ?? ''}"></div>
+        <div class="scoreIn"><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" data-m="${k}" data-s="a" value="${m.sa ?? ''}"><span>:</span>
+          <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" data-m="${k}" data-s="b" value="${m.sb ?? ''}"></div>
         <div class="side r ${win === 'b' ? 'win' : ''}">${m.b.map(p => `<span class="p">${entName(p)}</span>`).join('')}</div>
       </div>${warn}</div>`;
   }).join('');
@@ -360,10 +361,11 @@ function renderGap(st) {
 $('roundTabs').onclick = e => { const b = e.target.closest('[data-view]'); if (b) { view = +b.dataset.view; render(); } };
 $('matches').addEventListener('change', e => {
   const inp = e.target.closest('input[data-m]'); if (!inp) return;
-  const m = T.rounds[view][+inp.dataset.m], s = inp.dataset.s, v = inp.value === '' ? null : Math.max(0, Math.round(+inp.value));
+  const m = T.rounds[view][+inp.dataset.m], s = inp.dataset.s, d = inp.value.replace(/\D/g, ''), v = d === '' ? null : +d;
   m['s' + s] = v;
-  // в режиме «до N очков» вторая цифра подставляется сама
-  if (T.cfg.scoring === 'points' && v !== null && v <= T.cfg.val) m[s === 'a' ? 'sb' : 'sa'] = T.cfg.val - v;
+  // в режиме «до N очков» вторая цифра подставляется сама — только если она ещё пустая
+  const o = s === 'a' ? 'sb' : 'sa';
+  if (T.cfg.scoring === 'points' && v !== null && v <= T.cfg.val && m[o] === null) m[o] = T.cfg.val - v;
   save();
 });
 $('nextBtn').onclick = () => {

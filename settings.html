@@ -33,7 +33,7 @@
 <body>
 <nav class="top">
   <a class="logo" href="index.html"><span class="dot"></span>ПАДЕЛ</a>
-  <div class="tabs"><a href="rules.html"><span>📜</span>Правила</a><a href="score.html"><span>🎾</span>Счёт</a><a href="ref.html"><span>📚</span>Справка</a><a href="academy.html"><span>🎓</span>Академия</a><a href="training.html"><span>🏃</span>Тренинг</a><a href="tournament.html"><span>🏆</span>Турнир</a></div><script src="menu.js" defer></script><script src="player.js" defer></script><script src="pwa.js" defer></script>
+  <div class="tabs"><a href="rules.html"><span>📜</span>Правила</a><a href="score.html"><span>🎾</span>Счёт</a><a href="ref.html"><span>📚</span>Справка</a><a href="academy.html"><span>🎓</span>Академия</a><a href="training.html"><span>🏃</span>Тренинг</a><a href="tournament.html"><span>🏆</span>Турнир</a><a href="protocol.html"><span>📋</span>Протоколы</a></div><script src="menu.js" defer></script><script src="player.js" defer></script><script src="pwa.js" defer></script>
 </nav>
 <main class="page">
   <section class="hero">
@@ -48,6 +48,7 @@
   <p class="hint" id="hint" aria-live="polite"></p>
 
   <div class="card row"><b>🔊 Голос</b><button id="voice"></button></div>
+  <div class="card row" style="margin-top:10px"><b>🔢 Номера в меню</b><button id="nums"></button></div>
 
   <h2 class="sec">О сайте</h2>
   <div class="card about">
@@ -96,6 +97,12 @@ $('share').onclick = async () => {
 function paintVoice() { const b = $('voice'); b.textContent = Voice.on ? 'Вкл' : 'Выкл'; b.classList.toggle('on', Voice.on); }
 $('voice').onclick = () => { Voice.on = !Voice.on; paintVoice(); if (Voice.on) Voice.say('Голос включён'); };
 
+// номера у подписей меню-барабана (menu.js читает тот же ключ)
+const NUMS = 'padel-drum-nums';
+function paintNums() { const on = localStorage.getItem(NUMS) !== '0', b = $('nums'); b.textContent = on ? 'Вкл' : 'Выкл'; b.classList.toggle('on', on);
+  document.querySelector('.drum')?.classList.toggle('nonum', !on); }
+$('nums').onclick = () => { localStorage.setItem(NUMS, localStorage.getItem(NUMS) === '0' ? '1' : '0'); paintNums(); };
+
 // первоисточники: правила FIP + каналы и сайты, по которым сделаны тесты (оценка — наша)
 const SRC = [
   { name:'Правила падела FIP', url:'https://www.padelfip.com/wp-content/uploads/2024/11/FIP-Rules-of-Padel.pdf', lang:'EN',
@@ -105,7 +112,7 @@ const SRC = [
 $('srcs').innerHTML = SRC.map(c => `<a class="card src" href="${c.url}" target="_blank" rel="noopener">
   <b>${c.name} ↗</b><small>${c.lang}${c.rate ? ' · ' + '★'.repeat(c.rate) + '☆'.repeat(5 - c.rate) : ''}</small><span>${c.note}</span></a>`).join('');
 
-paintVoice();
+paintVoice(); paintNums();
 addEventListener('DOMContentLoaded', paintInstall);   // pwa.js грузится с defer — после этого скрипта
 </script>
 </body>
