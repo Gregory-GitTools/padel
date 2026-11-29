@@ -1,8 +1,8 @@
 // Офлайн для установленного сайта: сначала сеть (всегда свежая версия), без сети — из кеша.
 // Видео YouTube и шрифты не кешируем — только свои файлы.
-const CACHE = 'padel-v4';
+const CACHE = 'padel-v5';
 const CORE = ['./', 'index.html', 'rules.html', 'score.html', 'ref.html', 'academy.html', 'training.html', 'tournament.html', 'protocol.html',
-  'comic.html', 'settings.html', 'app.css', 'menu.css', 'player.css', 'menu.js', 'player.js', 'pwa.js', 'voice.js',
+  'comic.html', 'settings.html', 'players.html', 'app.css', 'menu.css', 'player.css', 'menu.js', 'player.js', 'pwa.js', 'voice.js',
   'reader.js', 'tests.js', 'icons/icon_192.png', 'icons/logo.svg'];
 
 self.addEventListener('install', e => {

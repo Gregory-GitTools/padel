@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08111f">
+<title>Падел — игроки</title>
+<link rel="stylesheet" href="app.css?v=4">
+<style>
+  html { scrollbar-gutter:stable; }
+  .hidden { display:none !important; }
+  .find { display:grid; grid-template-columns:1fr auto; gap:10px; margin-bottom:12px; }
+  .find input { min-height:52px; font-size:17px; border-radius:16px; }
+  .find button { min-height:52px; padding:0 18px; font-size:16px; border-radius:16px; }
+  .pcard { background:var(--card); display:block; width:100%; text-align:left; padding:14px 16px; margin-bottom:10px; border-radius:18px; }
+  .pcard b { display:block; font-size:19px; }
+  .pcard .tags { display:block; color:var(--ball); font-size:15px; font-weight:800; margin-top:4px; min-height:1px; }
+  .pcard .met { display:block; color:var(--dim); font-size:15px; font-weight:700; margin-top:3px; }
+  .empty { color:var(--dim); font-weight:700; font-size:16.5px; line-height:1.5; text-align:center; padding:18px 6px; }
+  .me { color:var(--dim); font-size:15px; font-weight:700; line-height:1.5; margin:4px 2px 14px; }
+  .files { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:18px; }
+  .files button { min-height:52px; font-size:15.5px; border-radius:16px; }
+  .note { color:var(--dim); font-size:14.5px; font-weight:600; line-height:1.45; margin:10px 2px 0; }
+
+  .toprow { display:grid; grid-template-columns:1fr; margin-bottom:12px; }
+  .toprow button { min-height:52px; font-size:16px; border-radius:18px; }
+  #pName { font-size:22px; font-family:Unbounded, sans-serif; min-height:56px; border-radius:14px; }
+  .alias { color:var(--dim); font-size:15px; font-weight:700; margin:8px 2px 0; min-height:1.3em; }
+  .q { font-size:15px; font-weight:800; color:var(--dim); margin:16px 0 8px; }
+  .seg3 { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; }
+  .seg3.two { grid-template-columns:repeat(2, 1fr); }
+  .seg3 button { min-height:50px; font-size:16px; padding:0 4px; }
+  .seg3 button.on, .chips button.on { background:var(--ball); color:#0b1426; border-color:var(--ball); }
+  .chips { display:flex; flex-wrap:wrap; gap:7px; }
+  .chips button { min-height:44px; padding:0 13px; font-size:15px; border-radius:999px; }
+  textarea { width:100%; box-sizing:border-box; min-height:88px; font:inherit; font-weight:600; font-size:16px; line-height:1.4; color:var(--text);
+             padding:10px 12px; border-radius:12px; border:1px solid var(--line); background:rgba(0,0,0,.25); outline:none; resize:vertical; }
+  textarea:focus { border-color:var(--ball); box-shadow:0 0 0 3px rgba(215,242,5,.18); }
+  .meets a { display:block; padding:11px 0; border-top:1px solid rgba(255,255,255,.07); color:inherit; text-decoration:none; font-size:16px; line-height:1.4; }
+  .meets a:first-child { border-top:0; }
+  .meets a b { color:var(--ball); }
+  .meets small { display:block; color:var(--dim); font-weight:700; font-size:14.5px; }
+  .acts3 { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:18px; }
+  .acts3 button, .acts3 select { min-height:52px; font-size:15px; border-radius:16px; padding:0 6px; }
+  .acts3 select { font:inherit; font-weight:800; font-size:15px; color:var(--text); background:rgba(255,255,255,.07); border:1px solid var(--line); text-align:center; }
+  .acts3 button.on { border-color:var(--ball); color:var(--ball); }
+</style>
+</head>
+<body>
+<nav class="top">
+  <a class="logo" href="index.html"><span class="dot"></span>ПАДЕЛ</a>
+  <div class="tabs"><a href="rules.html"><span>📜</span>Правила</a><a href="score.html"><span>🎾</span>Счёт</a><a href="ref.html"><span>📚</span>Справка</a><a href="academy.html"><span>🎓</span>Академия</a><a href="training.html"><span>🏃</span>Тренинг</a><a href="tournament.html"><span>🏆</span>Турнир</a><a href="protocol.html"><span>📋</span>Протоколы</a><a href="players.html" class="on"><span>👥</span>Игроки</a></div><script src="menu.js" defer></script><script src="player.js" defer></script><script src="pwa.js" defer></script>
+</nav>
+<main class="page">
+  <!-- список -->
+  <section id="listView">
+    <section class="hero">
+      <h1>Игроки</h1>
+      <p>Как кого зовут и кто как играет. Имена приходят из протоколов.</p>
+    </section>
+    <div class="find"><input id="q" type="text" placeholder="🔍 Имя" autocomplete="off"><button id="newBtn">＋ Новый</button></div>
+    <div id="list"></div>
+    <p class="me" id="meLine"></p>
+    <div class="files"><button id="exportBtn">⬇ Сохранить файл</button><button id="importBtn">📂 Загрузить файл</button></div>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+    <p class="note">Заметки хранятся только в этом браузере. Файлом их можно перенести на другой телефон или компьютер.</p>
+  </section>
+
+  <!-- один игрок -->
+  <section id="cardView" class="hidden">
+    <div class="toprow"><button id="backBtn">← Все игроки</button></div>
+    <div class="box">
+      <input id="pName" type="text" placeholder="Имя" autocomplete="off">
+      <p class="alias" id="alias"></p>
+
+      <p class="q">Рука</p>
+      <div class="seg3 two" data-one="hand"><button data-v="R">Правша</button><button data-v="L">Левша</button></div>
+      <p class="q">Сторона</p>
+      <div class="seg3" data-one="side"><button data-v="L">Слева</button><button data-v="R">Справа</button><button data-v="B">Обе</button></div>
+      <p class="q">Уровень</p>
+      <div class="seg3" data-one="level"><button data-v="-1">Слабее меня</button><button data-v="0">Как я</button><button data-v="1">Сильнее</button></div>
+
+      <p class="q">Как играет</p>
+      <div class="chips" data-many="play"></div>
+      <p class="q">Слабые места</p>
+      <div class="chips" data-many="weak"></div>
+    </div>
+
+    <div class="box">
+      <p class="q" style="margin-top:0">Как играть против</p>
+      <textarea data-text="vs" placeholder="Куда бить, чего не давать"></textarea>
+      <p class="q">Как играть вместе</p>
+      <textarea data-text="with" placeholder="Кто какую сторону, кто берёт середину"></textarea>
+      <p class="q">Заметки</p>
+      <textarea data-text="note" placeholder="Клуб, где познакомились, контакт"></textarea>
+    </div>
+
+    <div class="box">
+      <h2>Встречи</h2>
+      <div class="meets" id="meets"></div>
+    </div>
+
+    <div class="acts3">
+      <button id="meBtn">🙋 Это я</button>
+      <select id="mergeSel"></select>
+      <button id="delBtn">🗑 Удалить</button>
+    </div>
+    <p class="note">«Тот же человек» — если имя в протоколах написано по-разному (например, полностью и сокращённо): карточки объединятся.</p>
+  </section>
+</main>
+
+<script>
+const KEY = 'padel-players', PROT = 'padel-protocols';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const read = k => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch (e) { return []; } };
+const norm = s => String(s).trim().toLowerCase();
+
+const PLAY = ['Атакует у сетки', 'Держится сзади', 'Много свечей', 'Сильный смэш', 'Бандеха / вибора', 'Быстрые руки',
+  'Играет от стекла', 'Чикита', 'Сильно, но с ошибками', 'Ровно, без ошибок', 'Ведёт пару', 'Нервничает под давлением'];
+const WEAK = ['Бэкхенд', 'Высокий мяч', 'Низкий мяч в ноги', 'Отскок от стекла', 'Мяч в середину', 'Решётка', 'Медленный', 'Выход к сетке'];
+const SIDE = { L:'слева', R:'справа', B:'обе стороны' }, LEVEL = { '-1':'слабее', 0:'как я', 1:'сильнее' };
+
+// карточка: { id, names:[все написания], hand, side, level, play:[], weak:[], vs, with, note, me }
+let all = read(KEY), P = null;
+// сохраняем одну карточку поверх свежего списка — две вкладки не затрут друг друга
+function persist(p = P, del = false) {
+  const fresh = read(KEY), i = fresh.findIndex(x => x.id === p.id);
+  if (del) { if (i >= 0) fresh.splice(i, 1); } else if (i >= 0) fresh[i] = p; else fresh.push(p);
+  localStorage.setItem(KEY, JSON.stringify(fresh)); all = fresh;
+}
+const newId = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const owner = name => all.find(p => p.names.some(n => norm(n) === norm(name)));
+
+// дата протокола «дд.мм.гг» → для сортировки
+const iso = d => { const m = /^(\d\d)\.(\d\d)\.(\d\d)$/.exec(d || ''); return m ? `20${m[3]}-${m[2]}-${m[1]}` : ''; };
+// встречи с игроком по всем протоколам: где, с кем был в паре, против кого
+function meetings(names) {
+  const set = new Set(names.map(norm)), out = [];
+  for (const t of read(PROT)) {
+    const idx = (t.names || []).map((n, i) => set.has(norm(n)) ? i : -1).filter(i => i >= 0);
+    if (!idx.length) continue;
+    const mates = new Set(), opps = new Set();
+    for (const r of t.rounds || []) for (const m of r) {
+      for (const [mine, other] of [[m.a, m.b], [m.b, m.a]]) {
+        if (!mine || !mine.some(i => idx.includes(i))) continue;
+        mine.forEach(i => { if (!idx.includes(i)) mates.add(t.names[i]); });
+        (other || []).forEach(i => opps.add(t.names[i]));
+      }
+    }
+    out.push({ id:t.id, date:t.date || '', where:[t.place, t.level].filter(Boolean).join(' · ') || t.name || 'Турнир', mates:[...mates], opps:[...opps] });
+  }
+  return out.sort((a, b) => iso(b.date).localeCompare(iso(a.date)));
+}
+
+// список = все карточки + имена из протоколов, у которых карточки ещё нет
+function people() {
+  const res = all.filter(p => !p.me).map(p => ({ p, name:p.names[0], m:meetings(p.names) }));
+  const seen = new Set(all.flatMap(p => p.names.map(norm)));
+  for (const t of read(PROT)) for (const n of t.names || []) {
+    if (!n || seen.has(norm(n))) continue;
+    seen.add(norm(n)); res.push({ p:null, name:n, m:meetings([n]) });
+  }
+  const last = x => iso(x.m[0]?.date) || '';
+  return res.sort((a, b) => last(b).localeCompare(last(a)) || a.name.localeCompare(b.name, 'ru'));
+}
+const tags = p => p ? [p.hand === 'L' ? 'левша' : '', SIDE[p.side] || '', p.level != null && p.level !== '' ? LEVEL[p.level] : '',
+  ...(p.play || []).slice(0, 2).map(s => s.toLowerCase())].filter(Boolean).join(' · ') : '';
+
+function renderList() {
+  const q = norm($('q').value), xs = people().filter(x => !q || norm(x.name).includes(q) || (x.p && x.p.names.some(n => norm(n).includes(q))));
+  $('list').innerHTML = xs.length ? xs.map(x => `<button class="pcard" data-open="${esc(x.p ? x.p.id : '+' + x.name)}">
+    <b>${esc(x.name)}</b><span class="tags">${esc(tags(x.p))}</span>
+    <span class="met">${x.m.length ? 'Встречи: ' + x.m.slice(0, 3).map(m => esc(m.date || 'без даты')).join(' · ') + (x.m.length > 3 ? ` и ещё ${x.m.length - 3}` : '') : 'В протоколах нет'}</span></button>`).join('')
+    : `<p class="empty">${q ? 'Никого не нашли.' : 'Пока пусто. Игроки появятся, когда внесёте протокол турнира, — или добавьте вручную «＋ Новый».'}</p>`;
+  const me = all.filter(p => p.me).flatMap(p => p.names);
+  $('meLine').textContent = me.length ? `Это вы (в списке не показываем): ${me.join(', ')}` : '';
+}
+
+function renderCard() {
+  $('pName').value = P.names[0] || '';
+  $('alias').textContent = P.names.length > 1 ? 'Также пишется: ' + P.names.slice(1).join(', ') : '';
+  document.querySelectorAll('[data-one]').forEach(g => g.querySelectorAll('button').forEach(b => b.classList.toggle('on', String(P[g.dataset.one]) === b.dataset.v)));
+  document.querySelectorAll('[data-many]').forEach(g => {
+    const k = g.dataset.many, src = k === 'play' ? PLAY : WEAK;
+    g.innerHTML = src.map(s => `<button data-v="${esc(s)}" class="${(P[k] || []).includes(s) ? 'on' : ''}">${esc(s)}</button>`).join('');
+  });
+  document.querySelectorAll('[data-text]').forEach(t => { t.value = P[t.dataset.text] || ''; });
+  const m = meetings(P.names), who = n => owner(n)?.me ? 'вы' : n;   // себя показываем словом «вы»
+  m.forEach(x => { x.mates = [...new Set(x.mates.map(who))]; x.opps = [...new Set(x.opps.map(who))]; });
+  $('meets').innerHTML = m.length ? m.map(x => `<a href="protocol.html#${encodeURIComponent(x.id)}"><b>${esc(x.date || 'без даты')}</b> · ${esc(x.where)}
+    ${x.mates.length ? `<small>В паре: ${esc(x.mates.join(', '))}</small>` : ''}${x.opps.length ? `<small>Против: ${esc(x.opps.join(', '))}</small>` : ''}</a>`).join('')
+    : '<p class="empty" style="padding:6px 0">В протоколах пока не встречались.</p>';
+  $('meBtn').classList.toggle('on', !!P.me);
+  $('meBtn').textContent = P.me ? '🙋 Это я ✓' : '🙋 Это я';
+  const others = all.filter(p => p.id !== P.id).map(p => p.names[0])
+    .concat(people().filter(x => !x.p).map(x => x.name)).sort((a, b) => a.localeCompare(b, 'ru'));
+  $('mergeSel').innerHTML = '<option value="">👥 Тот же человек…</option>' + others.map(n => `<option>${esc(n)}</option>`).join('');
+}
+
+// карточка создаётся при первом изменении — просто посмотреть имя из протокола ничего не сохраняет
+const blank = name => ({ id:newId(), names:[name], hand:'', side:'', level:'', play:[], weak:[], vs:'', with:'', note:'', me:false });
+const touch = () => { if (!P.names[0]) return; persist(P); };
+
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  all = read(KEY);
+  if (!h) { P = null; $('cardView').classList.add('hidden'); $('listView').classList.remove('hidden'); renderList(); return; }
+  P = h.startsWith('+') ? (owner(h.slice(1)) || blank(h.slice(1))) : all.find(p => p.id === h);
+  if (!P) { location.hash = ''; return; }
+  $('listView').classList.add('hidden'); $('cardView').classList.remove('hidden');
+  renderCard(); scrollTo(0, 0);
+}
+addEventListener('hashchange', route);
+addEventListener('storage', e => { if ((e.key === KEY || e.key === PROT) && !P) route(); });
+
+$('list').onclick = e => { const b = e.target.closest('[data-open]'); if (b) location.hash = encodeURIComponent(b.dataset.open); };
+$('q').oninput = renderList;
+$('newBtn').onclick = () => {
+  const n = prompt('Имя игрока:', $('q').value.trim()); if (!n || !n.trim()) return;
+  const p = owner(n) || blank(n.trim()); persist(p); location.hash = p.id;
+};
+$('backBtn').onclick = () => { location.hash = ''; };
+
+$('pName').onchange = () => {
+  const v = $('pName').value.trim(); if (!v) { $('pName').value = P.names[0]; return; }
+  // старое написание остаётся в списке — по нему находим игрока в протоколах
+  P.names = [v, ...P.names.filter(n => norm(n) !== norm(v))]; touch(); renderCard();
+};
+document.querySelectorAll('[data-one]').forEach(g => g.onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const k = g.dataset.one; P[k] = String(P[k]) === b.dataset.v ? '' : b.dataset.v;   // повторное нажатие снимает выбор
+  g.querySelectorAll('button').forEach(x => x.classList.toggle('on', String(P[k]) === x.dataset.v)); touch();
+});
+document.querySelectorAll('[data-many]').forEach(g => g.onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const k = g.dataset.many, v = b.dataset.v, s = new Set(P[k] || []);
+  s.has(v) ? s.delete(v) : s.add(v); P[k] = [...s]; b.classList.toggle('on', s.has(v)); touch();
+});
+document.querySelectorAll('[data-text]').forEach(t => t.oninput = () => { P[t.dataset.text] = t.value; touch(); });
+
+$('meBtn').onclick = () => { P.me = !P.me; touch(); renderCard(); };
+$('mergeSel').onchange = () => {
+  const n = $('mergeSel').value; if (!n) return;
+  const o = owner(n);
+  if (!confirm(`«${n}» и «${P.names[0]}» — один и тот же человек? Карточки объединятся.`)) { $('mergeSel').value = ''; return; }
+  // объединяем: имена, отметки и заметки складываем, пустые поля берём у второй карточки
+  P.names = [...P.names, ...(o ? o.names : [n]).filter(x => !P.names.some(y => norm(y) === norm(x)))];
+  if (o) {
+    for (const k of ['hand', 'side', 'level']) if (P[k] === '' || P[k] == null) P[k] = o[k];
+    for (const k of ['play', 'weak']) P[k] = [...new Set([...(P[k] || []), ...(o[k] || [])])];
+    for (const k of ['vs', 'with', 'note']) P[k] = [P[k], o[k]].filter(Boolean).join('\n');
+    P.me = P.me || o.me; persist(o, true);
+  }
+  persist(P); renderCard();
+};
+$('delBtn').onclick = () => {
+  if (!confirm(`Удалить заметки об игроке «${P.names[0]}»? Протоколы не изменятся.`)) return;
+  persist(P, true); location.hash = '';
+};
+
+function download(name, text) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type:'application/json' })); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const today = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${z(d.getDate())}.${z(d.getMonth() + 1)}.${String(d.getFullYear()).slice(2)}`; };
+$('exportBtn').onclick = () => download(`padel-players-${today()}.json`, JSON.stringify(read(KEY), null, 1));
+$('importBtn').onclick = () => $('importFile').click();
+// загрузка добавляет новых и дополняет знакомых — ничего не стирает
+$('importFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const got = JSON.parse(await f.text()); if (!Array.isArray(got) || got.some(p => !p || !Array.isArray(p.names))) throw 0;
+    let add = 0, upd = 0;
+    for (const g of got) {
+      all = read(KEY);
+      const o = all.find(p => p.id === g.id) || g.names.map(owner).find(Boolean);
+      if (!o) { persist(g); add++; continue; }
+      o.names = [...o.names, ...g.names.filter(x => !o.names.some(y => norm(y) === norm(x)))];
+      for (const k of ['hand', 'side', 'level']) if (o[k] === '' || o[k] == null) o[k] = g[k] ?? '';
+      for (const k of ['play', 'weak']) o[k] = [...new Set([...(o[k] || []), ...(g[k] || [])])];
+      for (const k of ['vs', 'with', 'note']) if (g[k] && !(o[k] || '').includes(g[k])) o[k] = [o[k], g[k]].filter(Boolean).join('\n');
+      o.me = o.me || !!g.me; persist(o); upd++;
+    }
+    route(); alert(`Новых игроков: ${add}, дополнено: ${upd}`);
+  } catch (err) { alert('Это не файл игроков.'); }
+  e.target.value = '';
+};
+
+route();
+</script>
+</body>
+</html>

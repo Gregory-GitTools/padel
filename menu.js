@@ -7,7 +7,7 @@
   const NAV = [
     ['index.html', '🏠', 'Главная'], ['rules.html', '📜', 'Правила'], ['score.html', '🎾', 'Счёт'],
     ['ref.html', '📚', 'Справка'], ['academy.html', '🎓', 'Академия'], ['training.html', '🏃', 'Тренинг'],
-    ['tournament.html', '🏆', 'Турнир'], ['protocol.html', '📋', 'Протоколы'],
+    ['tournament.html', '🏆', 'Турнир'], ['protocol.html', '📋', 'Протоколы'], ['players.html', '👥', 'Игроки'],
     ['comic.html', '💬', 'Комикс'], ['settings.html', '⚙️', 'Настройки'],
   ];
   const BTN = 64, GAP = 78, DETENT = 0.7, LABEL_MS = 2000;
