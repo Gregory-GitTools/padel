@@ -7,6 +7,7 @@
 <title>Падел — протоколы турниров</title>
 <link rel="stylesheet" href="app.css">
 <style>
+  html { scrollbar-gutter:stable; }   /* полоса прокрутки появляется и пропадает — страница не сдвигается */
   .big { width:100%; min-height:64px; font-size:19px; border-radius:18px; margin-bottom:12px; }
   .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
   .row2 button { min-height:56px; font-size:16px; border-radius:16px; }
@@ -77,6 +78,7 @@
   .chev { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; transition:transform .2s; }
   .shut > .fold .chev, #foldAll.down .chev { transform:rotate(180deg); }
   .toprow { display:grid; grid-template-columns:1fr auto; gap:10px; margin-bottom:12px; }
+  #foldAll { width:12.2em; }
   .toprow button { min-height:52px; font-size:16px; border-radius:18px; display:flex; align-items:center; justify-content:center; gap:8px; padding:0 16px; }
   .row3 { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:12px; }
   .row3 button { min-height:52px; font-size:15.5px; border-radius:16px; display:flex; align-items:center; justify-content:center; gap:7px; padding:0 6px; }
@@ -95,8 +97,9 @@
   .calgrid button { background:rgba(215,242,5,.14); border-color:rgba(215,242,5,.55); color:var(--ball); font-weight:900; }
   .calgrid button small { font-size:9px; font-weight:800; }
   .calgrid button.on { background:var(--ball); color:#0b1426; }
-  .calnote { display:flex; justify-content:flex-end; align-items:center; gap:10px; font-size:17px; font-weight:800; margin:10px 0 0; }
-  .calnote button { padding:8px 16px; font-size:16px; font-weight:800; border-radius:12px; }
+  .calnote { display:flex; justify-content:space-between; align-items:center; gap:10px; height:40px; font-size:17px; font-weight:800; margin:8px 0 0; }
+  .calnote button { height:40px; padding:0 16px; font-size:16px; font-weight:800; border-radius:12px; }
+  .calnote button.off { visibility:hidden; }
   .tcard .dt { display:block; color:var(--ball); font-size:15px; font-weight:800; margin-bottom:2px; }
   .box.shut > :not(:first-child):not(.fold) { display:none; } .box.shut > h2 { margin-bottom:0; }
   /* выбранный игрок — один цвет во всех разделах */
@@ -125,7 +128,7 @@
       <div class="calhd"><button class="prev" id="calPrev" aria-label="Предыдущий месяц"><svg class="chev" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><b id="calTitle"></b>
         <button class="next" id="calNext" aria-label="Следующий месяц"><svg class="chev" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button></div>
       <div class="calgrid" id="calGrid"></div>
-      <p class="calnote" id="calNote"></p>
+      <div class="calnote"><button id="calAll" class="off">Все</button><span id="calNote"></span></div>
     </div>
     <div id="list"></div>
     <div class="row2">
@@ -156,9 +159,6 @@
       <div class="names" id="names"></div>
       <h2>Игр</h2>
       <div class="stepper"><button id="rMinus">−</button><b id="rN"></b><button id="rPlus">＋</button></div>
-    </div>
-
-    <div class="box" data-fold="game">
       <h2 id="rTitle"></h2>
       <div class="rtabs" id="rtabs"></div>
       <div id="matches"></div>
@@ -271,9 +271,11 @@ function renderCal() {
     const k = iso(d), n = cnt[k], cl = (k === todayIso ? 'today ' : '') + (k === pick ? 'on' : '');
     h += n ? `<button data-day="${k}" class="${cl}">${d}<small>${n > 1 ? n : '●'}</small></button>` : `<span class="${cl}">${d}</span>`;
   }
+  h += '<span></span>'.repeat(42 - (h.match(/<(span|button)/g) || []).length);
   $('calGrid').innerHTML = h;
   const short = k => { const [yy, mm, dd] = k.split('-'); return `${dd}.${mm}.${yy.slice(2)}`; };
-  $('calNote').innerHTML = pick ? `Турнир ${short(pick)}<button id="calAll">Все</button>` : 'Турнир: все';
+  $('calNote').textContent = pick ? `Турнир ${short(pick)}` : 'Турнир: все';
+  $('calAll').classList.toggle('off', !pick);
 }
 $('calPrev').onclick = () => { calM = new Date(calM.getFullYear(), calM.getMonth() - 1, 1); renderCal(); };
 $('calNext').onclick = () => { calM = new Date(calM.getFullYear(), calM.getMonth() + 1, 1); renderCal(); };
