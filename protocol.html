@@ -381,7 +381,12 @@ function addFromLink() {
     const bin = atob(h.slice(5).replace(/-/g, '+').replace(/_/g, '/'));
     const t = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
     if (!t || !t.id || !Array.isArray(t.rounds)) throw 0;
-    if (!load().some(x => x.id === t.id)) persist(t);
+    // турнир уже есть: ссылка может вернуть исходные данные, если сохранённые испортились
+    const had = load().find(x => x.id === t.id);
+    if (!had) persist(t);
+    else if (JSON.stringify(had.rounds) !== JSON.stringify(t.rounds) || JSON.stringify(had.names) !== JSON.stringify(t.names)) {
+      if (confirm('Этот турнир уже сохранён, но игры или игроки в нём отличаются от ссылки. Вернуть данные из ссылки?')) persist(t);
+    }
     history.replaceState(null, '', '#' + t.id);
   } catch (err) { alert('Ссылка с турниром повреждена.'); history.replaceState(null, '', location.pathname); }
   return true;
