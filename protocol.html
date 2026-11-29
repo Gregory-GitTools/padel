@@ -72,8 +72,32 @@
   .hm span u { text-decoration:none; font-size:14px; font-weight:800; color:#c5d3ea; font-variant-numeric:tabular-nums; }
   .hm .r { text-align:right; } .hm .r s { flex-direction:row-reverse; } .hm b { font-family:Unbounded; font-size:15px; min-width:1em; text-align:center; }
   .hm i { font-style:normal; color:var(--dim); font-weight:800; } .hm .w { color:var(--ball); }
-  .box[data-fold] { position:relative; } .box[data-fold] > h2 { padding-right:104px; min-height:30px; }
-  .fold { position:absolute; top:13px; right:12px; padding:6px 11px; font-size:12.5px; font-weight:800; border-radius:999px; }
+  .box[data-fold] { position:relative; } .box[data-fold] > h2 { padding-right:52px; min-height:30px; }
+  .fold { position:absolute; top:11px; right:11px; width:40px; height:40px; padding:0; border-radius:12px; display:grid; place-items:center; }
+  .chev { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; transition:transform .2s; }
+  .shut > .fold .chev, #foldAll.down .chev { transform:rotate(180deg); }
+  .toprow { display:grid; grid-template-columns:1fr auto; gap:10px; margin-bottom:12px; }
+  .toprow button { min-height:52px; font-size:16px; border-radius:18px; display:flex; align-items:center; justify-content:center; gap:8px; padding:0 16px; }
+  .row3 { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:12px; }
+  .row3 button { min-height:52px; font-size:15.5px; border-radius:16px; display:flex; align-items:center; justify-content:center; gap:7px; padding:0 6px; }
+  .ico { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+  /* календарь на странице «Все турниры» */
+  .calhd { display:grid; grid-template-columns:44px 1fr 44px; align-items:center; gap:8px; margin-bottom:10px; }
+  .calhd button { height:44px; padding:0; border-radius:12px; display:grid; place-items:center; }
+  .calhd b { text-align:center; font-family:Unbounded; font-size:16px; }
+  .calhd .prev .chev { transform:rotate(-90deg); } .calhd .next .chev { transform:rotate(90deg); }
+  .calgrid { display:grid; grid-template-columns:repeat(7, 1fr); gap:4px; }
+  .calgrid i { font-style:normal; text-align:center; font-size:12px; font-weight:800; color:var(--dim); padding:2px 0 4px; }
+  .calgrid button, .calgrid span { aspect-ratio:1; padding:0; border-radius:11px; font-size:15px; font-weight:700; display:flex; flex-direction:column;
+         align-items:center; justify-content:center; gap:2px; line-height:1; }
+  .calgrid span { color:rgba(255,255,255,.45); }
+  .calgrid .today { box-shadow:inset 0 0 0 2px rgba(255,255,255,.45); }
+  .calgrid button { background:rgba(215,242,5,.14); border-color:rgba(215,242,5,.55); color:var(--ball); font-weight:900; }
+  .calgrid button small { font-size:10px; font-weight:800; }
+  .calgrid button.on { background:var(--ball); color:#0b1426; }
+  .calnote { color:var(--dim); font-size:14px; font-weight:700; margin:10px 0 0; text-align:center; }
+  .calnote button { padding:4px 10px; font-size:13.5px; border-radius:999px; margin-left:6px; }
+  .tcard .dt { display:block; color:var(--ball); font-size:15px; font-weight:800; margin-bottom:2px; }
   .box.shut > :not(h2):not(.fold) { display:none; } .box.shut > h2 { margin-bottom:0; }
   /* выбранный игрок — один цвет во всех разделах */
   #result [data-p] { cursor:pointer; }
@@ -97,6 +121,12 @@
       <p>Перенесите бумажный протокол Американо — места посчитаются сами, как в PadelMix.</p>
     </section>
     <button class="primary big" id="newBtn">＋ Внести турнир</button>
+    <div class="box" id="cal">
+      <div class="calhd"><button class="prev" id="calPrev" aria-label="Предыдущий месяц"><svg class="chev" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><b id="calTitle"></b>
+        <button class="next" id="calNext" aria-label="Следующий месяц"><svg class="chev" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button></div>
+      <div class="calgrid" id="calGrid"></div>
+      <p class="calnote" id="calNote"></p>
+    </div>
     <div id="list"></div>
     <div class="row2">
       <button id="exportAll">💾 Скачать все</button>
@@ -108,7 +138,7 @@
 
   <!-- один турнир: ввод протокола + итог -->
   <section id="editView" class="hidden">
-    <button id="backBtn" class="big" style="min-height:52px;font-size:17px">← Все турниры</button>
+    <div class="toprow"><button id="backBtn">← Все турниры</button><button id="foldAll"></button></div>
     <div class="box" data-fold="head">
       <h2>Турнир</h2>
       <div class="meta">
@@ -151,9 +181,12 @@
       <div class="box chart" data-fold="chart"><h2>Итоговый график</h2><div id="chart"></div>
         <p class="note">Как набирались очки: внизу — номер игры, слева — сумма очков игрока после неё. Нажмите на имя — его линия выделится, а сам игрок — во всех разделах.</p><div class="legend" id="legend"></div></div>
       <div class="box hist" data-fold="hist"><h2>Результаты матчей</h2><p class="note">Число у имени — сколько очков у игрока всего после этой игры.</p><div id="hist"></div></div>
-      <div class="row2"><button id="copyBtn">📋 Скопировать таблицу</button><button id="csvBtn">⬇ CSV</button></div>
     </div>
-    <button class="big danger" id="delBtn" style="min-height:52px;font-size:17px">🗑 Удалить турнир</button>
+    <div class="row3">
+      <button id="copyBtn" title="Скопировать таблицу"><svg class="ico" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M16 8V5.5A2.5 2.5 0 0 0 13.5 3h-8A2.5 2.5 0 0 0 3 5.5v8A2.5 2.5 0 0 0 5.5 16H8"/></svg><span>Таблицу</span></button>
+      <button id="csvBtn" title="Скачать таблицу CSV"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg><span>CSV</span></button>
+      <button class="danger" id="delBtn" title="Удалить турнир"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>Турнир</span></button>
+    </div>
   </section>
 </main>
 
@@ -191,6 +224,14 @@ function blank(n = 8) {
 // время «12:00–15:00»; если указан только один край — его одного
 const span = t => [t.from, t.to].filter(Boolean).join('–');
 const title = (t = T) => [t.place ?? t.name, t.org, t.level, [t.date, span(t)].filter(Boolean).join(' ')].map(x => (x || '').trim()).filter(Boolean).join(' · ') || 'Без названия';
+const about = t => [t.place ?? t.name, t.org, t.level].map(x => (x || '').trim()).filter(Boolean).join(' · ');
+const when = t => [t.date, span(t)].map(x => (x || '').trim()).filter(Boolean).join(' ');
+// «28.11.26» → «2026-11-28»; без даты — null
+function day(t) {
+  const m = (t.date || '').match(/(\d{1,2})\D+(\d{1,2})\D+(\d{2,4})/); if (!m) return null;
+  const y = m[3].length === 2 ? 2000 + +m[3] : +m[3];
+  return `${y}-${String(m[2]).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}`;
+}
 const nm = i => T.names[i] || `Игрок ${i + 1}`;
 const done = m => Number.isInteger(m.sa) && Number.isInteger(m.sb);
 
@@ -207,13 +248,42 @@ function standings(t = T) {
 }
 
 // ---------- список ----------
+let calM = new Date(), pick = null;   // месяц в календаре и выбранный день
 function renderList() {
-  $('list').innerHTML = all.length ? [...all].reverse().map(t => {
+  renderCal();
+  const key = t => (day(t) || '0000') + (t.from || '');
+  const shown = [...all].reverse().filter(t => !pick || day(t) === pick).sort((a, b) => key(b).localeCompare(key(a)));
+  $('list').innerHTML = all.length ? shown.map(t => {
     const st = standings(t), played = t.rounds.flat().filter(done).length, total = t.rounds.flat().length;
-    return `<button class="tcard" data-id="${t.id}"><b>${esc(title(t))}</b>
+    return `<button class="tcard" data-id="${t.id}">${when(t) ? `<span class="dt">${esc(when(t))}</span>` : ''}<b>${esc(about(t) || 'Без названия')}</b>
       <span>${t.n} игроков · ${played === total ? `🏆 <em>${esc(st[0].n)}</em> — ${st[0].pts}` : `внесено ${played} из ${total} матчей`}</span></button>`;
   }).join('') : '<div class="empty">Пока пусто. Нажмите «Внести турнир».</div>';
 }
+const MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+function renderCal() {
+  const y = calM.getFullYear(), mo = calM.getMonth(), cnt = {};
+  all.forEach(t => { const d = day(t); if (d) cnt[d] = (cnt[d] || 0) + 1; });
+  $('calTitle').textContent = `${MONTHS[mo]} ${y}`;
+  const iso = d => `${y}-${String(mo + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`, now = new Date();
+  const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  let h = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map(d => `<i>${d}</i>`).join('') + '<span></span>'.repeat((new Date(y, mo, 1).getDay() + 6) % 7);
+  for (let d = 1, last = new Date(y, mo + 1, 0).getDate(); d <= last; d++) {
+    const k = iso(d), n = cnt[k], cl = (k === todayIso ? 'today ' : '') + (k === pick ? 'on' : '');
+    h += n ? `<button data-day="${k}" class="${cl}">${d}<small>${n > 1 ? n : '●'}</small></button>` : `<span class="${cl}">${d}</span>`;
+  }
+  $('calGrid').innerHTML = h;
+  const inMonth = Object.keys(cnt).filter(k => k.startsWith(iso(1).slice(0, 8))).reduce((a, k) => a + cnt[k], 0);
+  $('calNote').innerHTML = pick ? `Показаны турниры за ${pick.split('-').reverse().join('.')}<button id="calAll">Все</button>`
+    : inMonth ? `Турниров в этом месяце: ${inMonth}` : 'В этом месяце турниров нет';
+}
+$('calPrev').onclick = () => { calM = new Date(calM.getFullYear(), calM.getMonth() - 1, 1); renderCal(); };
+$('calNext').onclick = () => { calM = new Date(calM.getFullYear(), calM.getMonth() + 1, 1); renderCal(); };
+// нажали на день с турниром — список ниже показывает только его; ещё раз или «Все» — снова все
+$('cal').addEventListener('click', e => {
+  if (e.target.id === 'calAll') { pick = null; renderList(); return; }
+  const b = e.target.closest('[data-day]'); if (!b) return;
+  pick = pick === b.dataset.day ? null : b.dataset.day; renderList();
+});
 $('list').onclick = e => { const b = e.target.closest('[data-id]'); if (b) location.hash = b.dataset.id; };
 $('newBtn').onclick = () => { const t = blank(); persist(t); location.hash = t.id; };
 
@@ -324,6 +394,7 @@ const sign = v => (v > 0 ? '+' : '') + v;
 function renderResult() {
   const any = T.rounds.flat().some(done);
   $('result').classList.toggle('hidden', !any);
+  $('copyBtn').disabled = $('csvBtn').disabled = !any;
   if (!any) return;
   const st = standings(), full = T.rounds.flat().every(done);
   $('resTitle').textContent = full ? 'Итог' : 'Пока по внесённым играм';
@@ -378,14 +449,16 @@ const tableRows = () => [['#', 'Игрок', 'Очки', 'Пропущено', '
   .concat(standings().map((x, i) => [i + 1, x.n, x.pts, x.ag, x.pts - x.ag, x.pl, `${x.w}-${x.d}-${x.l}`, String(pct(x)).replace('.', ',')]));
 // в буфер кладём и таблицу (Excel раскладывает по ячейкам), и текст через табуляцию; В-Н-П — как текст, иначе Excel примет за дату
 $('copyBtn').onclick = async () => {
+  let copied = false;
   const rows = tableRows(), tsv = [title(), ...rows.map(r => r.join('\t'))].join('\n');
   const html = `<table><tr><td colspan="8"><b>${esc(title())}</b></td></tr>` + rows.map((r, k) => '<tr>' + r.map(c =>
     `<${k ? 'td' : 'th'} style="mso-number-format:'\\@'">${esc(c)}</${k ? 'td' : 'th'}>`).join('') + '</tr>').join('') + '</table>';
   try {
     await navigator.clipboard.write([new ClipboardItem({ 'text/plain': new Blob([tsv], { type:'text/plain' }), 'text/html': new Blob([html], { type:'text/html' }) })]);
-    $('copyBtn').textContent = 'Скопировано ✓';
-  } catch (e) { try { await navigator.clipboard.writeText(tsv); $('copyBtn').textContent = 'Скопировано ✓'; } catch (e2) { prompt('Скопируйте:', tsv); } }
-  setTimeout(() => $('copyBtn').textContent = '📋 Скопировать таблицу', 1800);
+    copied = true;
+  } catch (e) { try { await navigator.clipboard.writeText(tsv); copied = true; } catch (e2) { prompt('Скопируйте:', tsv); } }
+  if (copied) $('copyBtn').querySelector('span').textContent = 'Готово ✓';
+  setTimeout(() => $('copyBtn').querySelector('span').textContent = 'Таблицу', 1800);
 };
 function download(name, text, type) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click();
@@ -429,12 +502,24 @@ $('delBtn').onclick = () => {
 };
 
 const FOLD = 'padel-protocol-fold', shut = new Set(JSON.parse(localStorage.getItem(FOLD) || '[]'));
-document.querySelectorAll('[data-fold]').forEach(box => {
-  const k = box.dataset.fold, b = document.createElement('button');
-  const set = () => { box.classList.toggle('shut', shut.has(k)); b.textContent = shut.has(k) ? 'Развернуть' : 'Свернуть'; };
-  b.className = 'fold'; b.onclick = () => { shut.has(k) ? shut.delete(k) : shut.add(k); localStorage.setItem(FOLD, JSON.stringify([...shut])); set(); };
-  box.append(b); set();
-});
+const CHEV = '<svg class="chev" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>';
+const boxes = [...document.querySelectorAll('[data-fold]')];
+function setFold() {
+  for (const box of boxes) { const k = box.dataset.fold, b = box.querySelector(':scope > .fold');
+    box.classList.toggle('shut', shut.has(k)); b.title = b.ariaLabel = shut.has(k) ? 'Развернуть' : 'Свернуть'; }
+  const allShut = boxes.every(b => shut.has(b.dataset.fold));
+  $('foldAll').classList.toggle('down', allShut);
+  $('foldAll').innerHTML = (allShut ? 'Развернуть все' : 'Свернуть все') + CHEV;
+  localStorage.setItem(FOLD, JSON.stringify([...shut]));
+}
+for (const box of boxes) {
+  const b = document.createElement('button'), k = box.dataset.fold;
+  b.className = 'fold'; b.innerHTML = CHEV; b.onclick = () => { shut.has(k) ? shut.delete(k) : shut.add(k); setFold(); };
+  box.append(b);
+}
+$('foldAll').onclick = () => { const open = !boxes.every(b => shut.has(b.dataset.fold));
+  boxes.forEach(b => open ? shut.add(b.dataset.fold) : shut.delete(b.dataset.fold)); setFold(); };
+setFold();
 
 addFromLink();
 route();
