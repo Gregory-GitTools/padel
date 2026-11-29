@@ -28,6 +28,26 @@
   .src b { display:block; font-size:19px; color:var(--ball); }
   .src span { display:block; margin-top:4px; color:#d6e0f3; font-size:16px; line-height:1.4; }
   .src small { color:var(--dim); font-weight:800; font-size:14px; }
+  /* высота карточки не зависит от подписи (ход загрузки, ошибка) — список не прыгает */
+  .vc { display:grid; grid-template-columns:1fr auto auto; align-items:center; gap:8px 10px; padding:12px 12px 12px 16px; margin-bottom:10px; }
+  .vc b { font-size:19px; min-width:0; }
+  .vc span { grid-column:1 / -1; height:42px; overflow:hidden; color:var(--dim); font-size:15px; font-weight:700; line-height:1.4; }
+  .vc button { min-height:56px; border-radius:16px; font-size:17px; }
+  .vc .try { width:56px; padding:0; font-size:20px; }
+  .vc .pick { width:104px; padding:0; }
+  .vc.on { border-color:var(--ball); }
+  .vc.on .pick { border-color:var(--ball); color:var(--ball); }
+  #voices { min-height:700px; }   /* 5 карточек — место занято до того, как список построится */
+  .vnote { margin:0 0 12px; color:var(--dim); font-size:15px; font-weight:700; line-height:1.4; }
+  .vfoot { display:flex; align-items:center; gap:12px; margin:4px 0 0; }
+  .vfoot p { flex:1; margin:0; min-height:42px; color:var(--dim); font-size:15px; line-height:1.4; }
+  .vfoot button { flex:none; min-height:52px; border-radius:16px; font-size:16px; padding:0 14px; }
+  .apk { display:flex; align-items:center; gap:14px; padding:14px 16px; }
+  .apk img { width:56px; height:56px; border-radius:14px; flex:none; }
+  .apk .t { flex:1; min-width:0; }
+  .apk .t b { display:block; font-size:19px; }
+  .apk .t span { display:block; margin-top:3px; color:#d6e0f3; font-size:15px; line-height:1.4; }
+  .apk a.primary { flex:none; display:grid; place-items:center; min-width:112px; min-height:56px; border-radius:16px; font-size:17px; font-weight:800; text-decoration:none; }
 </style>
 </head>
 <body>
@@ -50,13 +70,22 @@
   <div class="card row"><b>🔊 Голос</b><button id="voice"></button></div>
   <div class="card row" style="margin-top:10px"><b>🔢 Номера в меню</b><button id="nums"></button></div>
 
+  <h2 class="sec">Голос</h2>
+  <p class="vnote">Свой голос (Piper, как в Atlas) звучит одинаково на любом телефоне и читает без интернета. Скачивается один раз.</p>
+  <div id="voices"></div>
+  <div class="vfoot"><p id="vMem">&nbsp;</p><button id="vDel" disabled>🗑 Удалить</button></div>
+
+  <h2 class="sec">Приложения для Android</h2>
+  <div id="apks"></div>
+  <p class="hint" style="text-align:left;color:var(--dim);font-weight:700;font-size:15px">Скачайте файл на телефоне и откройте его. Телефон спросит разрешение ставить приложения из этого источника — разрешите. Новая версия ставится поверх старой, всё сохранённое остаётся.</p>
+
   <h2 class="sec">О сайте</h2>
   <div class="card about">
     <div class="brand"><img src="icons/icon_192.png" alt=""><div><b>Падел</b><span>Учимся играть: правила, тесты, тренировки</span></div></div>
     <p>Сайт сделан с помощью ИИ-ассистента Claude.</p>
     <p>Личный некоммерческий проект: без рекламы, без аналитики, без сбора данных. Прогресс и история видео хранятся только в вашем браузере.</p>
     <p>Больше — на канале <a href="https://www.youtube.com/@Gregory-Flow" target="_blank" rel="noopener">Gregory Flow</a>.</p>
-    <p class="credits">Шрифты Unbounded и Manrope (Google Fonts), видео — YouTube, голос — синтез речи вашего браузера. Код открыт на <a href="https://github.com/Gregory-GitTools/padel" target="_blank" rel="noopener">GitHub</a>.</p>
+    <p class="credits">Шрифты Unbounded и Manrope (Google Fonts), видео — YouTube, голос — синтез речи браузера или Piper (rhasspy/piper-voices: Ирина — RHVoice, Денис и Дмитрий — CC0, Руслан — CC BY-NC-SA 4.0). Код открыт на <a href="https://github.com/Gregory-GitTools/padel" target="_blank" rel="noopener">GitHub</a>.</p>
   </div>
 
   <h2 class="sec">Первоисточники</h2>
@@ -112,7 +141,45 @@ const SRC = [
 $('srcs').innerHTML = SRC.map(c => `<a class="card src" href="${c.url}" target="_blank" rel="noopener">
   <b>${c.name} ↗</b><small>${c.lang}${c.rate ? ' · ' + '★'.repeat(c.rate) + '☆'.repeat(5 - c.rate) : ''}</small><span>${c.note}</span></a>`).join('');
 
-paintVoice(); paintNums();
+// свой голос (Piper, как в Atlas): выбор, «Послушать», место на устройстве
+const VOICES = [{ id:null, name:'Голос браузера', sub:'Сразу, без загрузки. На разных телефонах звучит по-разному.' }];
+let P = null;
+async function paintVoices() {
+  P = P || await Voice.lib().catch(() => null);
+  const list = VOICES.concat(P ? P.VOICES : []), eng = P && await P.engineHas();
+  const got = P ? await Promise.all(list.map(v => v.id ? P.has(v.id) : true)) : [];
+  $('voices').innerHTML = list.map((v, i) => `<div class="card vc${Voice.piper === v.id ? ' on' : ''}" data-i="${i}">
+    <b>${v.name}</b><button class="try" aria-label="Послушать">▶</button><button class="pick">${Voice.piper === v.id ? '✓ Выбран' : 'Выбрать'}</button><span>${v.id ? `${v.male ? 'мужской' : 'женский'} · ${got[i] ? 'скачан, работает без сети' : `скачается один раз — ${P.VOICE_MB} МБ${eng ? '' : ` и ${P.ENGINE_MB} МБ общей части`}`}` : v.sub}</span>
+    </div>`).join('');
+  $('voices').querySelectorAll('.vc').forEach(c => {
+    const v = list[c.dataset.i], sub = c.querySelector('span'), tr = c.querySelector('.try');
+    tr.onclick = async () => {
+      tr.disabled = true;
+      try { await Voice.try(v.id, (f, what) => { sub.textContent = `Скачивается ${what} — ${Math.round(f * 100)} %`; }); }
+      catch (e) { sub.textContent = 'Не скачалось: ' + e.message; tr.disabled = false; return; }
+      tr.disabled = false; if (v.id) paintVoices();
+    };
+    c.querySelector('.pick').onclick = () => { Voice.piper = v.id; paintVoices(); };
+  });
+  const n = P ? await P.size().catch(() => 0) : 0;
+  $('vMem').textContent = n ? `Скачано: ${Math.round(n / 1048576)} МБ` : 'Скачанных голосов нет';
+  $('vDel').disabled = !n;
+}
+$('vDel').onclick = async () => {
+  if (!confirm('Удалить скачанные голоса? Выбранный свой голос скачается снова при первом чтении.')) return;
+  Voice.stop(); await P.clear(); paintVoices();
+};
+
+// приложения для Android: последняя сборка лежит в «Releases» на GitHub, ссылка всегда на свежую
+const APKS = [{ name:'Atlas', repo:'atlas', file:'Atlas.apk', icon:'https://gregory-gittools.github.io/atlas/icons/te-192.png',
+  note:'Карта путешествий для телефона и магнитолы.' }];
+$('apks').innerHTML = APKS.map(a => `<div class="card apk"><img src="${a.icon}" alt="" onerror="this.style.visibility='hidden'">
+  <div class="t"><b>${a.name} <small data-ver="${a.repo}" style="color:var(--dim)"></small></b><span>${a.note}</span></div>
+  <a class="primary" href="https://github.com/Gregory-GitTools/${a.repo}/releases/latest/download/${a.file}">⬇ APK</a></div>`).join('');
+APKS.forEach(a => fetch(`https://api.github.com/repos/Gregory-GitTools/${a.repo}/releases/latest`).then(r => r.ok ? r.json() : null)
+  .then(j => { const el = document.querySelector(`[data-ver="${a.repo}"]`); if (j && el) el.textContent = j.tag_name.replace(/^v/, ''); }).catch(() => {}));
+
+paintVoice(); paintNums(); paintVoices();
 addEventListener('DOMContentLoaded', paintInstall);   // pwa.js грузится с defer — после этого скрипта
 </script>
 </body>

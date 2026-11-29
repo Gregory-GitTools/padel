@@ -1,15 +1,16 @@
 // Офлайн для установленного сайта: сначала сеть (всегда свежая версия), без сети — из кеша.
 // Видео YouTube и шрифты не кешируем — только свои файлы.
-const CACHE = 'padel-v6';
+const CACHE = 'padel-v7';
+const KEEP = 'padel-voices';   // скачанные голоса Piper (piper.js) — не чистить
 const CORE = ['./', 'index.html', 'rules.html', 'score.html', 'ref.html', 'academy.html', 'training.html', 'tournament.html', 'protocol.html',
-  'comic.html', 'settings.html', 'players.html', 'app.css', 'menu.css', 'player.css', 'menu.js', 'player.js', 'pwa.js', 'voice.js',
+  'comic.html', 'settings.html', 'players.html', 'app.css', 'menu.css', 'player.css', 'menu.js', 'player.js', 'pwa.js', 'voice.js', 'piper.js',
   'reader.js', 'tests.js', 'icons/icon_192.png', 'icons/logo.svg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).catch(() => {}).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== KEEP).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
