@@ -128,7 +128,7 @@
       <div class="calhd"><button class="prev" id="calPrev" aria-label="Предыдущий месяц"><svg class="chev" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><b id="calTitle"></b>
         <button class="next" id="calNext" aria-label="Следующий месяц"><svg class="chev" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button></div>
       <div class="calgrid" id="calGrid"></div>
-      <div class="calnote"><button id="calAll" class="off">Все</button><span id="calNote"></span></div>
+      <div class="calnote"><span id="calNote"></span><button id="calAll" class="off">Все</button></div>
     </div>
     <div id="list"></div>
     <div class="row2">
@@ -274,7 +274,7 @@ function renderCal() {
   h += '<span></span>'.repeat(42 - (h.match(/<(span|button)/g) || []).length);
   $('calGrid').innerHTML = h;
   const short = k => { const [yy, mm, dd] = k.split('-'); return `${dd}.${mm}.${yy.slice(2)}`; };
-  $('calNote').textContent = pick ? `Турнир ${short(pick)}` : 'Турнир: все';
+  $('calNote').textContent = pick ? `Турнир ${short(pick)}` : '';
   $('calAll').classList.toggle('off', !pick);
 }
 $('calPrev').onclick = () => { calM = new Date(calM.getFullYear(), calM.getMonth() - 1, 1); renderCal(); };
