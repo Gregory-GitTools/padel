@@ -71,7 +71,7 @@ button:disabled { opacity:.3; cursor:not-allowed; }
 
 label.chk { display:flex; gap:12px; align-items:center; margin-top:14px; font-weight:700; font-size:16px; cursor:pointer; }
 label.chk input { width:24px; height:24px; accent-color:var(--ball); }
-input[type=text], input[type=number] { width:100%; font:inherit; font-weight:700; color:var(--text); padding:9px 11px; border-radius:10px;
+input[type=text], input[type=number], input[type=time] { width:100%; font:inherit; font-weight:700; color:var(--text); padding:9px 11px; border-radius:10px;
   border:1px solid var(--line); background:rgba(0,0,0,.25); outline:none; }
 input:focus { border-color:var(--ball); box-shadow:0 0 0 3px rgba(215,242,5,.18); }
 .names { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
