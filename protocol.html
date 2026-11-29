@@ -179,7 +179,7 @@ function route() {
   else renderList();
   scrollTo(0, 0);
 }
-addEventListener('hashchange', route);
+addEventListener('hashchange', () => { addFromLink(); route(); });
 $('backBtn').onclick = () => { location.hash = ''; };
 
 // ---------- турнир ----------
@@ -330,11 +330,24 @@ $('importFile').onchange = async e => {
   } catch (err) { alert('Это не файл протоколов.'); }
   e.target.value = '';
 };
+// ссылка «protocol.html#add=…» приносит турнир с собой (JSON в base64url) — имена не лежат на сайте
+function addFromLink() {
+  const h = location.hash; if (!h.startsWith('#add=')) return false;
+  try {
+    const bin = atob(h.slice(5).replace(/-/g, '+').replace(/_/g, '/'));
+    const t = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
+    if (!t || !t.id || !Array.isArray(t.rounds)) throw 0;
+    if (!all.some(x => x.id === t.id)) { all.push(t); persist(); }
+    history.replaceState(null, '', '#' + t.id);
+  } catch (err) { alert('Ссылка с турниром повреждена.'); history.replaceState(null, '', location.pathname); }
+  return true;
+}
 $('delBtn').onclick = () => {
   if (!confirm(`Удалить «${title()}»?`)) return;
   all = all.filter(t => t !== T); persist(); location.hash = '';
 };
 
+addFromLink();
 route();
 </script>
 </body>
