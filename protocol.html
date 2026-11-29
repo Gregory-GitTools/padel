@@ -54,7 +54,7 @@
   .tw { overflow-x:auto; margin:0 -14px; }
   .stand td.nm { white-space:nowrap; }
   .note { font-size:14px; color:var(--dim); line-height:1.5; margin:12px 0 0; font-weight:600; }
-  .note b { color:var(--text); }
+  .note b { color:var(--text); } .note ul { margin:6px 0 6px; padding-left:18px; } .note li { margin:3px 0; }
   table.stand { font-size:13.5px; } .stand th { letter-spacing:0; text-transform:none; font-size:11.5px; padding:6px 2px; } .stand td { padding:9px 1.5px; }
   .stand .nw { white-space:nowrap; } .stand td.big { font-size:14px; } .stand td.pl { width:22px; font-size:12px; }
   .stand td.nm { padding-left:6px; letter-spacing:-.2px; }
@@ -129,9 +129,15 @@
     <div id="result" class="hidden">
       <div class="box"><h2 id="resTitle">Итог</h2><div class="podium" id="podium"></div></div>
       <div class="box"><h2>Итоговая таблица</h2><div class="tw"><table class="stand" id="stand"></table></div>
-        <p class="note"><b>Очки</b> — сумма счёта твоих пар во всех играх · <b>Проп.</b> — очки соперников против тебя ·
-          <b>+/-</b> — разница: очки минус пропущенные · <b>Игр</b> — сколько сыграл · <b>В-Н-П</b> — победы, ничьи, поражения ·
-          <b>%</b> — доля побед.<br>Место: больше очков → больше побед → лучше разница.</p></div>
+        <div class="note">Пример: твоя пара сыграла <b>5:3</b>. Тебе идёт 5 очков, 3 — в пропущенные, разница +2, это выигрыш.
+          <ul>
+            <li><b>Очки</b> — счёт твоей пары, сложенный за все игры. Сыграл 5:3 и 2:4 → 5 + 2 = 7.</li>
+            <li><b>Проп.</b> — сколько набрали соперники в твоих играх. 5:3 и 2:4 → 3 + 4 = 7.</li>
+            <li><b>+/-</b> — очки минус пропущенные: 7 − 7 = 0. Плюс — набрал больше, чем отдал.</li>
+            <li><b>Игр</b> — сколько игр сыграл.</li>
+            <li><b>В-Н-П</b> — выигрыши, ничьи, проигрыши. 5:3 — выигрыш, 4:4 — ничья, 2:4 — проигрыш.</li>
+            <li><b>%</b> — доля выигрышей: 1 выигрыш из 2 игр = 50%.</li>
+          </ul>Место: больше очков → больше выигрышей → лучше разница.</div></div>
       <div class="box chart"><h2>Очки по играм</h2><div id="chart"></div>
         <p class="note">Как набирались очки: внизу — номер игры, слева — сумма очков игрока после неё. Нажмите на имя — его линия выделится.</p><div class="legend" id="legend"></div></div>
       <div class="box hist"><h2>История матчей</h2><p class="note">Серое число у имени — сколько очков у игрока всего после этой игры.</p><div id="hist"></div></div>
@@ -143,7 +149,7 @@
 
 <script>
 // Протоколы сыгранных турниров Американо: каждый сам за себя, партнёр каждую игру новый.
-// Игроку идёт счёт его пары; место — очки → победы → разница (как в PadelMix).
+// Игроку идёт счёт его пары; место — очки → выигрыши → разница (как в PadelMix).
 const KEY = 'padel-protocols';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
@@ -311,7 +317,7 @@ function renderResult() {
   if (!any) return;
   const st = standings(), full = T.rounds.flat().every(done);
   $('resTitle').textContent = full ? 'Итог' : 'Пока по внесённым играм';
-  const pod = (x, k) => x ? `<div class="p${k}"><i>${k}</i>${esc(x.n)}<small>${x.pts} очк · ${x.w} поб · ${sign(x.pts - x.ag)}</small></div>` : '<div></div>';
+  const pod = (x, k) => x ? `<div class="p${k}"><i>${k}</i>${esc(x.n)}<small>${x.pts} очк · ${x.w} выигр · ${sign(x.pts - x.ag)}</small></div>` : '<div></div>';
   $('podium').innerHTML = pod(st[1], 2) + pod(st[0], 1) + pod(st[2], 3);
   let h = '<tr><th>#</th><th>Игрок</th><th>Очки</th><th>Проп.</th><th>+/-</th><th>Игр</th><th class="nw">В-Н-П</th><th>%</th></tr>';
   st.forEach((x, i) => { const d = x.pts - x.ag;
@@ -366,7 +372,7 @@ function download(name, text, type) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 $('csvBtn').onclick = () => {
-  const rows = [['#', 'Игрок', 'Очки', 'Пропущено', '+/-', 'Игр', 'В-Н-П', '% побед']]
+  const rows = [['#', 'Игрок', 'Очки', 'Пропущено', '+/-', 'Игр', 'В-Н-П', '% выигрышей']]
     .concat(standings().map((x, i) => [i + 1, x.n, x.pts, x.ag, x.pts - x.ag, x.pl, `${x.w}-${x.d}-${x.l}`, pct(x)]));
   download(title().replace(/[^\wа-яё.\- ]/gi, '_') + '.csv', '﻿' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\n'), 'text/csv');
 };
