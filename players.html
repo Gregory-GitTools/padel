@@ -24,7 +24,8 @@
   .files button { min-height:52px; font-size:15.5px; border-radius:16px; }
   .note { color:var(--dim); font-size:14.5px; font-weight:600; line-height:1.45; margin:10px 2px 0; }
 
-  .toprow { display:grid; grid-template-columns:1fr; margin-bottom:12px; }
+  /* «Все игроки» стоит под шапкой */
+  .toprow { display:grid; grid-template-columns:1fr; position:sticky; top:var(--toph, 80px); z-index:5; background:#08111f; margin:0 -14px 12px; padding:10px 14px; }
   .toprow button { min-height:52px; font-size:16px; border-radius:18px; }
   #pName { font-size:22px; font-family:Unbounded, sans-serif; min-height:56px; border-radius:14px; }
   .alias { color:var(--dim); font-size:15px; font-weight:700; margin:8px 2px 0; min-height:1.3em; }
@@ -78,10 +79,10 @@
       <p>Как кого зовут и кто как играет. Имена приходят из протоколов.</p>
     </section>
     <div class="stick">
-    <div class="tourbar hidden" id="tourBar"><span id="tourName"></span><button id="tourAll">✕ Все игроки</button></div>
+    <div class="tourbar hidden" id="tourBar"><span id="tourName"></span><button id="tourAll">👥 Все игроки</button></div>
     <div class="find"><input id="q" type="text" placeholder="🔍 Имя" autocomplete="off"><button id="newBtn">＋ Новый</button></div>
     <div class="selbar">
-      <button id="mergeBtn"><i>👥</i>Объединить</button><button id="meOn"><i>🙋</i>Это я</button>
+      <button id="mergeBtn"><i>🔗</i>Объединить</button><button id="meOn"><i>🙋</i>Это я</button>
       <button id="meOff"><i>🚫</i>Не я</button><button id="splitBtn"><i>✂️</i>Разъединить</button><button id="delPicked"><i>🗑</i>Удалить</button>
     </div>
     <p class="selinfo" id="selInfo"></p>
@@ -94,7 +95,7 @@
 
   <!-- один игрок -->
   <section id="cardView" class="hidden">
-    <div class="toprow"><button id="backBtn">← Все игроки</button></div>
+    <div class="toprow"><button id="backBtn">← 👥 Все игроки</button></div>
     <div class="box">
       <input id="pName" type="text" placeholder="Имя" autocomplete="off">
       <p class="alias" id="alias"></p>
@@ -318,9 +319,6 @@ $('delPicked').onclick = () => {
   for (const p of cs) persist(p, true);
   clearPick();
 };
-// высота шапки — панель встаёт сразу под ней
-const toph = () => document.documentElement.style.setProperty('--toph', document.querySelector('.top').offsetHeight + 'px');
-toph(); addEventListener('resize', toph);
 // объединяем: имена, отметки и заметки складываем, пустые поля берём у остальных
 function merge(P, o) {
   P.names = [...P.names, ...o.names.filter(x => !P.names.some(y => norm(y) === norm(x)))];

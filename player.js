@@ -37,7 +37,7 @@
     <div class="vp-frame"><div class="vp-host"></div></div>
     <div class="vp-ctl">
       <button data-v="back" aria-label="Назад 10 секунд">↺<small>10</small></button>
-      <button data-v="play" class="vp-play" aria-label="Пауза">⏸</button>
+      <button data-v="play" class="vp-play" aria-label="Пауза">❚❚</button>
       <button data-v="fwd" aria-label="Вперёд 10 секунд">↻<small>10</small></button>
       <button data-v="rate" aria-label="Скорость">1×</button>
       <button data-v="loop" aria-label="Повтор">🔁<small>Повтор</small></button>
@@ -122,7 +122,7 @@
   function paint() {
     const playing = yt && yt.getPlayerState && yt.getPlayerState() === 1;
     const p = $('.vp-play');
-    p.textContent = playing ? '⏸' : '▶';
+    p.textContent = playing ? '❚❚' : '▶';
     p.setAttribute('aria-label', playing ? 'Пауза' : 'Играть');
     $('[data-v="rate"]').textContent = String(rate).replace('0.', ',') + '×';
     $('[data-v="loop"]').classList.toggle('on', loopA !== null);

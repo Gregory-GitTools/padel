@@ -77,20 +77,23 @@
   .fold { position:absolute; top:11px; right:11px; width:40px; height:40px; padding:0; border-radius:12px; display:grid; place-items:center; }
   .chev { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; transition:transform .2s; }
   .shut > .fold .chev, #foldAll.down .chev { transform:rotate(180deg); }
+  html { scroll-padding-top:calc(var(--toph, 80px) + 84px); }   /* переход к итогам — не под рядом кнопок */
   .toprow .narrow { display:none; }
-  .toprow { display:grid; grid-template-columns:1fr auto auto; gap:10px; margin-bottom:12px; }
+  /* ряд кнопок стоит под шапкой, страница прокручивается под ним */
+  .toprow { position:sticky; top:var(--toph, 80px); z-index:5; background:#08111f; margin:0 -14px 12px; padding:10px 14px; }
+  .toprow { display:grid; grid-template-columns:1fr auto auto; gap:10px; }
   #foldAll { width:12.2em; }
   .toprow button { white-space:nowrap; min-height:52px; font-size:16px; border-radius:18px; display:flex; align-items:center; justify-content:center; gap:8px; padding:0 16px; }
   /* на телефоне три кнопки в ряд: «все» у «Свернуть» прячем, ширина у неё постоянная — ряд не прыгает */
   @media (max-width:520px) {
     .toprow { grid-template-columns:1fr 1fr auto; gap:8px; }
-    .toprow button { font-size:15px; padding:0 8px; gap:6px; }
+    .toprow button { font-size:14.5px; padding:0 6px; gap:5px; }
     .toprow .wide { display:none; } .toprow .narrow { display:inline; }
-    #foldAll { width:8.4em; }
+    #foldAll { width:7.9em; }
   }
   .row3 { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:12px; }
   .row3 button { min-height:52px; font-size:15.5px; border-radius:16px; display:flex; align-items:center; justify-content:center; gap:7px; padding:0 6px; }
-  .ico { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+  .row3 button i { font-style:normal; font-size:19px; }
   /* календарь на странице «Все турниры» */
   .calhd { display:grid; grid-template-columns:40px 1fr 40px; align-items:center; gap:8px; margin-bottom:6px; }
   .calhd button { height:36px; padding:0; border-radius:12px; display:grid; place-items:center; }
@@ -142,7 +145,7 @@
     </div>
     <div id="list"></div>
     <div class="row2">
-      <button id="exportAll">💾 Скачать все</button>
+      <button id="exportAll">⬇ Скачать все</button>
       <button id="importBtn">📂 Загрузить файл</button>
     </div>
     <input type="file" id="importFile" accept=".json,application/json" hidden>
@@ -151,7 +154,7 @@
 
   <!-- один турнир: ввод протокола + итог -->
   <section id="editView" class="hidden">
-    <div class="toprow"><button id="backBtn"><span class="wide">← Все турниры</span><span class="narrow">← Турниры</span></button><button id="plBtn">Игроки</button><button id="foldAll"></button></div>
+    <div class="toprow"><button id="backBtn"><span class="wide">← 📋 Все турниры</span><span class="narrow">← 📋 Турниры</span></button><button id="plBtn">👥 Игроки</button><button id="foldAll"></button></div>
     <div class="box" data-fold="head">
       <h2>Турнир</h2>
       <div class="meta">
@@ -193,9 +196,9 @@
       <div class="box hist" data-fold="hist"><h2>Результаты матчей</h2><p class="note">Число у имени — сколько очков у игрока всего после этой игры.</p><div id="hist"></div></div>
     </div>
     <div class="row3">
-      <button id="copyBtn" title="Скопировать таблицу"><svg class="ico" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M16 8V5.5A2.5 2.5 0 0 0 13.5 3h-8A2.5 2.5 0 0 0 3 5.5v8A2.5 2.5 0 0 0 5.5 16H8"/></svg><span>Таблицу</span></button>
-      <button id="csvBtn" title="Скачать таблицу CSV"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg><span>CSV</span></button>
-      <button class="danger" id="delBtn" title="Удалить турнир"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>Турнир</span></button>
+      <button id="copyBtn" title="Скопировать таблицу"><i>📑</i><span>Таблицу</span></button>
+      <button id="csvBtn" title="Скачать таблицу CSV"><i>⬇</i><span>CSV</span></button>
+      <button class="danger" id="delBtn" title="Удалить турнир"><i>🗑</i><span>Турнир</span></button>
     </div>
   </section>
 </main>
@@ -533,7 +536,7 @@ function setFold() {
     box.classList.toggle('shut', shut.has(k)); b.title = b.ariaLabel = shut.has(k) ? 'Развернуть' : 'Свернуть'; }
   const allShut = boxes.every(b => shut.has(b.dataset.fold));
   $('foldAll').classList.toggle('down', allShut);
-  $('foldAll').innerHTML = (allShut ? 'Развернуть' : 'Свернуть') + '<span class="wide">&nbsp;все</span>' + CHEV;
+  $('foldAll').innerHTML = '<span>' + (allShut ? 'Развернуть' : 'Свернуть') + '<span class="wide"> все</span></span>' + CHEV;
   localStorage.setItem(FOLD, JSON.stringify([...shut]));
 }
 for (const box of boxes) {
