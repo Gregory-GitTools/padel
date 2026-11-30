@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08111f">
 <title>Падел — игроки</title>
-<link rel="stylesheet" href="app.css?v=5">
+<link rel="stylesheet" href="app.css?v=6">
 <style>
   html { scrollbar-gutter:stable; }
   .hidden { display:none !important; }
@@ -51,8 +51,10 @@
   .pick input:checked::after { content:"✓"; color:#0b1426; font-size:19px; font-weight:900; line-height:1; }
   .pcard.picked { border-color:var(--ball); }
   .pcard .also { display:block; color:var(--dim); font-size:14.5px; font-weight:700; margin-top:2px; }
-  .selbar { display:grid; grid-template-columns:1.25fr .8fr .8fr 1.25fr; gap:6px; margin-bottom:6px; }
-  .selbar button { min-height:58px; padding:4px 2px; border-radius:14px; font-size:12.5px; line-height:1.15; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; }
+  /* поиск и действия стоят под шапкой, список прокручивается под ними */
+  .stick { position:sticky; top:var(--toph, 80px); z-index:5; background:#08111f; margin:0 -14px; padding:10px 14px 0; }
+  .selbar { display:grid; grid-template-columns:1.2fr .8fr .8fr 1.2fr 1fr; gap:5px; margin-bottom:6px; }
+  .selbar button { min-height:58px; padding:4px 1px; border-radius:14px; font-size:11.5px; line-height:1.15; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; }
   .selbar button i { font-style:normal; font-size:19px; }
   .selinfo { color:var(--dim); font-size:14px; font-weight:700; height:20px; margin:0 2px 10px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .acts3 button, .acts3 select { min-height:52px; font-size:15px; border-radius:16px; padding:0 6px; }
@@ -72,12 +74,14 @@
       <h1>Игроки</h1>
       <p>Как кого зовут и кто как играет. Имена приходят из протоколов.</p>
     </section>
+    <div class="stick">
     <div class="find"><input id="q" type="text" placeholder="🔍 Имя" autocomplete="off"><button id="newBtn">＋ Новый</button></div>
     <div class="selbar">
       <button id="mergeBtn"><i>👥</i>Объединить</button><button id="meOn"><i>🙋</i>Это я</button>
-      <button id="meOff"><i>🚫</i>Не я</button><button id="splitBtn"><i>✂️</i>Разъединить</button>
+      <button id="meOff"><i>🚫</i>Не я</button><button id="splitBtn"><i>✂️</i>Разъединить</button><button id="delPicked"><i>🗑</i>Удалить</button>
     </div>
     <p class="selinfo" id="selInfo"></p>
+    </div>
     <div id="list"></div>
     <div class="files"><button id="exportBtn">⬇ Сохранить файл</button><button id="importBtn">📂 Загрузить файл</button></div>
     <input type="file" id="importFile" accept=".json,application/json" hidden>
@@ -212,7 +216,8 @@ function renderList() {
     <label class="pick"><input type="checkbox" data-pick="${esc(key(x))}" aria-label="Отметить" ${picked.has(key(x)) ? 'checked' : ''}></label>
     <b>${esc(x.name)}</b>${x.p && x.p.names.length > 1 ? `<span class="also">Также: ${esc(x.p.names.slice(1).join(', '))}</span>` : ''}<span class="tags">${esc(tags(x.p))}</span>
     <span class="met">${x.m.length ? 'Турниры: ' + x.m.slice(0, 3).map(link).join(' · ') + (x.m.length > 3 ? ` и ещё ${x.m.length - 3}` : '') : 'В протоколах нет'}</span></div>`).join('')
-    : `<p class="empty">${q ? 'Никого не нашли.' : 'Пока пусто. Игроки появятся, когда внесёте протокол турнира, — или добавьте вручную «＋ Новый».'}</p>`;
+    : `<p class="empty">${q ? 'Никого не нашли.' : 'Пока пусто. Игроки появятся, когда внесёте протокол турнира, — или наберите имя в поиске и нажмите «＋ Новый».'}</p>`;
+  $('newBtn').disabled = !q.trim();
   renderSel();
 }
 
@@ -255,8 +260,9 @@ $('list').onkeydown = e => { if (e.key === 'Enter' && e.target.dataset.open) e.t
 // список обновляется на каждую букву; keyup — для клавиатур, которые не шлют input, пока слово не дописано
 latField($('q'), renderList); $('q').onkeyup = renderList;
 $('newBtn').onclick = () => {
-  const n = toLat(prompt('Имя игрока:', $('q').value.trim()) || ''); if (!n.trim()) return;
-  const p = owner(n) || blank(n.trim()); persist(p); location.hash = p.id;
+  // имя берём из поиска — без отдельного окна; пустое поле — кнопка не работает
+  const n = toLat($('q').value).trim(); if (!n) return;
+  const p = owner(n) || blank(n); persist(p); location.hash = p.id;
 };
 $('backBtn').onclick = () => { location.hash = ''; };
 
@@ -290,9 +296,21 @@ function renderSel() {
   $('meOn').disabled = !cs.length || cs.every(p => p.me);
   $('meOff').disabled = !cs.some(p => p.me);
   $('splitBtn').disabled = !cs.some(p => p.names.length > 1);
+  $('delPicked').disabled = !cs.some(saved);
   $('selInfo').textContent = cs.length ? `Отмечено: ${cs.map(p => p.names[0]).join(', ')}` : 'Отметьте карточки галочкой и выберите действие';
 }
 const clearPick = () => { picked.clear(); renderList(); };
+const saved = p => all.some(x => x.id === p.id);
+// удалить: карточка с заметками исчезает; имя из протокола останется в списке — протоколы не меняются
+$('delPicked').onclick = () => {
+  const cs = chosen().filter(saved); if (!cs.length) return;
+  if (!confirm(`Удалить ${cs.map(p => `«${p.names[0]}»`).join(', ')} вместе с заметками? Кто есть в протоколах, останется в списке — без заметок.`)) return;
+  for (const p of cs) persist(p, true);
+  clearPick();
+};
+// высота шапки — панель встаёт сразу под ней
+const toph = () => document.documentElement.style.setProperty('--toph', document.querySelector('.top').offsetHeight + 'px');
+toph(); addEventListener('resize', toph);
 // объединяем: имена, отметки и заметки складываем, пустые поля берём у остальных
 function merge(P, o) {
   P.names = [...P.names, ...o.names.filter(x => !P.names.some(y => norm(y) === norm(x)))];
@@ -310,7 +328,7 @@ $('mergeBtn').onclick = () => {
   const cs = chosen(); if (cs.length < 2) return;
   if (!confirm(`${cs.map(p => `«${p.names[0]}»`).join(', ')} — один и тот же человек? Карточки объединятся.`)) return;
   // главной остаётся «Это я», иначе — карточка с заметками, иначе — первая
-  const main = cs.find(p => p.me) || cs.find(p => all.some(x => x.id === p.id)) || cs[0];
+  const main = cs.find(p => p.me) || cs.find(saved) || cs[0];
   for (const o of cs) if (o !== main) { merge(main, o); persist(o, true); }
   persist(main); clearPick();
 };
