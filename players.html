@@ -42,7 +42,19 @@
   .meets a:first-child { border-top:0; }
   .meets a b { color:var(--ball); }
   .meets small { display:block; color:var(--dim); font-weight:700; font-size:14.5px; }
-  .acts3 { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:18px; }
+  .acts3 { display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; margin-top:18px; }
+  /* галочки на карточках и действия над отмеченными; панель всегда на месте — список не прыгает */
+  .pcard { position:relative; padding-right:64px; }
+  .pick { position:absolute; top:0; right:0; bottom:0; width:60px; display:grid; place-items:center; cursor:pointer; }
+  .pick input { appearance:none; width:28px; height:28px; margin:0; border-radius:8px; border:2px solid rgba(255,255,255,.35); background:rgba(0,0,0,.25); cursor:pointer; display:grid; place-items:center; }
+  .pick input:checked { background:var(--ball); border-color:var(--ball); }
+  .pick input:checked::after { content:"✓"; color:#0b1426; font-size:19px; font-weight:900; line-height:1; }
+  .pcard.picked { border-color:var(--ball); }
+  .pcard .also { display:block; color:var(--dim); font-size:14.5px; font-weight:700; margin-top:2px; }
+  .selbar { display:grid; grid-template-columns:1.25fr .8fr .8fr 1.25fr; gap:6px; margin-bottom:6px; }
+  .selbar button { min-height:58px; padding:4px 2px; border-radius:14px; font-size:12.5px; line-height:1.15; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; }
+  .selbar button i { font-style:normal; font-size:19px; }
+  .selinfo { color:var(--dim); font-size:14px; font-weight:700; height:20px; margin:0 2px 10px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .acts3 button, .acts3 select { min-height:52px; font-size:15px; border-radius:16px; padding:0 6px; }
   .acts3 select { font:inherit; font-weight:800; font-size:15px; color:var(--text); background:rgba(255,255,255,.07); border:1px solid var(--line); text-align:center; }
   .acts3 button.on { border-color:var(--ball); color:var(--ball); }
@@ -61,6 +73,11 @@
       <p>Как кого зовут и кто как играет. Имена приходят из протоколов.</p>
     </section>
     <div class="find"><input id="q" type="text" placeholder="🔍 Имя" autocomplete="off"><button id="newBtn">＋ Новый</button></div>
+    <div class="selbar">
+      <button id="mergeBtn"><i>👥</i>Объединить</button><button id="meOn"><i>🙋</i>Это я</button>
+      <button id="meOff"><i>🚫</i>Не я</button><button id="splitBtn"><i>✂️</i>Разъединить</button>
+    </div>
+    <p class="selinfo" id="selInfo"></p>
     <div id="list"></div>
     <div class="files"><button id="exportBtn">⬇ Сохранить файл</button><button id="importBtn">📂 Загрузить файл</button></div>
     <input type="file" id="importFile" accept=".json,application/json" hidden>
@@ -103,10 +120,9 @@
 
     <div class="acts3">
       <button id="meBtn">🙋 Это я</button>
-      <select id="mergeSel"></select>
       <button id="delBtn">🗑 Удалить</button>
     </div>
-    <p class="note">«Тот же человек» — если имя в протоколах написано по-разному (например, полностью и сокращённо): карточки объединятся.</p>
+    <p class="note">Одного человека в протоколах записали по-разному? В списке игроков отметьте галочками его карточки и нажмите «Объединить».</p>
   </section>
 </main>
 
@@ -178,10 +194,13 @@ const href = m => `protocol.html#${encodeURIComponent(m.id)}/p${m.i}`;
 const link = m => `<a href="${href(m)}">${esc(m.date || 'без даты')}</a>`;
 function renderList() {
   const q = $('q').value, xs = people().filter(x => !flat(q) || (x.p ? x.p.names : [x.name]).some(n => found(n, q)));
-  $('list').innerHTML = xs.length ? xs.map(x => `<div class="pcard" role="button" tabindex="0" data-open="${esc(x.p ? x.p.id : '+' + x.name)}">
-    <b>${esc(x.name)}</b><span class="tags">${esc(tags(x.p))}</span>
+  const key = x => x.p ? x.p.id : '+' + x.name;
+  $('list').innerHTML = xs.length ? xs.map(x => `<div class="pcard ${picked.has(key(x)) ? 'picked' : ''}" role="button" tabindex="0" data-open="${esc(key(x))}">
+    <label class="pick"><input type="checkbox" data-pick="${esc(key(x))}" aria-label="Отметить" ${picked.has(key(x)) ? 'checked' : ''}></label>
+    <b>${esc(x.name)}</b>${x.p && x.p.names.length > 1 ? `<span class="also">Также: ${esc(x.p.names.slice(1).join(', '))}</span>` : ''}<span class="tags">${esc(tags(x.p))}</span>
     <span class="met">${x.m.length ? 'Турниры: ' + x.m.slice(0, 3).map(link).join(' · ') + (x.m.length > 3 ? ` и ещё ${x.m.length - 3}` : '') : 'В протоколах нет'}</span></div>`).join('')
     : `<p class="empty">${q ? 'Никого не нашли.' : 'Пока пусто. Игроки появятся, когда внесёте протокол турнира, — или добавьте вручную «＋ Новый».'}</p>`;
+  renderSel();
 }
 
 function renderCard() {
@@ -200,9 +219,6 @@ function renderCard() {
     : '<p class="empty" style="padding:6px 0">В протоколах турниров пока нет.</p>';
   $('meBtn').classList.toggle('on', !!P.me);
   $('meBtn').textContent = P.me ? '🙋 Это я ✓' : '🙋 Это я';
-  const others = all.filter(p => p.id !== P.id).map(p => p.names[0])
-    .concat(people().filter(x => !x.p).map(x => x.name)).sort((a, b) => a.localeCompare(b, 'ru'));
-  $('mergeSel').innerHTML = '<option value="">👥 Тот же человек…</option>' + others.map(n => `<option>${esc(n)}</option>`).join('');
 }
 
 // карточка создаётся при первом изменении — просто посмотреть имя из протокола ничего не сохраняет
@@ -221,7 +237,7 @@ function route() {
 addEventListener('hashchange', route);
 addEventListener('storage', e => { if ((e.key === KEY || e.key === PROT) && !P) route(); });
 
-$('list').onclick = e => { if (e.target.closest('a')) return; const b = e.target.closest('[data-open]'); if (b) location.hash = encodeURIComponent(b.dataset.open); };
+$('list').onclick = e => { if (e.target.closest('a, .pick')) return; const b = e.target.closest('[data-open]'); if (b) location.hash = encodeURIComponent(b.dataset.open); };
 $('list').onkeydown = e => { if (e.key === 'Enter' && e.target.dataset.open) e.target.click(); };
 // список обновляется на каждую букву; keyup — для клавиатур, которые не шлют input, пока слово не дописано
 $('q').oninput = $('q').onkeyup = renderList;
@@ -249,19 +265,50 @@ document.querySelectorAll('[data-many]').forEach(g => g.onclick = e => {
 document.querySelectorAll('[data-text]').forEach(t => t.oninput = () => { P[t.dataset.text] = t.value; touch(); });
 
 $('meBtn').onclick = () => { P.me = !P.me; touch(); renderCard(); };
-$('mergeSel').onchange = () => {
-  const n = $('mergeSel').value; if (!n) return;
-  const o = owner(n);
-  if (!confirm(`«${n}» и «${P.names[0]}» — один и тот же человек? Карточки объединятся.`)) { $('mergeSel').value = ''; return; }
-  // объединяем: имена, отметки и заметки складываем, пустые поля берём у второй карточки
-  P.names = [...P.names, ...(o ? o.names : [n]).filter(x => !P.names.some(y => norm(y) === norm(x)))];
-  if (o) {
-    for (const k of ['hand', 'side', 'level']) if (P[k] === '' || P[k] == null) P[k] = o[k];
-    for (const k of ['play', 'weak']) P[k] = [...new Set([...(P[k] || []), ...(o[k] || [])])];
-    for (const k of ['vs', 'with', 'note']) P[k] = [P[k], o[k]].filter(Boolean).join('\n');
-    P.me = P.me || o.me; persist(o, true);
-  }
-  persist(P); renderCard();
+
+// ---------- отмеченные галочками ----------
+const picked = new Set();   // id карточки или «+имя» из протокола
+const cardOf = k => k.startsWith('+') ? (owner(k.slice(1)) || blank(k.slice(1))) : all.find(p => p.id === k);
+const chosen = () => [...picked].map(cardOf).filter(Boolean);
+function renderSel() {
+  const cs = chosen();
+  $('mergeBtn').disabled = cs.length < 2;
+  $('meOn').disabled = !cs.length || cs.every(p => p.me);
+  $('meOff').disabled = !cs.some(p => p.me);
+  $('splitBtn').disabled = !cs.some(p => p.names.length > 1);
+  $('selInfo').textContent = cs.length ? `Отмечено: ${cs.map(p => p.names[0]).join(', ')}` : 'Отметьте карточки галочкой и выберите действие';
+}
+const clearPick = () => { picked.clear(); renderList(); };
+// объединяем: имена, отметки и заметки складываем, пустые поля берём у остальных
+function merge(P, o) {
+  P.names = [...P.names, ...o.names.filter(x => !P.names.some(y => norm(y) === norm(x)))];
+  for (const k of ['hand', 'side', 'level']) if (P[k] === '' || P[k] == null) P[k] = o[k];
+  for (const k of ['play', 'weak']) P[k] = [...new Set([...(P[k] || []), ...(o[k] || [])])];
+  for (const k of ['vs', 'with', 'note']) P[k] = [P[k], o[k]].filter(Boolean).join('\n');
+  P.me = P.me || o.me;
+}
+$('list').addEventListener('change', e => {
+  const c = e.target.closest('[data-pick]'); if (!c) return;
+  c.checked ? picked.add(c.dataset.pick) : picked.delete(c.dataset.pick);
+  c.closest('.pcard').classList.toggle('picked', c.checked); renderSel();
+});
+$('mergeBtn').onclick = () => {
+  const cs = chosen(); if (cs.length < 2) return;
+  if (!confirm(`${cs.map(p => `«${p.names[0]}»`).join(', ')} — один и тот же человек? Карточки объединятся.`)) return;
+  // главной остаётся «Это я», иначе — карточка с заметками, иначе — первая
+  const main = cs.find(p => p.me) || cs.find(p => all.some(x => x.id === p.id)) || cs[0];
+  for (const o of cs) if (o !== main) { merge(main, o); persist(o, true); }
+  persist(main); clearPick();
+};
+const setMe = v => { for (const p of chosen()) { p.me = v; persist(p); } clearPick(); };
+$('meOn').onclick = () => setMe(true);
+$('meOff').onclick = () => setMe(false);
+// разъединить: у карточки остаётся первое имя, остальные написания снова отдельными игроками
+$('splitBtn').onclick = () => {
+  const cs = chosen().filter(p => p.names.length > 1); if (!cs.length) return;
+  if (!confirm(`Разъединить: ${cs.map(p => p.names.join(' / ')).join('; ')}? Заметки останутся у «${cs.map(p => p.names[0]).join('», «')}».`)) return;
+  for (const p of cs) { p.names = p.names.slice(0, 1); persist(p); }
+  clearPick();
 };
 $('delBtn').onclick = () => {
   if (!confirm(`Удалить заметки об игроке «${P.names[0]}»? Протоколы не изменятся.`)) return;
