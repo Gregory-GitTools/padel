@@ -20,7 +20,6 @@
   .pcard .met { display:block; color:var(--dim); font-size:15px; font-weight:700; margin-top:3px; line-height:1.9; }
   .pcard .met a { color:var(--ball); text-decoration:underline; text-underline-offset:3px; padding:6px 2px; }   /* дата — ссылка на турнир */
   .empty { color:var(--dim); font-weight:700; font-size:16.5px; line-height:1.5; text-align:center; padding:18px 6px; }
-  .me { color:var(--dim); font-size:15px; font-weight:700; line-height:1.5; margin:4px 2px 14px; }
   .files { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:18px; }
   .files button { min-height:52px; font-size:15.5px; border-radius:16px; }
   .note { color:var(--dim); font-size:14.5px; font-weight:600; line-height:1.45; margin:10px 2px 0; }
@@ -63,7 +62,6 @@
     </section>
     <div class="find"><input id="q" type="text" placeholder="🔍 Имя" autocomplete="off"><button id="newBtn">＋ Новый</button></div>
     <div id="list"></div>
-    <p class="me" id="meLine"></p>
     <div class="files"><button id="exportBtn">⬇ Сохранить файл</button><button id="importBtn">📂 Загрузить файл</button></div>
     <input type="file" id="importFile" accept=".json,application/json" hidden>
     <p class="note">Заметки хранятся только в этом браузере. Файлом их можно перенести на другой телефон или компьютер.</p>
@@ -179,13 +177,11 @@ const tags = p => p ? [p.me ? '🙋 это вы' : '', p.hand === 'L' ? 'лев�
 const href = m => `protocol.html#${encodeURIComponent(m.id)}/p${m.i}`;
 const link = m => `<a href="${href(m)}">${esc(m.date || 'без даты')}</a>`;
 function renderList() {
-  const q = $('q').value, xs = people().filter(x => flat(q) ? (x.p ? x.p.names : [x.name]).some(n => found(n, q)) : !x.p?.me);   // себя — только когда ищут
+  const q = $('q').value, xs = people().filter(x => !flat(q) || (x.p ? x.p.names : [x.name]).some(n => found(n, q)));
   $('list').innerHTML = xs.length ? xs.map(x => `<div class="pcard" role="button" tabindex="0" data-open="${esc(x.p ? x.p.id : '+' + x.name)}">
     <b>${esc(x.name)}</b><span class="tags">${esc(tags(x.p))}</span>
     <span class="met">${x.m.length ? 'Турниры: ' + x.m.slice(0, 3).map(link).join(' · ') + (x.m.length > 3 ? ` и ещё ${x.m.length - 3}` : '') : 'В протоколах нет'}</span></div>`).join('')
     : `<p class="empty">${q ? 'Никого не нашли.' : 'Пока пусто. Игроки появятся, когда внесёте протокол турнира, — или добавьте вручную «＋ Новый».'}</p>`;
-  const me = all.filter(p => p.me).flatMap(p => p.names);
-  $('meLine').textContent = me.length ? `Это вы (в списке — только через поиск): ${me.join(', ')}` : '';
 }
 
 function renderCard() {
