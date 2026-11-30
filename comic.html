@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&family=Rubik+Mono+One&display=swap" rel="stylesheet">
 <style>
-  :root { --ink:#1b1b1f; --paper:#fffaf0; --cap:#ffe45c; --blue:#2f6fed; --red:#e5484d; --ball:#d7f205; }
+  :root { --ink:#1b1b1f; --paper:#fffaf0; --cap:#ffe45c; --blue:#2f6fed; --red:#e5484d; --ball:#c8dd2c; }
   * { box-sizing:border-box; }
   body { margin:0; background:#f1e9d8; color:var(--ink); font-family:Rubik, system-ui, sans-serif; line-height:1.45; }
   header { text-align:center; padding:36px 16px 10px; }
@@ -200,7 +200,7 @@ function panel(sc, i) {
   if (sc.opp) s += figure(Object.assign({ col: '#e5484d', flip: true }, sc.opp)).svg;
   s += me.svg;
   if (sc.swing) s += `<path d="${sc.swing}" fill="none" stroke="#fff" stroke-width="5" opacity=".9" stroke-linecap="round"/>`;
-  if (ball) s += `<circle cx="${f(ball[0])}" cy="${f(ball[1])}" r="6" fill="#d7f205" stroke="#1b1b1f" stroke-width="2"/>`;
+  if (ball) s += `<circle cx="${f(ball[0])}" cy="${f(ball[1])}" r="6" fill="#c8dd2c" stroke="#1b1b1f" stroke-width="2"/>`;
   if (sc.fx) {
     const at = sc.fxAt || [ball[0] + 8, ball[1] - 40];
     s += sfx(sc.fx, Math.min(Math.max(at[0], 50), 275), Math.max(at[1], 34));
@@ -351,7 +351,7 @@ nav.insertAdjacentHTML('beforeend', `<a href="#tactics">⭐ Тактика</a><a
 // --- тактические схемы: корт сверху, 20 px = 1 м ---
 const CX = x => 10 + x, CY = y => 15 + y;
 function courtTop(body) {
-  let s = `<defs><marker id="tb" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#d7f205" stroke="#1b1b1f"/></marker>
+  let s = `<defs><marker id="tb" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#c8dd2c" stroke="#1b1b1f"/></marker>
     <marker id="tg" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#ddd"/></marker></defs>`;
   s += `<rect x="${CX(0)}" y="${CY(0)}" width="400" height="200" fill="#2f7de1" stroke="#cfe8ff" stroke-width="5"/>`;
   s += `<path d="M${CX(71)} ${CY(0)} V${CY(200)} M${CX(349)} ${CY(0)} V${CY(200)} M${CX(71)} ${CY(100)} H${CX(349)}" stroke="#fff" stroke-width="2"/>`;
@@ -360,7 +360,7 @@ function courtTop(body) {
 }
 const pl = (x, y, team, t) => `<circle cx="${CX(x)}" cy="${CY(y)}" r="11" fill="${team === 'a' ? '#2f6fed' : '#e5484d'}" stroke="#1b1b1f" stroke-width="2.5"/>
   <text x="${CX(x)}" y="${CY(y) + 4.5}" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">${t}</text>`;
-const ballPath = d => `<path d="${d}" fill="none" stroke="#d7f205" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#tb)"/>`;
+const ballPath = d => `<path d="${d}" fill="none" stroke="#c8dd2c" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#tb)"/>`;
 const mv = (x1, y1, x2, y2) => `<path d="M${CX(x1)} ${CY(y1)} L${CX(x2)} ${CY(y2)}" stroke="#ddd" stroke-width="3" marker-end="url(#tg)"/>`;
 const zone = (x, w, label) => `<rect x="${CX(x)}" y="${CY(0)}" width="${w}" height="200" fill="#fff" opacity=".16"/><text x="${CX(x + w / 2)}" y="${CY(193)}" text-anchor="middle" font-size="11" fill="#fff" font-weight="600">${label}</text>`;
 const lbl = (x, y, t) => `<text x="${CX(x)}" y="${CY(y)}" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" stroke="#1b1b1f" stroke-width=".5">${t}</text>`;

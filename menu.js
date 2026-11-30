@@ -153,7 +153,8 @@
     const a = e.target.closest('.dbtn');
     if (!a) { close(); return; }
     e.preventDefault();
-    const i = cells.indexOf(a.parentElement), go = () => { if (i === cur) close(); else location.href = a.href; };
+    // раздел всегда открывается с начала: без фильтров, выбранного турнира или игрока, сверху — даже тот же самый
+    const i = cells.indexOf(a.parentElement), go = () => { location.href = a.href; };
     if (i === centerIndex() && Math.abs(raw - Math.round(raw)) < 0.01) go(); else spinTo(i, go);
   });
 

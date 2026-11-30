@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08111f">
 <title>Падел — справка: удары и термины</title>
-<link rel="stylesheet" href="app.css?v=4">
+<link rel="stylesheet" href="app.css?v=5">
 <style>
   .head { display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:center; padding:12px; cursor:pointer; }
   .head.nomini { grid-template-columns:1fr auto; padding-left:16px; }
@@ -126,7 +126,7 @@ function mini(type) {
     <rect x="0" y="70" width="200" height="10" fill="#2f7de1"/><path d="M0 70 H200" stroke="#cfe8ff" stroke-width="2"/>
     <path d="M4 70 V24 M196 70 V24" stroke="#7fd3ff" stroke-width="4" opacity=".7"/>
     <path d="M100 70 V50" stroke="#fff" stroke-width="3"/>
-    ${p.map((d, i) => `<path d="${d}" fill="none" stroke="#d7f205" stroke-width="3.5" stroke-linecap="round" ${i < p.length - 1 ? 'stroke-dasharray="5 6" opacity=".6"' : ''}/>`).join('')}
+    ${p.map((d, i) => `<path d="${d}" fill="none" stroke="#c8dd2c" stroke-width="3.5" stroke-linecap="round" ${i < p.length - 1 ? 'stroke-dasharray="5 6" opacity=".6"' : ''}/>`).join('')}
   </svg>`;
 }
 const text = id => {

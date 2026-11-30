@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Падел — счёт матча</title>
-<link rel="stylesheet" href="app.css?v=4">
+<link rel="stylesheet" href="app.css?v=5">
 <style>
   .faultBtn { width:100%; padding:12px; font-size:16px; margin-bottom:12px; display:flex; flex-direction:column; align-items:center; gap:6px; }
   .faultBtn .n { font-family:Unbounded; font-size:14px; padding:4px 10px; border-radius:999px; background:rgba(255,255,255,.12); }
@@ -16,7 +16,7 @@
   .stats th:first-child, .stats td:first-child { text-align:left; }
   .stats td { padding:8px; text-align:right; border-top:1px solid rgba(255,255,255,.07); font-weight:700; }
   .stats td:first-child i { display:inline-block; width:8px; height:18px; border-radius:4px; margin-right:8px; vertical-align:-3px; }
-  .stats tr.now td { background:rgba(215,242,5,.08); }
+  .stats tr.now td { background:rgba(200,221,44,.08); }
 </style>
 </head>
 <body>
@@ -274,8 +274,8 @@ function drawCourt(info) {
   const col = t => t ? '#ff5a5f' : '#3d8bff';
   const lab = (x, y, t) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="12" font-weight="800" fill="#eef3ff" font-family="Manrope">${t}</text>`;
   g += lab(X0 + 100, 16, teamName(leftTeam)) + lab(X0 + 300, 16, teamName(1 - leftTeam));
-  const pl = (x, y, t, name, hl) => (hl ? `<circle cx="${x}" cy="${y}" r="22" fill="#d7f205" opacity=".25"/>` : '') +
-    `<circle cx="${x}" cy="${y}" r="${hl ? 14 : 11}" fill="${col(t)}" stroke="${hl ? '#d7f205' : '#08111f'}" stroke-width="${hl ? 4 : 2.5}"/>` +
+  const pl = (x, y, t, name, hl) => (hl ? `<circle cx="${x}" cy="${y}" r="22" fill="#c8dd2c" opacity=".25"/>` : '') +
+    `<circle cx="${x}" cy="${y}" r="${hl ? 14 : 11}" fill="${col(t)}" stroke="${hl ? '#c8dd2c' : '#08111f'}" stroke-width="${hl ? 4 : 2.5}"/>` +
     `<text x="${x}" y="${y + (y > Y0 + H / 2 ? 30 : -20)}" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" font-family="Manrope">${short(name)}</text>`;
   if (!info) {
     g += pl(140, 75, leftTeam, cfgN[leftTeam][0]) + pl(140, 175, leftTeam, cfgN[leftTeam][1]);
@@ -293,9 +293,9 @@ function drawCourt(info) {
   const xR = srvLeft ? X0 + W - 30 : X0 + 30, xRp = xR;
   const bx = srvLeft ? NET : NET - SL;
   if (!info.pending) {
-  g += `<rect x="${bx}" y="${yR - 50}" width="${SL}" height="100" fill="#d7f205" opacity=".3"/>`;
+  g += `<rect x="${bx}" y="${yR - 50}" width="${SL}" height="100" fill="#c8dd2c" opacity=".3"/>`;
   g += `<text x="${bx + SL / 2}" y="${yR + 4}" text-anchor="middle" font-size="13" font-weight="800" fill="#f4ff9a" font-family="Manrope">сюда подача</text>`;
-  g += `<path d="M${xS + (srvLeft ? 14 : -14)} ${yS} Q${NET} ${(yS + yR) / 2 - 10} ${srvLeft ? NET + SL - 30 : NET - SL + 30} ${yR}" fill="none" stroke="#d7f205" stroke-width="3" stroke-dasharray="7 5"/>`;
+  g += `<path d="M${xS + (srvLeft ? 14 : -14)} ${yS} Q${NET} ${(yS + yR) / 2 - 10} ${srvLeft ? NET + SL - 30 : NET - SL + 30} ${yR}" fill="none" stroke="#c8dd2c" stroke-width="3" stroke-dasharray="7 5"/>`;
   }
   g += pl(xS, yS, st, cfgN[st][sp], true) + pl(xSp, yO, st, cfgN[st][1 - sp]);
   g += pl(xR, yR, rt, 'приём') + pl(xRp, yS, rt, '');

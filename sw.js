@@ -1,6 +1,6 @@
 // Офлайн для установленного сайта: сначала сеть (всегда свежая версия), без сети — из кеша.
 // Видео YouTube и шрифты не кешируем — только свои файлы.
-const CACHE = 'padel-v7';
+const CACHE = 'padel-v8';
 const KEEP = 'padel-voices';   // скачанные голоса Piper (piper.js) — не чистить
 const CORE = ['./', 'index.html', 'rules.html', 'score.html', 'ref.html', 'academy.html', 'training.html', 'tournament.html', 'protocol.html',
   'comic.html', 'settings.html', 'players.html', 'app.css', 'menu.css', 'player.css', 'menu.js', 'player.js', 'pwa.js', 'voice.js', 'piper.js',

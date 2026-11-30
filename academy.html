@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08111f">
 <title>Академия падела — тесты</title>
-<link rel="stylesheet" href="app.css?v=4">
+<link rel="stylesheet" href="app.css?v=5">
 <style>
   .page { max-width:560px; padding-top:12px; }
   .qtop { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
@@ -23,7 +23,7 @@
   .opts { display:grid; gap:10px; }
   .opts button { text-align:left; padding:16px; font-size:18px; border-radius:16px; display:flex; gap:12px; align-items:center; }
   .opts button b { font-family:Unbounded; font-size:15px; width:34px; height:34px; border-radius:50%; display:grid; place-items:center; background:rgba(255,255,255,.1); flex:none; }
-  .opts button.g2 { border-color:var(--ball); background:rgba(215,242,5,.14); }
+  .opts button.g2 { border-color:var(--ball); background:rgba(200,221,44,.14); }
   .opts button.g1 { border-color:#7fd3ff; background:rgba(127,211,255,.12); }
   .opts button.g0.picked { border-color:var(--b); background:rgba(255,90,95,.16); }
   .opts button:disabled { opacity:1; cursor:default; }
@@ -31,7 +31,7 @@
   .verdict { margin-top:12px; border-radius:16px; padding:15px 16px; animation:drop .3s ease-out; }
   .verdict h3 { margin:0 0 4px; font-family:Unbounded; font-size:20px; }
   .verdict p { margin:0; font-size:17.5px; line-height:1.45; }
-  .verdict.g2 { background:rgba(215,242,5,.13); border:1px solid var(--ball); } .verdict.g2 h3 { color:var(--ball); }
+  .verdict.g2 { background:rgba(200,221,44,.13); border:1px solid var(--ball); } .verdict.g2 h3 { color:var(--ball); }
   .verdict.g1 { background:rgba(127,211,255,.12); border:1px solid #7fd3ff; } .verdict.g1 h3 { color:#7fd3ff; }
   .verdict.g0 { background:rgba(255,90,95,.14); border:1px solid var(--b); } .verdict.g0 h3 { color:#ff9a9d; }
   .verdict .src { display:inline-block; margin-top:10px; color:var(--dim); font-size:16px; font-weight:700; text-decoration:none; }
@@ -50,7 +50,7 @@
   .ch .vids summary::after { content:' ▾'; color:var(--dim); } .ch .vids[open] summary::after { content:' ▴'; }
   .ch .vids a { display:flex; align-items:center; gap:12px; padding:12px 4px; color:var(--text); text-decoration:none; font-size:17px; font-weight:700;
     line-height:1.35; border-top:1px solid rgba(255,255,255,.06); }
-  .ch .vids a::before { content:'▶'; flex:none; display:grid; place-items:center; width:44px; height:44px; border-radius:50%; background:rgba(215,242,5,.14); color:var(--ball); font-size:17px; }
+  .ch .vids a::before { content:'▶'; flex:none; display:grid; place-items:center; width:44px; height:44px; border-radius:50%; background:rgba(200,221,44,.14); color:var(--ball); font-size:17px; }
   .ch .vids a.seen::before { content:'✓'; background:rgba(127,211,255,.14); color:#7fd3ff; }
   .ch .vids a small { margin-left:auto; flex:none; color:var(--dim); font-size:15px; }
   .chint { color:var(--dim); font-size:17px; font-weight:700; margin:0 0 12px; }
@@ -87,7 +87,7 @@ const fmt = n => String(n).replace('.', ',');
 qi = Math.min(mine().at || 0, Q().length);
 
 function court(c) {
-  const P = (xy, col, lbl, id) => `<g id="${id}" transform="translate(${xy[0]} ${xy[1]})"><circle r="${id === 'pY' ? 12 : 10}" fill="${col}" stroke="${id === 'pY' ? '#d7f205' : '#08111f'}" stroke-width="${id === 'pY' ? 3.5 : 2.5}"/>${lbl ? `<text y="4.5" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" font-family="Manrope">${lbl}</text>` : ''}</g>`;
+  const P = (xy, col, lbl, id) => `<g id="${id}" transform="translate(${xy[0]} ${xy[1]})"><circle r="${id === 'pY' ? 12 : 10}" fill="${col}" stroke="${id === 'pY' ? '#c8dd2c' : '#08111f'}" stroke-width="${id === 'pY' ? 3.5 : 2.5}"/>${lbl ? `<text y="4.5" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" font-family="Manrope">${lbl}</text>` : ''}</g>`;
   return `<svg viewBox="-6 -6 212 412" id="cq">
     <defs><linearGradient id="cqg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2a6fd0"/><stop offset=".5" stop-color="#2f7de1"/><stop offset="1" stop-color="#2a6fd0"/></linearGradient></defs>
     <rect x="0" y="0" width="200" height="400" fill="url(#cqg)" stroke="#7fd3ff" stroke-width="4"/>
@@ -96,7 +96,7 @@ function court(c) {
     <g id="trail"></g>
     ${P(c.p.a, '#ff5a5f', '', 'pA')}${P(c.p.b, '#ff5a5f', '', 'pB')}${P(c.p.m, '#3d8bff', '', 'pM')}${P(c.p.y, '#3d8bff', 'ТЫ', 'pY')}
     <ellipse id="shadow" cx="${c.ball[0]}" cy="${c.ball[1]}" rx="5" ry="3" fill="#000" opacity=".35"/>
-    <circle id="ball" cx="${c.ball[0]}" cy="${c.ball[1]}" r="6" fill="#d7f205" stroke="#08111f" stroke-width="1.5"/>
+    <circle id="ball" cx="${c.ball[0]}" cy="${c.ball[1]}" r="6" fill="#c8dd2c" stroke="#08111f" stroke-width="1.5"/>
   </svg>`;
 }
 
@@ -107,7 +107,7 @@ function fly(segs, who, instant) {
   return segs.reduce((pr, sg) => pr.then(() => new Promise(res => {
     if (tok !== anim) return res();
     const ns = 'http://www.w3.org/2000/svg', path = document.createElementNS(ns, 'path');
-    path.setAttribute('d', sg.d); path.setAttribute('fill', 'none'); path.setAttribute('stroke', '#d7f205');
+    path.setAttribute('d', sg.d); path.setAttribute('fill', 'none'); path.setAttribute('stroke', '#c8dd2c');
     path.setAttribute('stroke-width', '2.5'); path.setAttribute('stroke-dasharray', '5 6'); path.setAttribute('opacity', '.8');
     document.getElementById('trail').appendChild(path);
     const L = path.getTotalLength(), dur = Math.max(450, L * 3.2), t0 = performance.now();

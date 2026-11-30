@@ -3,8 +3,8 @@
 .dtoggle { position:fixed; top:10px; right:14px; z-index:70; width:60px; height:60px; border-radius:28%; cursor:pointer;
   display:grid; place-items:center; border:1px solid rgba(255,255,255,.13); background:rgba(14,28,51,.85); backdrop-filter:blur(10px);
   color:#eef3ff; font-size:30px; line-height:1; box-shadow:0 8px 24px rgba(0,0,0,.35); transition:background .2s; padding:0; }
-.dtoggle:hover { border-color:#d7f205; }
-.dtoggle.open { background:#d7f205; color:#0b1426; border-color:#d7f205; }
+.dtoggle:hover { border-color:#c8dd2c; }
+.dtoggle.open { background:#c8dd2c; color:#0b1426; border-color:#c8dd2c; }
 .dshade { position:fixed; inset:0; z-index:60; background:rgba(4,9,18,.0); touch-action:none; transition:background .25s; }
 .dshade.show { background:rgba(4,9,18,.78); backdrop-filter:blur(3px); }
 .dshade[hidden] { display:none; }
@@ -17,7 +17,7 @@ html.drum-open { overflow:hidden; }
 .drum:not(.closed) .dbtn { pointer-events:auto; }
 .dbtn { display:grid; place-items:center; width:64px; height:64px; border-radius:50%; text-decoration:none; font-size:32px;
   background:#16294a; border:2px solid rgba(255,255,255,.28); box-shadow:0 6px 18px rgba(0,0,0,.45); }
-.dbtn.on { background:#d7f205; border-color:#d7f205; box-shadow:0 0 22px rgba(215,242,5,.55); }
+.dbtn.on { background:#c8dd2c; border-color:#c8dd2c; box-shadow:0 0 22px rgba(200,221,44,.55); }
 /* подпись с номером — слева от кнопки, крутится вместе с ней; номер у самой кнопки */
 .dlabel { position:absolute; top:50%; right:calc(100% + 16px); transform:translateY(-50%); white-space:nowrap; pointer-events:none;
   color:#eef3ff; font-family:Unbounded, sans-serif; font-weight:700; font-size:22px; text-shadow:0 0 3px #000, 0 0 6px #000;
