@@ -77,9 +77,17 @@
   .fold { position:absolute; top:11px; right:11px; width:40px; height:40px; padding:0; border-radius:12px; display:grid; place-items:center; }
   .chev { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; transition:transform .2s; }
   .shut > .fold .chev, #foldAll.down .chev { transform:rotate(180deg); }
-  .toprow { display:grid; grid-template-columns:1fr auto; gap:10px; margin-bottom:12px; }
+  .toprow .narrow { display:none; }
+  .toprow { display:grid; grid-template-columns:1fr auto auto; gap:10px; margin-bottom:12px; }
   #foldAll { width:12.2em; }
-  .toprow button { min-height:52px; font-size:16px; border-radius:18px; display:flex; align-items:center; justify-content:center; gap:8px; padding:0 16px; }
+  .toprow button { white-space:nowrap; min-height:52px; font-size:16px; border-radius:18px; display:flex; align-items:center; justify-content:center; gap:8px; padding:0 16px; }
+  /* на телефоне три кнопки в ряд: «все» у «Свернуть» прячем, ширина у неё постоянная — ряд не прыгает */
+  @media (max-width:520px) {
+    .toprow { grid-template-columns:1fr 1fr auto; gap:8px; }
+    .toprow button { font-size:15px; padding:0 8px; gap:6px; }
+    .toprow .wide { display:none; } .toprow .narrow { display:inline; }
+    #foldAll { width:8.4em; }
+  }
   .row3 { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:12px; }
   .row3 button { min-height:52px; font-size:15.5px; border-radius:16px; display:flex; align-items:center; justify-content:center; gap:7px; padding:0 6px; }
   .ico { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
@@ -143,7 +151,7 @@
 
   <!-- один турнир: ввод протокола + итог -->
   <section id="editView" class="hidden">
-    <div class="toprow"><button id="backBtn">← Все турниры</button><button id="foldAll"></button></div>
+    <div class="toprow"><button id="backBtn"><span class="wide">← Все турниры</span><span class="narrow">← Турниры</span></button><button id="plBtn">Игроки</button><button id="foldAll"></button></div>
     <div class="box" data-fold="head">
       <h2>Турнир</h2>
       <div class="meta">
@@ -321,6 +329,8 @@ addEventListener('storage', e => { if (e.key === KEY) refresh(); });
 addEventListener('pageshow', e => { if (e.persisted) refresh(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 $('backBtn').onclick = () => { location.hash = ''; };
+// игроки этого турнира — на странице «Игроки»
+$('plBtn').onclick = () => { location.href = 'players.html#t=' + encodeURIComponent(T.id); };
 
 // ---------- турнир ----------
 let savedTimer = 0;
@@ -523,7 +533,7 @@ function setFold() {
     box.classList.toggle('shut', shut.has(k)); b.title = b.ariaLabel = shut.has(k) ? 'Развернуть' : 'Свернуть'; }
   const allShut = boxes.every(b => shut.has(b.dataset.fold));
   $('foldAll').classList.toggle('down', allShut);
-  $('foldAll').innerHTML = (allShut ? 'Развернуть все' : 'Свернуть все') + CHEV;
+  $('foldAll').innerHTML = (allShut ? 'Развернуть' : 'Свернуть') + '<span class="wide">&nbsp;все</span>' + CHEV;
   localStorage.setItem(FOLD, JSON.stringify([...shut]));
 }
 for (const box of boxes) {
