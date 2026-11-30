@@ -164,7 +164,7 @@ function meetings(names) {
 
 // список = все карточки + имена из протоколов, у которых карточки ещё нет
 function people() {
-  const res = all.filter(p => !p.me).map(p => ({ p, name:p.names[0], m:meetings(p.names) }));
+  const res = all.map(p => ({ p, name:p.names[0], m:meetings(p.names) }));
   const seen = new Set(all.flatMap(p => p.names.map(norm)));
   for (const t of read(PROT)) for (const n of t.names || []) {
     if (!n || seen.has(norm(n))) continue;
@@ -172,20 +172,20 @@ function people() {
   }
   return res.sort((a, b) => a.name.localeCompare(b.name, 'ru'));   // от А до Я
 }
-const tags = p => p ? [p.hand === 'L' ? 'левша' : '', SIDE[p.side] || '', p.level != null && p.level !== '' ? LEVEL[p.level] : '',
+const tags = p => p ? [p.me ? '🙋 это вы' : '', p.hand === 'L' ? 'левша' : '', SIDE[p.side] || '', p.level != null && p.level !== '' ? LEVEL[p.level] : '',
   ...(p.play || []).slice(0, 2).map(s => s.toLowerCase())].filter(Boolean).join(' · ') : '';
 
 // дата турнира — ссылка: протокол откроется, и игрок в нём будет выделен
 const href = m => `protocol.html#${encodeURIComponent(m.id)}/p${m.i}`;
 const link = m => `<a href="${href(m)}">${esc(m.date || 'без даты')}</a>`;
 function renderList() {
-  const q = $('q').value, xs = people().filter(x => !flat(q) || (x.p ? x.p.names : [x.name]).some(n => found(n, q)));
+  const q = $('q').value, xs = people().filter(x => flat(q) ? (x.p ? x.p.names : [x.name]).some(n => found(n, q)) : !x.p?.me);   // себя — только когда ищут
   $('list').innerHTML = xs.length ? xs.map(x => `<div class="pcard" role="button" tabindex="0" data-open="${esc(x.p ? x.p.id : '+' + x.name)}">
     <b>${esc(x.name)}</b><span class="tags">${esc(tags(x.p))}</span>
     <span class="met">${x.m.length ? 'Турниры: ' + x.m.slice(0, 3).map(link).join(' · ') + (x.m.length > 3 ? ` и ещё ${x.m.length - 3}` : '') : 'В протоколах нет'}</span></div>`).join('')
     : `<p class="empty">${q ? 'Никого не нашли.' : 'Пока пусто. Игроки появятся, когда внесёте протокол турнира, — или добавьте вручную «＋ Новый».'}</p>`;
   const me = all.filter(p => p.me).flatMap(p => p.names);
-  $('meLine').textContent = me.length ? `Это вы (в списке не показываем): ${me.join(', ')}` : '';
+  $('meLine').textContent = me.length ? `Это вы (в списке — только через поиск): ${me.join(', ')}` : '';
 }
 
 function renderCard() {
