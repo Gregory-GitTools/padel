@@ -106,7 +106,10 @@
   .calgrid span { color:rgba(255,255,255,.45); }
   .calgrid .today { box-shadow:inset 0 0 0 2px rgba(255,255,255,.45); }
   .calgrid button { background:rgba(200,221,44,.14); border-color:rgba(200,221,44,.55); color:var(--ball); font-weight:900; }
-  .calgrid button sup { font-size:12px; font-weight:900; align-self:flex-start; margin-top:3px; }   /* групп в этот день — степенью */
+  /* в клетке дня с турниром — сколько турниров и групп, мелко под числом; все клетки одной высоты — календарь не прыгает */
+  .calgrid button, .calgrid span { height:50px; }
+  .calgrid button { flex-direction:column; gap:2px; }
+  .calgrid button small { font-size:10px; font-weight:800; line-height:1; white-space:nowrap; opacity:.9; }
   .calgrid button.on { background:var(--ball); color:#0b1426; }
   .calnote { display:flex; justify-content:space-between; align-items:center; gap:10px; height:40px; font-size:16px; font-weight:800; margin:8px 0 0; }
   .calnote span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .calnote span.hint { color:var(--dim); font-size:14px; font-weight:700; }
@@ -275,15 +278,17 @@ function renderList() {
 const plural = (n, one, few, many) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? one : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? few : many}`;
 const MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
 function renderCal() {
-  const y = calM.getFullYear(), mo = calM.getMonth(), cnt = {};
-  all.forEach(t => { const d = day(t); if (d) cnt[d] = (cnt[d] || 0) + 1; });   // протокол = одна группа
+  const y = calM.getFullYear(), mo = calM.getMonth(), cnt = {}, trs = {};
+  // протокол = одна группа; турнир — группы с одним местом, организатором и временем
+  const tkey = t => [t.place ?? t.name, t.org, t.from].map(x => (x || '').trim().toLowerCase()).join('|');
+  all.forEach(t => { const d = day(t); if (d) { cnt[d] = (cnt[d] || 0) + 1; (trs[d] = trs[d] || new Set()).add(tkey(t)); } });
   $('calTitle').textContent = `${MONTHS[mo]} ${y}`;
   const iso = d => `${y}-${String(mo + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`, now = new Date();
   const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   let h = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map(d => `<i>${d}</i>`).join('') + '<span></span>'.repeat((new Date(y, mo, 1).getDay() + 6) % 7);
   for (let d = 1, last = new Date(y, mo + 1, 0).getDate(); d <= last; d++) {
     const k = iso(d), n = cnt[k], cl = (k === todayIso ? 'today ' : '') + (k === pick ? 'on' : '');
-    h += n ? `<button data-day="${k}" class="${cl}">${d}<sup>${n}</sup></button>` : `<span class="${cl}">${d}</span>`;
+    h += n ? `<button data-day="${k}" class="${cl}">${d}<small>${trs[k].size} тур</small><small>${n} гр</small></button>` : `<span class="${cl}">${d}</span>`;
   }
   h += '<span></span>'.repeat(42 - (h.match(/<(span|button)/g) || []).length);
   $('calGrid').innerHTML = h;
@@ -291,7 +296,7 @@ function renderCal() {
   // группы одного турнира — одно место, организатор и время; разные турниры в один день — пишем, сколько их
   // без выбранного дня — итог месяца: «Ноябрь: 2 турнира · 5 групп»; турнир — по дню, месту, организатору и времени
   const groups = all.filter(t => pick ? day(t) === pick : (day(t) || '').startsWith(iso(1).slice(0, 8)));
-  const tours = new Set(groups.map(t => [day(t), t.place ?? t.name, t.org, t.from].map(x => (x || '').trim().toLowerCase()).join('|'))).size;
+  const tours = new Set(groups.map(t => day(t) + '|' + tkey(t))).size;
   $('calNote').textContent = groups.length ? `${pick ? short(pick) + ' ·' : MONTHS[mo] + ':'} ${plural(tours, 'турнир', 'турнира', 'турниров')} · ${plural(groups.length, 'группа', 'группы', 'групп')}`
     : `${MONTHS[mo]}: турниров нет`;
   $('calNote').className = pick ? '' : 'hint';
