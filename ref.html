@@ -142,7 +142,7 @@ const ids = () => sect === 'terms'
 function render() {
   reader.stop();
   $('count').textContent = sect === 'terms' ? `${TERMS.length} слов, которые слышно на корте.` : `${SHOTS.length} ударов — по-русски, по-испански, по-английски. Нажми на удар — раскроется.`;
-  $('sect').innerHTML = `<button data-s="shots" class="${sect === 'shots' ? 'on' : ''}">🎾 Удары</button><button data-s="terms" class="${sect === 'terms' ? 'on' : ''}">💬 Термины</button><a href="comic.html">🖼 Комикс</a>`;
+  $('sect').innerHTML = `<button data-s="shots" class="${sect === 'shots' ? 'on' : ''}">🏓 Удары</button><button data-s="terms" class="${sect === 'terms' ? 'on' : ''}">💬 Термины</button><a href="comic.html">🖼 Комикс</a>`;
   $('chips').innerHTML = sect === 'terms' ? '' : [['all', 'Все'], ...Object.entries(GROUPS)].map(([k, n]) => `<button class="${filter === k ? 'on' : ''}" data-f="${k}">${n}</button>`).join('');
   $('chips').hidden = sect === 'terms';
   const list = ids();

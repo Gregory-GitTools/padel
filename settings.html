@@ -65,7 +65,7 @@
   <div class="card row" style="margin-top:10px"><b>🔢 Номера в меню</b><button id="nums"></button></div>
 
   <h2 class="sec">Голос</h2>
-  <p class="vnote">Свой голос (Piper, как в Atlas) звучит одинаково на любом телефоне и читает без интернета. Скачивается один раз.</p>
+  <p class="vnote">Свой голос (Piper) звучит одинаково на любом телефоне и читает без интернета. Скачивается один раз.</p>
   <div id="voices"></div>
   <div class="vfoot"><p id="vMem">&nbsp;</p><button id="vDel" disabled>🗑 Удалить</button></div>
 
@@ -131,7 +131,7 @@ const SRC = [
 $('srcs').innerHTML = SRC.map(c => `<a class="card src" href="${c.url}" target="_blank" rel="noopener">
   <b>${c.name} ↗</b><small>${c.lang}${c.rate ? ' · ' + '★'.repeat(c.rate) + '☆'.repeat(5 - c.rate) : ''}</small><span>${c.note}</span></a>`).join('');
 
-// свой голос (Piper, как в Atlas): выбор, «Послушать», место на устройстве
+// свой голос (Piper): выбор, «Послушать», место на устройстве
 const VOICES = [{ id:null, name:'Голос браузера', sub:'Сразу, без загрузки. На разных телефонах звучит по-разному.' }];
 let P = null;
 async function paintVoices() {
