@@ -289,8 +289,11 @@ function renderCal() {
   $('calGrid').innerHTML = h;
   const short = k => { const [yy, mm, dd] = k.split('-'); return `${dd}.${mm}.${yy.slice(2)}`; };
   // группы одного турнира — одно место, организатор и время; разные турниры в один день — пишем, сколько их
-  const groups = all.filter(t => day(t) === pick), tours = new Set(groups.map(t => [t.place ?? t.name, t.org, t.from].map(x => (x || '').trim().toLowerCase()).join('|'))).size;
-  $('calNote').textContent = pick ? [short(pick), tours > 1 ? plural(tours, 'турнир', 'турнира', 'турниров') : '', plural(groups.length, 'группа', 'группы', 'групп')].filter(Boolean).join(' · ') : 'Цифра у даты — сколько групп';
+  // без выбранного дня — итог месяца: «Ноябрь: 2 турнира · 5 групп»; турнир — по дню, месту, организатору и времени
+  const groups = all.filter(t => pick ? day(t) === pick : (day(t) || '').startsWith(iso(1).slice(0, 8)));
+  const tours = new Set(groups.map(t => [day(t), t.place ?? t.name, t.org, t.from].map(x => (x || '').trim().toLowerCase()).join('|'))).size;
+  $('calNote').textContent = groups.length ? `${pick ? short(pick) + ' ·' : MONTHS[mo] + ':'} ${plural(tours, 'турнир', 'турнира', 'турниров')} · ${plural(groups.length, 'группа', 'группы', 'групп')}`
+    : `${MONTHS[mo]}: турниров нет`;
   $('calNote').className = pick ? '' : 'hint';
   $('calAll').classList.toggle('off', !pick);
 }
