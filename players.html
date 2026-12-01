@@ -51,6 +51,9 @@
   .pick input:checked { background:var(--ball); border-color:var(--ball); }
   .pick input:checked::after { content:"✓"; color:#0b1426; font-size:19px; font-weight:900; line-height:1; }
   .pcard.picked { border-color:var(--ball); }
+  /* игроки турнира: заметки «против него» и слабые места — прямо в списке, перед игрой */
+  .pcard .brief { display:block; color:var(--text); font-size:15.5px; font-weight:700; margin-top:6px; line-height:1.45; white-space:pre-line; }
+  .pcard .brief i { font-style:normal; color:var(--dim); }
   .pcard .also { display:block; color:var(--dim); font-size:14.5px; font-weight:700; margin-top:2px; }
   /* поиск и действия стоят под шапкой, список прокручивается под ними */
   .tourbar { display:flex; align-items:center; gap:10px; margin:0 0 4px; }
@@ -213,6 +216,21 @@ const tags = p => p ? [p.me ? '🙋 это вы' : '', p.hand === 'L' ? 'лев�
 // дата турнира — ссылка: протокол откроется, и игрок в нём будет выделен
 const href = m => `protocol.html#${encodeURIComponent(m.id)}/p${m.i}`;
 const link = m => `<a href="${href(m)}">${esc(m.date || 'без даты')}</a>`;
+// перед турниром: что записано против игрока, его слабые места и прошлые встречи с вами (без этого турнира)
+function brief(x) {
+  const p = x.p, me = all.find(c => c.me), past = x.m.filter(m => m.id !== tour.id);
+  if (p && p.me) return `<span class="met">${past.length ? 'Турниры: ' + past.slice(0, 3).map(link).join(' · ') + (past.length > 3 ? ` и ещё ${past.length - 3}` : '') : 'Первый турнир'}</span>`;
+  const lines = [];
+  if (p && p.vs && p.vs.trim()) lines.push(`<i>Против:</i> ${esc(p.vs.trim())}`);
+  if (p && (p.weak || []).length) lines.push(`<i>Слабое:</i> ${esc(p.weak.join(', ').toLowerCase())}`);
+  if (p && p.with && p.with.trim()) lines.push(`<i>Вместе:</i> ${esc(p.with.trim())}`);
+  const mine = n => me && me.names.some(y => norm(y) === norm(n));
+  const mate = past.filter(m => m.mates.some(mine)), opp = past.filter(m => m.opps.some(mine));
+  const met = me ? [mate.length ? `в паре с вами ${mate.map(link).join(', ')}` : '', opp.length ? `против вас ${opp.map(link).join(', ')}` : ''].filter(Boolean).join(' · ')
+    : past.slice(0, 3).map(link).join(' · ');
+  return (lines.length ? `<span class="brief">${lines.join('\n')}</span>` : '')
+    + `<span class="met">${met ? (me ? 'Встречались: ' : 'Турниры: ') + met : past.length ? 'Турниры: ' + past.slice(0, 3).map(link).join(' · ') : 'Раньше не встречались'}</span>`;
+}
 function renderList() {
   const q = $('q').value, xs = people().filter(x => (!tour || x.m.some(m => m.id === tour.id)) && (!flat(q) || (x.p ? x.p.names : [x.name]).some(n => found(n, q))));
   $('tourBar').classList.toggle('hidden', !tour);
@@ -221,7 +239,7 @@ function renderList() {
   $('list').innerHTML = xs.length ? xs.map(x => `<div class="pcard ${picked.has(key(x)) ? 'picked' : ''}" role="button" tabindex="0" data-open="${esc(key(x))}">
     <label class="pick"><input type="checkbox" data-pick="${esc(key(x))}" aria-label="Отметить" ${picked.has(key(x)) ? 'checked' : ''}></label>
     <b>${esc(x.name)}</b>${x.p && x.p.names.length > 1 ? `<span class="also">Также: ${esc(x.p.names.slice(1).join(', '))}</span>` : ''}<span class="tags">${esc(tags(x.p))}</span>
-    <span class="met">${x.m.length ? 'Турниры: ' + x.m.slice(0, 3).map(link).join(' · ') + (x.m.length > 3 ? ` и ещё ${x.m.length - 3}` : '') : 'В протоколах нет'}</span></div>`).join('')
+    ${tour ? brief(x) : `<span class="met">${x.m.length ? 'Турниры: ' + x.m.slice(0, 3).map(link).join(' · ') + (x.m.length > 3 ? ` и ещё ${x.m.length - 3}` : '') : 'В протоколах нет'}</span>`}</div>`).join('')
     : `<p class="empty">${q ? 'Никого не нашли.' : 'Пока пусто. Игроки появятся, когда внесёте протокол турнира, — или наберите имя в поиске и нажмите «＋ Новый».'}</p>`;
   $('newBtn').disabled = !q.trim();
   renderSel();
