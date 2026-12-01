@@ -102,16 +102,21 @@
   .calgrid { display:grid; grid-template-columns:repeat(7, 1fr); gap:2px; }
   #cal { padding-left:8px; padding-right:8px; }   /* клетки шире — справа от числа помещаются «т» и «г» */
   .calgrid i { font-style:normal; text-align:center; font-size:12px; font-weight:800; color:var(--dim); padding:0 0 2px; }
-  .calgrid button, .calgrid span { height:30px; padding:0; border-radius:8px; font-size:14px; font-weight:700; display:flex;
+  .calgrid button, .calgrid > span { height:30px; padding:0; border-radius:8px; font-size:14px; font-weight:700; display:flex;
          align-items:center; justify-content:center; gap:1px; line-height:1; }
-  .calgrid span { color:rgba(255,255,255,.45); }
+  .calgrid > span { color:rgba(255,255,255,.45); }
   .calgrid .today { box-shadow:inset 0 0 0 2px rgba(255,255,255,.45); }
   .calgrid button { background:rgba(200,221,44,.14); border-color:rgba(200,221,44,.55); color:var(--ball); font-weight:900; }
   /* в клетке дня с турниром — число по центру, справа столбиком: турниров «т» и групп «г»; все клетки одной высоты — календарь не прыгает */
-  .calgrid button, .calgrid span { height:38px; }
+  .calgrid button, .calgrid > span { height:38px; }
   /* «т» и «г» стоят сразу за числом, число остаётся по центру; размер растёт вместе с клеткой */
   .calgrid button { container-type:inline-size; }
   .calgrid button b { position:relative; font-weight:900; font-size:clamp(15px, 22cqw, 20px); }
+  /* подписи: словами справа → словами под числом → «т/г» справа → «т/г» под числом — первое, что влезает в клетку (calFit) */
+  .calgrid .s { display:none; } .calgrid.short .l { display:none; } .calgrid.short .s { display:inline; }
+  .calgrid.below button, .calgrid.below > span { height:68px; }
+  .calgrid.below button { align-items:flex-start; padding-top:7px; }
+  .calgrid.below button em { top:calc(100% + 3px); font-size:clamp(12px, 14cqw, 14px); left:50%; transform:translateX(-50%); align-items:center; }
   .calgrid button em { position:absolute; left:calc(100% + 2px); top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:2px;
          font-style:normal; font-size:clamp(11px, 14cqw, 14px); font-weight:800; line-height:1; white-space:nowrap; }
   .calgrid button.on { background:var(--ball); color:#0b1426; }
@@ -281,7 +286,16 @@ function renderList() {
 }
 const plural = (n, one, few, many) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? one : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? few : many}`;
 const MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
-addEventListener('resize', () => { if (!T) renderCal(); });   // повернули телефон — «т/г» раскладываются заново
+addEventListener('resize', () => { if (!T) renderCal(); });
+// подписи у дня: словами справа от числа, иначе словами под числом, иначе «2т/3г» справа, иначе «2т/3г» под числом;
+// число всегда по центру, вид один на весь месяц
+function calFit() {
+  const g = $('calGrid'), bs = [...g.querySelectorAll('button')];
+  if (!bs.length || !bs[0].offsetWidth) return;   // календарь скрыт — мерить нечего
+  const fits = () => bs.every(b => { const r = b.getBoundingClientRect(), e = b.querySelector('em').getBoundingClientRect();
+    return e.left >= r.left + 2 && e.right <= r.right - 2 && e.bottom <= r.bottom - 2; });
+  for (const m of ['', 'below', 'short', 'below short']) { g.className = 'calgrid ' + m; if (m === 'below short' || fits()) break; }
+}   // повернули телефон — «т/г» раскладываются заново
 function renderCal() {
   const y = calM.getFullYear(), mo = calM.getMonth(), cnt = {}, trs = {};
   // протокол = одна группа; турнир — группы с одним местом, организатором и временем
@@ -293,16 +307,12 @@ function renderCal() {
   let h = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map(d => `<i>${d}</i>`).join('') + '<span></span>'.repeat((new Date(y, mo, 1).getDay() + 6) % 7);
   for (let d = 1, last = new Date(y, mo + 1, 0).getDate(); d <= last; d++) {
     const k = iso(d), n = cnt[k], cl = (k === todayIso ? 'today ' : '') + (k === pick ? 'on' : '');
-    h += n ? `<button data-day="${k}" class="${cl}"><b>${d}<em><small>${trs[k].size}т</small><small>${n}г</small></em></b></button>` : `<span class="${cl}">${d}</span>`;
+    h += n ? `<button data-day="${k}" class="${cl}"><b>${d}<em><small><span class="l">${plural(trs[k].size, 'турнир', 'турнира', 'турниров')}</span><span class="s">${trs[k].size}т</span></small><small><span class="l">${plural(n, 'группа', 'группы', 'групп')}</span><span class="s">${n}г</span></small></em></b></button>` : `<span class="${cl}">${d}</span>`;
   }
-  h += '<span></span>'.repeat(42 - (h.match(/<(span|button)/g) || []).length);
+  h += '<span></span>'.repeat(42 - (h.match(/<(span|button)(?! class="[ls]")/g) || []).length);
   $('calGrid').innerHTML = h;
   // узкая клетка (телефон): если «т/г» не влезают справа — число сдвигается влево ровно настолько, насколько нужно
-  for (const b of $('calGrid').querySelectorAll('button')) {
-    if (!b.offsetWidth) break;   // календарь скрыт — мерить нечего
-    const over = b.querySelector('em').getBoundingClientRect().right - b.getBoundingClientRect().right + 3;
-    if (over > 0) b.querySelector('b').style.left = -over + 'px';
-  }
+  calFit();
   const short = k => { const [yy, mm, dd] = k.split('-'); return `${dd}.${mm}.${yy.slice(2)}`; };
   // группы одного турнира — одно место, организатор и время; разные турниры в один день — пишем, сколько их
   // без выбранного дня — итог месяца: «Ноябрь: 2 турнира · 5 групп»; турнир — по дню, месту, организатору и времени
