@@ -99,17 +99,19 @@
   .calhd button { height:36px; padding:0; border-radius:12px; display:grid; place-items:center; }
   .calhd b { text-align:center; font-family:Unbounded; font-size:16px; }
   .calhd .prev .chev { transform:rotate(-90deg); } .calhd .next .chev { transform:rotate(90deg); }
-  .calgrid { display:grid; grid-template-columns:repeat(7, 1fr); gap:3px; }
+  .calgrid { display:grid; grid-template-columns:repeat(7, 1fr); gap:2px; }
+  #cal { padding-left:8px; padding-right:8px; }   /* клетки шире — справа от числа помещаются «т» и «г» */
   .calgrid i { font-style:normal; text-align:center; font-size:12px; font-weight:800; color:var(--dim); padding:0 0 2px; }
   .calgrid button, .calgrid span { height:30px; padding:0; border-radius:8px; font-size:14px; font-weight:700; display:flex;
          align-items:center; justify-content:center; gap:1px; line-height:1; }
   .calgrid span { color:rgba(255,255,255,.45); }
   .calgrid .today { box-shadow:inset 0 0 0 2px rgba(255,255,255,.45); }
   .calgrid button { background:rgba(200,221,44,.14); border-color:rgba(200,221,44,.55); color:var(--ball); font-weight:900; }
-  /* в клетке дня с турниром — сколько турниров и групп, мелко под числом; все клетки одной высоты — календарь не прыгает */
-  .calgrid button, .calgrid span { height:50px; }
-  .calgrid button { flex-direction:column; gap:2px; }
-  .calgrid button small { font-size:10px; font-weight:800; line-height:1; white-space:nowrap; opacity:.9; }
+  /* в клетке дня с турниром — число по центру, справа столбиком: турниров «т» и групп «г»; все клетки одной высоты — календарь не прыгает */
+  .calgrid button, .calgrid span { height:38px; }
+  .calgrid button { position:relative; }
+  .calgrid button em { position:absolute; right:2px; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; align-items:flex-end; gap:2px;
+         font-style:normal; font-size:9.5px; font-weight:800; line-height:1; letter-spacing:-.3px; }
   .calgrid button.on { background:var(--ball); color:#0b1426; }
   .calnote { display:flex; justify-content:space-between; align-items:center; gap:10px; height:40px; font-size:16px; font-weight:800; margin:8px 0 0; }
   .calnote span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .calnote span.hint { color:var(--dim); font-size:14px; font-weight:700; }
@@ -288,7 +290,7 @@ function renderCal() {
   let h = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map(d => `<i>${d}</i>`).join('') + '<span></span>'.repeat((new Date(y, mo, 1).getDay() + 6) % 7);
   for (let d = 1, last = new Date(y, mo + 1, 0).getDate(); d <= last; d++) {
     const k = iso(d), n = cnt[k], cl = (k === todayIso ? 'today ' : '') + (k === pick ? 'on' : '');
-    h += n ? `<button data-day="${k}" class="${cl}">${d}<small>${trs[k].size} тур</small><small>${n} гр</small></button>` : `<span class="${cl}">${d}</span>`;
+    h += n ? `<button data-day="${k}" class="${cl}">${d}<em><small>${trs[k].size}т</small><small>${n}г</small></em></button>` : `<span class="${cl}">${d}</span>`;
   }
   h += '<span></span>'.repeat(42 - (h.match(/<(span|button)/g) || []).length);
   $('calGrid').innerHTML = h;
