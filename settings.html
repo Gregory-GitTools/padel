@@ -42,12 +42,6 @@
   .vfoot { display:flex; align-items:center; gap:12px; margin:4px 0 0; }
   .vfoot p { flex:1; margin:0; min-height:42px; color:var(--dim); font-size:15px; line-height:1.4; }
   .vfoot button { flex:none; min-height:52px; border-radius:16px; font-size:16px; padding:0 14px; }
-  .apk { display:flex; align-items:center; gap:14px; padding:14px 16px; }
-  .apk img { width:56px; height:56px; border-radius:14px; flex:none; }
-  .apk .t { flex:1; min-width:0; }
-  .apk .t b { display:block; font-size:19px; }
-  .apk .t span { display:block; margin-top:3px; color:#d6e0f3; font-size:15px; line-height:1.4; }
-  .apk a.primary { flex:none; display:grid; place-items:center; min-width:112px; min-height:56px; border-radius:16px; font-size:17px; font-weight:800; text-decoration:none; }
 </style>
 </head>
 <body>
@@ -74,10 +68,6 @@
   <p class="vnote">Свой голос (Piper, как в Atlas) звучит одинаково на любом телефоне и читает без интернета. Скачивается один раз.</p>
   <div id="voices"></div>
   <div class="vfoot"><p id="vMem">&nbsp;</p><button id="vDel" disabled>🗑 Удалить</button></div>
-
-  <h2 class="sec">Приложения для Android</h2>
-  <div id="apks"></div>
-  <p class="hint" style="text-align:left;color:var(--dim);font-weight:700;font-size:15px">Скачайте файл на телефоне и откройте его. Телефон спросит разрешение ставить приложения из этого источника — разрешите. Новая версия ставится поверх старой, всё сохранённое остаётся.</p>
 
   <h2 class="sec">О сайте</h2>
   <div class="card about">
@@ -169,15 +159,6 @@ $('vDel').onclick = async () => {
   if (!confirm('Удалить скачанные голоса? Выбранный свой голос скачается снова при первом чтении.')) return;
   Voice.stop(); await P.clear(); paintVoices();
 };
-
-// приложения для Android: последняя сборка лежит в «Releases» на GitHub, ссылка всегда на свежую
-const APKS = [{ name:'Atlas', repo:'atlas', file:'Atlas.apk', icon:'https://gregory-gittools.github.io/atlas/icons/te-192.png',
-  note:'Карта путешествий для телефона и магнитолы.' }];
-$('apks').innerHTML = APKS.map(a => `<div class="card apk"><img src="${a.icon}" alt="" onerror="this.style.visibility='hidden'">
-  <div class="t"><b>${a.name} <small data-ver="${a.repo}" style="color:var(--dim)"></small></b><span>${a.note}</span></div>
-  <a class="primary" href="https://github.com/Gregory-GitTools/${a.repo}/releases/latest/download/${a.file}">⬇ APK</a></div>`).join('');
-APKS.forEach(a => fetch(`https://api.github.com/repos/Gregory-GitTools/${a.repo}/releases/latest`).then(r => r.ok ? r.json() : null)
-  .then(j => { const el = document.querySelector(`[data-ver="${a.repo}"]`); if (j && el) el.textContent = j.tag_name.replace(/^v/, ''); }).catch(() => {}));
 
 paintVoice(); paintNums(); paintVoices();
 addEventListener('DOMContentLoaded', paintInstall);   // pwa.js грузится с defer — после этого скрипта
