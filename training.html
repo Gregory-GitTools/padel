@@ -16,6 +16,10 @@
   .card .meta .l1 { color:#7ee2a8; } .card .meta .l2 { color:#7fd3ff; } .card .meta .l3 { color:#ff9a8a; }
   .card .look { color:var(--ball); font-weight:700; }
   .card .src { display:inline-block; margin-top:8px; color:var(--dim); font-size:16px; font-weight:700; text-decoration:none; }
+  /* своя оценка упражнения: как получается, 1–5 звёзд; повторное нажатие на ту же звезду снимает */
+  .card .rate { display:flex; margin:6px 0 0 -8px; }
+  .card .rate button { width:40px; min-height:44px; padding:0; border:0; background:none; font-size:26px; line-height:1; color:rgba(255,255,255,.18); }
+  .card .rate button.on { color:var(--ball); }
   .card.now { border-color:var(--ball); box-shadow:0 0 0 2px rgba(200,221,44,.35) inset; }
   .card.done { opacity:.55; }
   .goal { color:var(--dim); font-size:17px; font-weight:700; margin:0 0 12px; }
@@ -140,6 +144,11 @@ const text = id => {
   const d = DRILLS[i]; return `${d[1]}. ${d[6]} Смотри: ${d[7]}`;
 };
 
+// оценки хранятся по названию упражнения — порядок в списке может меняться
+const RATE = 'padel-drills';
+const rates = () => { try { return JSON.parse(localStorage.getItem(RATE)) || {}; } catch (e) { return {}; } };
+const stars = d => { const r = rates()[d[1]] || 0;
+  return `<div class="rate" data-rate="${d[1]}">${[1, 2, 3, 4, 5].map(k => `<button data-star="${k}" class="${k <= r ? 'on' : ''}" aria-label="${k} из 5" aria-pressed="${k === r}">★</button>`).join('')}</div>`; };
 const srcLink = d => d[8] ? `<a class="src" href="https://youtu.be/${d[8]}${d[9] ? '?t=' + d[9] : ''}" target="_blank" rel="noopener">▶ ${VID[d[8]]}${d[9] ? ' · ' + mmss(d[9]) : ''}</a>` : '';
 function render() {
   reader.stop(); stopWarm(true);
@@ -159,7 +168,7 @@ function render() {
       const d = x.d;
       h += `<article class="card" id="p${i}"><span class="n">${i + 1}</span><div><b>${x.name}</b>
         <div class="meta">${d ? `<span class="l${d[4]}">${LVL[d[4]]}</span>` : ''}<span>⏱ ${Math.round(x.sec / 60)} мин</span>${d ? `<span>${WHO[d[3]]}</span>` : ''}</div>
-        <p>${x.how}</p>${x.look ? `<p class="look">👁 ${x.look}</p>` : ''}${d ? srcLink(d) : ''}</div>
+        <p>${x.how}</p>${x.look ? `<p class="look">👁 ${x.look}</p>` : ''}${d ? srcLink(d) + stars(d) : ''}</div>
         <button class="spk" data-say="p${i}" aria-label="Озвучить">🔊</button></article>`;
     });
   } else {
@@ -170,7 +179,7 @@ function render() {
       const src = srcLink(d);
       h += `<article class="card" id="${id}"><span class="n">${k + 1}</span><div><b>${d[1]}</b>
         <div class="meta"><span class="l${d[4]}">${LVL[d[4]]}</span><span>⏱ ${d[2]} мин</span><span>${WHO[d[3]]}</span></div>
-        <p><b style="display:inline;font-size:17px">${d[5]}.</b> ${d[6]}</p><p class="look">👁 ${d[7]}</p>${src}</div>
+        <p><b style="display:inline;font-size:17px">${d[5]}.</b> ${d[6]}</p><p class="look">👁 ${d[7]}</p>${src}${stars(d)}</div>
         <button class="spk" data-say="${id}" aria-label="Озвучить">🔊</button></article>`;
     });
   }
@@ -217,7 +226,16 @@ function stopWarm(quiet) {
 
 const reader = Reader({ bar:$('bar'), ids, text, el: id => $(id) });
 $('chips').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; history.replaceState(null, '', '#' + filter); reader.reset(); render(); } };
-$('list').onclick = e => { const sp = e.target.closest('[data-say]'); if (sp) { stopWarm(); reader.toggle(sp.dataset.say, sp); } };
+$('list').onclick = e => {
+  const st = e.target.closest('[data-star]');
+  if (st) {
+    const box = st.parentNode, k = +st.dataset.star, all = rates(), r = all[box.dataset.rate] === k ? 0 : k;
+    if (r) all[box.dataset.rate] = r; else delete all[box.dataset.rate];
+    localStorage.setItem(RATE, JSON.stringify(all));
+    box.querySelectorAll('button').forEach(b => { b.classList.toggle('on', +b.dataset.star <= r); b.setAttribute('aria-pressed', +b.dataset.star === r); });
+    return;
+  }
+  const sp = e.target.closest('[data-say]'); if (sp) { stopWarm(); reader.toggle(sp.dataset.say, sp); } };
 $('top').onclick = e => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.p) { pi = +t.dataset.p; history.replaceState(null, '', '#plan-' + pi); reader.reset(); return render(); }
