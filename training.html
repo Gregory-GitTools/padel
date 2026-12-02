@@ -123,7 +123,7 @@ function planRun(pl) {
   });
   return { blocks, run, min:Math.round(blocks.reduce((s, x) => s + x.sec, 0) / 60) };
 }
-const GROUPS = { warm:'Разминка', plan:'Планы', serve:'Приём', net:'У сетки', over:'Над головой', wall:'Стекло', def:'Защита', feet:'Ноги' };
+const GROUPS = { warm:'Разминка', plan:'Планы', weak:'Подтянуть', serve:'Приём', net:'У сетки', over:'Над головой', wall:'Стекло', def:'Защита', feet:'Ноги' };
 const LVL = ['', 'новичок', 'средний', 'продвинутый'];
 const WHO = ['', '👤 один', '👥 с партнёром'];
 const $ = id => document.getElementById(id);
@@ -136,7 +136,11 @@ let filter = hm ? 'plan' : location.hash.slice(1) in GROUPS ? location.hash.slic
 const warmRun = () => WARM.map((w, i) => ({ name:w[0], sec:w[1], how:w[2], b:i }));
 let RUN = warmRun();
 
-const ids = () => filter === 'warm' ? WARM.map((_, i) => 'w' + i) : filter === 'plan' ? planRun(PLANS[pi]).blocks.map((_, i) => 'p' + i) : DRILLS.map((d, i) => 'd' + i).filter(id => DRILLS[+id.slice(1)][0] === filter);
+const ids = () => filter === 'warm' ? WARM.map((_, i) => 'w' + i) : filter === 'plan' ? planRun(PLANS[pi]).blocks.map((_, i) => 'p' + i) : filter === 'weak' ? weakIds()
+  : DRILLS.map((d, i) => 'd' + i).filter(id => DRILLS[+id.slice(1)][0] === filter);
+// «Подтянуть»: упражнения со своей оценкой 3 ★ и ниже, самые слабые первыми
+const weakIds = () => { const r = rates(); return DRILLS.map((d, i) => ({ i, r:r[d[1]] || 0 })).filter(x => x.r && x.r <= 3).sort((a, b) => a.r - b.r || a.i - b.i).map(x => 'd' + x.i); };
+const plural = (n, a, b, c) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? b : c}`;
 const text = id => {
   const i = +id.slice(1);
   if (id[0] === 'w') { const w = WARM[i]; return `${w[0]}. ${w[2]} ${durSay(w[1])}.`; }
@@ -173,12 +177,14 @@ function render() {
     });
   } else {
     const n = ids().length;
-    $('top').innerHTML = `<p class="goal">${n} упражнения — от простого к игровому. Делай по порядку.</p>`;
+    $('top').innerHTML = filter === 'weak'
+      ? `<p class="goal">${n ? plural(n, 'упражнение', 'упражнения', 'упражнений') + ' на 3 ★ и ниже — самые слабые первыми.' : 'Упражнений на 3 ★ и ниже нет.'}</p>`
+      : `<p class="goal">${n} упражнения — от простого к игровому. Делай по порядку.</p>`;
     ids().forEach((id, k) => {
       const d = DRILLS[+id.slice(1)];
       const src = srcLink(d);
       h += `<article class="card" id="${id}"><span class="n">${k + 1}</span><div><b>${d[1]}</b>
-        <div class="meta"><span class="l${d[4]}">${LVL[d[4]]}</span><span>⏱ ${d[2]} мин</span><span>${WHO[d[3]]}</span></div>
+        <div class="meta">${filter === 'weak' ? `<span>${GROUPS[d[0]]}</span>` : ''}<span class="l${d[4]}">${LVL[d[4]]}</span><span>⏱ ${d[2]} мин</span><span>${WHO[d[3]]}</span></div>
         <p><b style="display:inline;font-size:17px">${d[5]}.</b> ${d[6]}</p><p class="look">👁 ${d[7]}</p>${src}${stars(d)}</div>
         <button class="spk" data-say="${id}" aria-label="Озвучить">🔊</button></article>`;
     });
