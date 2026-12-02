@@ -42,6 +42,10 @@
   .meets a { display:block; padding:11px 0; border-top:1px solid rgba(255,255,255,.07); color:inherit; text-decoration:none; font-size:16px; line-height:1.4; }
   .meets a:first-child { border-top:0; }
   .meets a b { color:var(--ball); }
+  .meets .pr b { color:var(--text); }
+  .meets .up { color:var(--ball); } .meets .dn { color:var(--b); }
+  .meets h3 { margin:14px 0 2px; font-size:14px; font-weight:800; color:var(--dim); text-transform:uppercase; letter-spacing:.06em; }
+  .meets h3:first-child { margin-top:0; }
   .meets small { display:block; color:var(--dim); font-weight:700; font-size:14.5px; }
   .acts3 { display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; margin-top:18px; }
   /* галочки на карточках и действия над отмеченными; панель всегда на месте — список не прыгает */
@@ -123,6 +127,11 @@
       <textarea data-text="with" placeholder="Кто какую сторону, кто берёт середину"></textarea>
       <p class="q">Заметки</p>
       <textarea data-text="note" placeholder="Клуб, где познакомились, контакт"></textarea>
+    </div>
+
+    <div class="box hidden" id="pairBox">
+      <h2>Пары и соперники</h2>
+      <div class="meets" id="pairs"></div>
     </div>
 
     <div class="box">
@@ -259,9 +268,40 @@ function renderCard() {
   $('meets').innerHTML = m.length ? m.map(x => `<a href="${href(x)}"><b>${esc(x.date || 'без даты')}</b> · ${esc(x.where)}
     ${x.mates.length ? `<small>В паре: ${esc(x.mates.join(', '))}</small>` : ''}${x.opps.length ? `<small>Против: ${esc(x.opps.join(', '))}</small>` : ''}</a>`).join('')
     : '<p class="empty" style="padding:6px 0">В протоколах турниров пока нет.</p>';
+  renderPairs();
   $('meBtn').classList.toggle('on', !!P.me);
   $('meBtn').textContent = P.me ? '🙋 Это я ✓' : '🙋 Это я';
 }
+
+// «Это я»: по всем протоколам — с кем в паре выходит лучше и против кого труднее (разница очков в среднем за матч)
+function pairStats(me) {
+  const set = new Set(me.names.map(norm)), mates = new Map(), opps = new Map();
+  const key = n => { const o = owner(n); return o ? o.id : '+' + n; };
+  const add = (map, n, d) => { const k = key(n), x = map.get(k) || { k, name:owner(n)?.names[0] || n, n:0, w:0, t:0, l:0, d:0 };
+    x.n++; x.d += d; d > 0 ? x.w++ : d < 0 ? x.l++ : x.t++; map.set(k, x); };
+  for (const t of read(PROT)) for (const r of t.rounds || []) for (const m of r) {
+    if (m.sa == null || m.sb == null || m.sa === '' || m.sb === '') continue;
+    for (const [mine, other, d] of [[m.a, m.b, m.sa - m.sb], [m.b, m.a, m.sb - m.sa]]) {
+      if (!mine || !mine.some(i => set.has(norm(t.names[i] || '')))) continue;
+      mine.forEach(i => { if (!set.has(norm(t.names[i] || ''))) add(mates, t.names[i], d); });
+      (other || []).forEach(i => add(opps, t.names[i], d));
+    }
+  }
+  const avg = x => x.d / x.n;
+  return { mates:[...mates.values()].sort((a, b) => avg(b) - avg(a) || b.n - a.n), opps:[...opps.values()].sort((a, b) => avg(a) - avg(b) || b.n - a.n) };
+}
+function renderPairs() {
+  const st = P.me ? pairStats(P) : null;
+  $('pairBox').classList.toggle('hidden', !st || !st.mates.length && !st.opps.length);
+  if (!st) return;
+  const row = x => { const a = x.d / x.n, v = (a > 0 ? '+' : a < 0 ? '−' : '') + Math.abs(a).toFixed(1).replace('.0', '');
+    const res = [x.w && plural(x.w, 'победа', 'победы', 'побед'), x.t && plural(x.t, 'ничья', 'ничьи', 'ничьих'), x.l && plural(x.l, 'поражение', 'поражения', 'поражений')].filter(Boolean).join(', ');
+    return `<a class="pr" href="#${encodeURIComponent(x.k)}"><b>${esc(x.name)}</b>
+      <small>${plural(x.n, 'матч', 'матча', 'матчей')}: ${res} · <span class="${a > 0 ? 'up' : a < 0 ? 'dn' : ''}">в среднем ${v}</span></small></a>`; };
+  $('pairs').innerHTML = (st.mates.length ? '<h3>С кем в паре</h3>' + st.mates.map(row).join('') : '')
+    + (st.opps.length ? '<h3>Против кого</h3>' + st.opps.map(row).join('') : '');
+}
+const plural = (n, a, b, c) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? b : c}`;
 
 // карточка создаётся при первом изменении — просто посмотреть имя из протокола ничего не сохраняет
 const blank = name => ({ id:newId(), names:[name], hand:'', side:'', level:'', play:[], weak:[], vs:'', with:'', note:'', me:false });
