@@ -49,7 +49,13 @@
   .meets small { display:block; color:var(--dim); font-weight:700; font-size:14.5px; }
   .acts3 { display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; margin-top:18px; }
   /* галочки на карточках и действия над отмеченными; панель всегда на месте — список не прыгает */
-  .pcard { position:relative; padding-right:64px; }
+  .pcard { position:relative; padding-right:64px; padding-left:70px; }
+  a.jump { display:flex; align-items:center; justify-content:center; gap:8px; min-height:52px; margin-bottom:12px; border-radius:16px; font-size:16px; font-weight:800;
+    color:var(--text); text-decoration:none; background:rgba(255,255,255,.07); border:1px solid var(--line); }
+  a.jump:hover { background:rgba(255,255,255,.12); border-color:rgba(255,255,255,.3); }
+  .ava { display:inline-flex; align-items:center; justify-content:center; flex:none; border-radius:50%; background:rgba(255,255,255,.08); border:1px solid var(--line);
+    color:var(--dim); font-weight:800; font-style:normal; overflow:hidden; }
+  .pcard > .ava { position:absolute; left:14px; top:14px; width:44px; height:44px; font-size:16px; }
   .pick { position:absolute; top:0; right:0; bottom:0; width:60px; display:grid; place-items:center; cursor:pointer; }
   .pick input { appearance:none; width:28px; height:28px; margin:0; border-radius:8px; border:2px solid rgba(255,255,255,.35); background:rgba(0,0,0,.25); cursor:pointer; display:grid; place-items:center; }
   .pick input:checked { background:var(--ball); border-color:var(--ball); }
@@ -76,15 +82,16 @@
 <body>
 <nav class="top">
   <a class="logo" href="index.html"><span class="dot"></span>ПАДЕЛ</a>
-  <div class="tabs"><a href="rules.html"><span>📜</span>Правила</a><a href="score.html"><span>🎾</span>Счёт</a><a href="ref.html"><span>📚</span>Справка</a><a href="academy.html"><span>🎓</span>Академия</a><a href="training.html"><span>🏃</span>Тренинг</a><a href="tournament.html"><span>🏆</span>Турнир</a><a href="protocol.html"><span>📋</span>Протоколы</a><a href="players.html" class="on"><span>👥</span>Игроки</a></div><script src="menu.js" defer></script><script src="player.js" defer></script><script src="pwa.js" defer></script>
+  <div class="tabs"><a href="rules.html"><span>📜</span>Правила</a><a href="score.html"><span>🎾</span>Счёт</a><a href="ref.html"><span>📚</span>Справка</a><a href="academy.html"><span>🎓</span>Академия</a><a href="training.html"><span>🏃</span>Тренинг</a><a href="tournament.html"><span>🏆</span>Турнир</a><a href="protocol.html"><span>📋</span>Результаты турниров</a><a href="players.html" class="on"><span>👥</span>Игроки</a></div><script src="menu.js" defer></script><script src="player.js" defer></script><script src="pwa.js" defer></script>
 </nav>
 <main class="page">
   <!-- список -->
   <section id="listView">
     <section class="hero">
       <h1>Игроки</h1>
-      <p>Как кого зовут и кто как играет. Имена приходят из протоколов.</p>
+      <p>Как кого зовут и кто как играет. Имена приходят из результатов турниров.</p>
     </section>
+    <a class="jump" href="protocol.html">🏆 Результаты турниров</a>
     <div class="stick">
     <div class="tourbar hidden" id="tourBar"><span id="tourName"></span><button id="tourAll">👥 Все игроки</button></div>
     <div class="find"><input id="q" type="text" placeholder="🔍 Имя" autocomplete="off"><button id="newBtn">＋ Новый</button></div>
@@ -204,7 +211,7 @@ function meetings(names) {
         (other || []).forEach(i => opps.add(t.names[i]));
       }
     }
-    out.push({ id:t.id, i:idx[0], date:t.date || '', where:[t.place, t.level].filter(Boolean).join(' · ') || t.name || 'Турнир', mates:[...mates], opps:[...opps] });
+    out.push({ id:t.id, i:idx[0], date:t.date || '', where:[t.tour, t.place, t.level].filter(Boolean).join(' · ') || t.name || 'Турнир', mates:[...mates], opps:[...opps] });
   }
   return out.sort((a, b) => iso(b.date).localeCompare(iso(a.date)));
 }
@@ -240,16 +247,17 @@ function brief(x) {
   return (lines.length ? `<span class="brief">${lines.join('\n')}</span>` : '')
     + `<span class="met">${met ? (me ? 'Встречались: ' : 'Турниры: ') + met : past.length ? 'Турниры: ' + past.slice(0, 3).map(link).join(' · ') : 'Раньше не встречались'}</span>`;
 }
+const ini = n => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 function renderList() {
   const q = $('q').value, xs = people().filter(x => (!tour || x.m.some(m => m.id === tour.id)) && (!flat(q) || (x.p ? x.p.names : [x.name]).some(n => found(n, q))));
   $('tourBar').classList.toggle('hidden', !tour);
-  if (tour) $('tourName').textContent = `Турнир ${[tour.date, tour.place].filter(Boolean).join(' · ')}`;
+  if (tour) $('tourName').textContent = `Турнир ${[tour.date, tour.tour || tour.place].filter(Boolean).join(' · ')}`;
   const key = x => x.p ? x.p.id : '+' + x.name;
   $('list').innerHTML = xs.length ? xs.map(x => `<div class="pcard ${picked.has(key(x)) ? 'picked' : ''}" role="button" tabindex="0" data-open="${esc(key(x))}">
     <label class="pick"><input type="checkbox" data-pick="${esc(key(x))}" aria-label="Отметить" ${picked.has(key(x)) ? 'checked' : ''}></label>
-    <b>${esc(x.name)}</b>${x.p && x.p.names.length > 1 ? `<span class="also">Также: ${esc(x.p.names.slice(1).join(', '))}</span>` : ''}<span class="tags">${esc(tags(x.p))}</span>
-    ${tour ? brief(x) : `<span class="met">${x.m.length ? 'Турниры: ' + x.m.slice(0, 3).map(link).join(' · ') + (x.m.length > 3 ? ` и ещё ${x.m.length - 3}` : '') : 'В протоколах нет'}</span>`}</div>`).join('')
-    : `<p class="empty">${q ? 'Никого не нашли.' : 'Пока пусто. Игроки появятся, когда внесёте протокол турнира, — или наберите имя в поиске и нажмите «＋ Новый».'}</p>`;
+    <i class="ava">${esc(ini(x.name))}</i><b>${esc(x.name)}</b>${x.p && x.p.names.length > 1 ? `<span class="also">Также: ${esc(x.p.names.slice(1).join(', '))}</span>` : ''}<span class="tags">${esc(tags(x.p))}</span>
+    ${tour ? brief(x) : `<span class="met">${x.m.length ? 'Турниры: ' + x.m.slice(0, 3).map(link).join(' · ') + (x.m.length > 3 ? ` и ещё ${x.m.length - 3}` : '') : 'В турнирах нет'}</span>`}</div>`).join('')
+    : `<p class="empty">${q ? 'Никого не нашли.' : 'Пока пусто. Игроки появятся, когда внесёте турнир, — или наберите имя в поиске и нажмите «＋ Новый».'}</p>`;
   $('newBtn').disabled = !q.trim();
   renderSel();
 }
@@ -267,7 +275,7 @@ function renderCard() {
   m.forEach(x => { x.mates = [...new Set(x.mates.map(who))]; x.opps = [...new Set(x.opps.map(who))]; });
   $('meets').innerHTML = m.length ? m.map(x => `<a href="${href(x)}"><b>${esc(x.date || 'без даты')}</b> · ${esc(x.where)}
     ${x.mates.length ? `<small>В паре: ${esc(x.mates.join(', '))}</small>` : ''}${x.opps.length ? `<small>Против: ${esc(x.opps.join(', '))}</small>` : ''}</a>`).join('')
-    : '<p class="empty" style="padding:6px 0">В протоколах турниров пока нет.</p>';
+    : '<p class="empty" style="padding:6px 0">В результатах турниров пока нет.</p>';
   renderPairs();
   $('meBtn').classList.toggle('on', !!P.me);
   $('meBtn').textContent = P.me ? '🙋 Это я ✓' : '🙋 Это я';
@@ -373,7 +381,7 @@ const saved = p => all.some(x => x.id === p.id);
 // удалить: карточка с заметками исчезает; имя из протокола останется в списке — протоколы не меняются
 $('delPicked').onclick = () => {
   const cs = chosen().filter(saved); if (!cs.length) return;
-  if (!confirm(`Удалить ${cs.map(p => `«${p.names[0]}»`).join(', ')} вместе с заметками? Кто есть в протоколах, останется в списке — без заметок.`)) return;
+  if (!confirm(`Удалить ${cs.map(p => `«${p.names[0]}»`).join(', ')} вместе с заметками? Кто есть в результатах турниров, останется в списке — без заметок.`)) return;
   for (const p of cs) persist(p, true);
   clearPick();
 };
@@ -409,7 +417,7 @@ $('splitBtn').onclick = () => {
   clearPick();
 };
 $('delBtn').onclick = () => {
-  if (!confirm(`Удалить заметки об игроке «${P.names[0]}»? Протоколы не изменятся.`)) return;
+  if (!confirm(`Удалить заметки об игроке «${P.names[0]}»? Результаты турниров не изменятся.`)) return;
   persist(P, true); location.hash = '';
 };
 
