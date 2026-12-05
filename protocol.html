@@ -14,6 +14,10 @@
   .tcard { background:var(--card); display:block; width:100%; text-align:left; padding:14px 16px; margin-bottom:10px; border-radius:18px; }
   .tcard b { display:block; font-size:19px; } .tcard span { display:block; color:var(--dim); font-size:15.5px; margin-top:4px; font-weight:700; }
   .tcard em { font-style:normal; color:var(--ball); }
+  .tcard span.g { margin-top:2px; } .tcard span.g i { font-style:normal; color:var(--text); }
+  .gtabs { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 12px; }
+  .gtabs button { min-height:44px; padding:0 14px; font-size:15.5px; border-radius:14px; }
+  .gtabs button.on { background:var(--ball); color:#0b1426; border-color:var(--ball); }
   .empty { color:var(--dim); text-align:center; padding:22px 10px; font-weight:700; }
   .box { margin-bottom:14px; }
   label.f { display:block; font-size:14px; font-weight:800; color:var(--dim); margin:0 0 6px; }
@@ -87,11 +91,13 @@
   .hm .ct em { font-style:normal; white-space:normal; overflow:visible; } .hm .ct small { font-size:11px; font-variant-numeric:tabular-nums; min-height:1.2em; }
   .hh { background:none; padding-top:0; padding-bottom:0; color:var(--dim); font-size:11px; }
   .hh .c { grid-column:span 3; text-align:center; }
-  /* кубок у пары-победителя — над её счётом, место под него есть всегда */
-  .hm b, .scw { position:relative; }
-  .hm .cup { position:absolute; left:50%; transform:translateX(-50%); top:-13px; font-size:11px; line-height:1; font-style:normal; pointer-events:none; }
+  /* кубок у пары-победителя — рядом с ней, со стороны счёта; место под него есть всегда */
+  .hm > .pr { position:relative; padding-right:15px; } .hm > .pr.r { padding-right:0; padding-left:15px; }
+  .hm .cup { position:absolute; right:0; top:50%; transform:translateY(-50%); font-size:12px; line-height:1; font-style:normal; pointer-events:none; }
+  .hm .r .cup { right:auto; left:0; }
   .ed { grid-template-columns:1fr auto auto auto 1fr; padding:16px 8px 10px; gap:10px 5px; }
-  .ed .scw .cup { top:-10px; font-size:16px; filter:drop-shadow(0 1px 2px rgba(0,0,0,.7)); }
+  .ed .who { position:relative; padding-right:19px; } .ed .who.r { padding-right:0; padding-left:19px; }
+  .ed .cup { font-size:15px; }
   .ed .ct { grid-column:1 / -1; flex-direction:row; gap:6px; }
   .ed .ct .cn { flex:1; }
   @media (min-width:640px) {
@@ -197,16 +203,17 @@
   <section id="editView" class="hidden">
     <div class="toprow"><button id="backBtn"><span class="wide">← 📋 Все турниры</span><span class="narrow">← 📋 Турниры</span></button><button id="plBtn">👥 Игроки</button><button id="foldAll"></button></div>
     <p class="ttl" id="tTitle"></p>
+    <div class="gtabs" id="gtabs"></div>
     <div class="box" data-fold="head">
       <h2>Турнир</h2>
       <div class="meta">
         <div class="wide"><label class="f" for="tTour">Название турнира</label><input id="tTour" data-f="tour" type="text" placeholder="Например, ÖÖmericano e54"></div>
         <div class="wide"><label class="f" for="tPlace">Место проведения</label><input id="tPlace" data-f="place" type="text" placeholder="Например, Kesktase"></div>
         <div class="wide"><label class="f" for="tOrg">Организатор</label><input id="tOrg" data-f="org" type="text" placeholder="Клуб, тренер"></div>
-        <div><label class="f" for="tLevel">Уровень группы</label><input id="tLevel" data-f="level" type="text" placeholder="C+"></div>
         <div><label class="f" for="tDate">Дата</label><input id="tDate" data-f="date" type="text" placeholder="дд.мм.гг"></div>
         <div class="wide"><label class="f" for="tFrom">Время</label><div class="tm"><input id="tFrom" data-f="from" type="text" inputmode="numeric" maxlength="5" placeholder="00:00" aria-label="Начало">
           <span>–</span><input id="tTo" data-f="to" type="text" inputmode="numeric" maxlength="5" placeholder="00:00" aria-label="Конец"></div></div>
+        <div><label class="f" for="tLevel">Уровень группы</label><input id="tLevel" data-f="level" type="text" placeholder="C+"></div>
       </div>
       <h2>Игроков</h2>
       <div class="seg" id="counts"></div>
@@ -291,6 +298,11 @@ function day(t) {
   const y = m[3].length === 2 ? 2000 + +m[3] : +m[3];
   return `${y}-${String(m[2]).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}`;
 }
+// турнир — группы (протоколы) с одним днём, названием, местом, организатором и временем
+const SHARED = ['tour', 'place', 'org', 'date', 'from', 'to'];
+const tourKey = t => (day(t) || '') + '|' + [t.tour, t.place ?? t.name, t.org, t.from].map(x => (x || '').trim().toLowerCase()).join('|');
+const groupsOf = t => all.filter(x => tourKey(x) === tourKey(t));
+const gname = (t, i) => (t.level || '').trim() || `Группа ${i + 1}`;
 const nm = i => T.names[i] || `Игрок ${i + 1}`;
 const done = m => Number.isInteger(m.sa) && Number.isInteger(m.sb);
 
@@ -316,11 +328,18 @@ let calM = new Date(), pick = null;   // месяц в календаре и в�
 function renderList() {
   renderCal();
   const key = t => (day(t) || '0000') + (t.from || '');
-  const shown = [...all].reverse().filter(t => !pick || day(t) === pick).sort((a, b) => key(b).localeCompare(key(a)));
-  $('list').innerHTML = all.length ? shown.map(t => {
-    const st = standings(t), played = t.rounds.flat().filter(done).length, total = t.rounds.flat().length;
-    return `<button class="tcard" data-id="${t.id}">${when(t) ? `<span class="dt">${esc(when(t))}</span>` : ''}<b>${esc(about(t) || 'Без названия')}</b>
-      <span>${t.n} игроков · ${played === total ? `🏆 <em>${esc(st[0].n)}</em> — ${st[0].pts}` : `внесено ${played} из ${total} матчей`}</span></button>`;
+  const tours = new Map();
+  all.filter(t => !pick || day(t) === pick).forEach(t => { const k = tourKey(t); tours.has(k) ? tours.get(k).push(t) : tours.set(k, [t]); });
+  const shown = [...tours.values()].reverse().sort((a, b) => key(b[0]).localeCompare(key(a[0])));
+  const res = t => { const st = standings(t), played = t.rounds.flat().filter(done).length, total = t.rounds.flat().length;
+    return played === total ? `🏆 <em>${esc(st[0].n)}</em> — ${st[0].pts}` : `внесено ${played} из ${total} матчей`; };
+  $('list').innerHTML = all.length ? shown.map(gs => { const t = gs[0];
+    return `<button class="tcard" data-id="${t.id}">${when(t) ? `<span class="dt">${esc(when(t))}</span>` : ''}`
+      + (gs.length === 1 ? `<b>${esc(about(t) || 'Без названия')}</b><span>${t.n} игроков · ${res(t)}</span>`
+        : `<b>${esc([t.tour, t.place ?? t.name, t.org].map(x => (x || '').trim()).filter(Boolean).join(' · ') || 'Без названия')}</b>`
+          + `<span>${plural(gs.length, 'группа', 'группы', 'групп')} · ${gs.reduce((a, g) => a + g.n, 0)} игроков</span>`
+          + gs.map((g, i) => `<span class="g"><i>${esc(gname(g, i))}:</i> ${res(g)}</span>`).join(''))
+      + '</button>';
   }).join('') : '<div class="empty">Пока пусто. Нажмите «Внести турнир».</div>';
 }
 const plural = (n, one, few, many) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? one : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? few : many}`;
@@ -338,7 +357,7 @@ function calFit() {
 function renderCal() {
   const y = calM.getFullYear(), mo = calM.getMonth(), cnt = {}, trs = {};
   // протокол = одна группа; турнир — группы с одним местом, организатором и временем
-  const tkey = t => [t.tour, t.place ?? t.name, t.org, t.from].map(x => (x || '').trim().toLowerCase()).join('|');
+  const tkey = tourKey;
   all.forEach(t => { const d = day(t); if (d) { cnt[d] = (cnt[d] || 0) + 1; (trs[d] = trs[d] || new Set()).add(tkey(t)); } });
   $('calTitle').textContent = `${MONTHS[mo]} ${y}`;
   const iso = d => `${y}-${String(mo + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`, now = new Date();
@@ -415,11 +434,27 @@ function save() {
 function renderEdit() {
   if (T.place === undefined) { T.place = T.name || ''; T.org = ''; T.level = ''; }
   for (const f of ['tour', 'place', 'org', 'level', 'date', 'from', 'to']) document.querySelector(`.meta [data-f="${f}"]`).value = T[f] || '';
-  $('tTitle').textContent = title();
+  $('tTitle').textContent = title(); renderGroups();
   $('counts').innerHTML = [4, 8, 12, 16].map(c => `<button data-n="${c}" class="${T.n === c ? 'on' : ''}">${c}</button>`).join('');
   $('names').innerHTML = T.names.map((v, i) => `<input type="text" data-i="${i}" placeholder="Игрок ${i + 1}" value="${esc(v)}">`).join('');
   renderRounds();
 }
+function renderGroups() {
+  const gs = groupsOf(T);
+  $('gtabs').innerHTML = gs.map((g, i) => `<button data-g="${g.id}" class="${g.id === T.id ? 'on' : ''}">${esc(gname(g, i))}</button>`).join('')
+    + '<button id="gAdd">＋ Группа</button>';
+  $('delBtn').querySelector('span').textContent = gs.length > 1 ? 'Группу' : 'Турнир';
+}
+// новая группа берёт у турнира название, место, организатора, дату, время и корты
+$('gtabs').onclick = e => {
+  const b = e.target.closest('[data-g]');
+  if (b) { if (b.dataset.g !== T.id) location.hash = b.dataset.g; return; }
+  if (e.target.closest('#gAdd')) {
+    const t = blank(T.n); SHARED.forEach(f => t[f] = T[f] || ''); t.level = '';
+    if (T.courts) t.courts = [...T.courts]; if (T.times) t.times = [...T.times];
+    t.name = title(t); t.updated = Date.now(); persist(t); location.hash = t.id;
+  }
+};
 function renderRounds() {
   $('rN').textContent = T.rounds.length;
   view = Math.min(view, T.rounds.length - 1);
@@ -430,20 +465,20 @@ function renderRounds() {
   $('names').querySelectorAll('input').forEach(x => x.classList.toggle('sel', +x.dataset.i === focus));
   const sel = (k, s, j, p) => `<select data-k="${k}" data-s="${s}" data-j="${j}" class="${cnt[p] > 1 ? 'dup' : ''} ${p === focus ? 'sel' : ''}">` +
     T.names.map((_, i) => `<option value="${i}"${i === p ? ' selected' : ''}>${esc(nm(i))}</option>`).join('') + '</select>';
-  const sc = (k, s, v) => `<span class="scw"><input class="sc" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" data-k="${k}" data-sc="${s}" value="${v ?? ''}" aria-label="Счёт"><i class="cup"></i></span>`;
+  const sc = (k, s, v) => `<span class="scw"><input class="sc" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" data-k="${k}" data-sc="${s}" value="${v ?? ''}" aria-label="Счёт"></span>`;
   // корт — свой у каждой строки (один на все игры), время — общее у игры
   $('matches').innerHTML = rd.map((m, k) => `<div class="hm ed"><span class="ct">`
       + `<input class="cn" type="text" data-court="${k}" placeholder="Корт ${k + 1}" value="${esc(court(k))}" aria-label="Корт">`
       + `<input class="tt" type="text" inputmode="numeric" maxlength="5" data-time placeholder="00:00" value="${esc(when_(view))}" aria-label="Время"></span>`
-      + `<span class="who">${sel(k, 'a', 0, m.a[0])}${sel(k, 'a', 1, m.a[1])}</span>${sc(k, 'a', m.sa)}<i>:</i>${sc(k, 'b', m.sb)}`
-      + `<span class="who r">${sel(k, 'b', 0, m.b[0])}${sel(k, 'b', 1, m.b[1])}</span></div>`).join('') + (Object.values(cnt).some(c => c > 1) ? '<p class="warn">Один игрок стоит в игре дважды — проверьте по листу.</p>' : '');
+      + `<span class="who">${sel(k, 'a', 0, m.a[0])}${sel(k, 'a', 1, m.a[1])}<i class="cup"></i></span>${sc(k, 'a', m.sa)}<i>:</i>${sc(k, 'b', m.sb)}`
+      + `<span class="who r">${sel(k, 'b', 0, m.b[0])}${sel(k, 'b', 1, m.b[1])}<i class="cup"></i></span></div>`).join('') + (Object.values(cnt).some(c => c > 1) ? '<p class="warn">Один игрок стоит в игре дважды — проверьте по листу.</p>' : '');
   [...$('matches').querySelectorAll('.ed')].forEach((row, k) => paint(row, rd[k]));
   $('prevR').disabled = view === 0;
   $('nextR').textContent = view < T.rounds.length - 1 ? `К игре ${view + 2} →` : 'К итогу ↓';
   renderResult();
 }
 const court = k => (T.courts || [])[k] || '', when_ = r => (T.times || [])[r] || '';
-// победившая пара — жёлтая, над её счётом кубок
+// победившая пара — жёлтая, рядом с ней кубок
 function paint(row, m) {
   const wa = done(m) && m.sa > m.sb, wb = done(m) && m.sb > m.sa;
   const [ws, cups] = [row.querySelectorAll('.who'), row.querySelectorAll('.cup')];
@@ -454,7 +489,8 @@ function paint(row, m) {
 const hhmm = v => { const d = v.replace(/\D/g, '').slice(0, 4); return d.length > 2 ? d.slice(0, 2) + ':' + d.slice(2) : d; };
 document.querySelector('.meta').oninput = e => { const f = e.target.dataset.f; if (!f) return;
   if (f === 'from' || f === 'to') e.target.value = hhmm(e.target.value);
-  T[f] = e.target.value; T.name = title(); $('tTitle').textContent = title(); save(); };
+  if (SHARED.includes(f)) for (const g of groupsOf(T)) if (g.id !== T.id) { g[f] = e.target.value; g.name = title(g); g.updated = Date.now(); persist(g); }
+  T[f] = e.target.value; T.name = title(); $('tTitle').textContent = title(); save(); renderGroups(); };
 $('names').oninput = e => { const i = e.target.dataset.i; if (i == null) return; T.names[+i] = e.target.value.trim(); save(); renderRounds(); };
 $('counts').onclick = e => {
   const b = e.target.closest('[data-n]'); if (!b || +b.dataset.n === T.n) return;
@@ -543,14 +579,14 @@ function renderHist() {
   const sum = Array(T.n).fill(0);
   const side = ps => ps.map(p => `<s class="${focus === p ? 'sel' : ''}" data-p="${p}"><em>${esc(nm(p))}</em><u>${sum[p]}</u></s>`).join('');
   const w = (me, them) => me > them ? 'w' : '';
-  const score = (me, them) => `<b class="${w(me, them)}">${me}<i class="cup">${me > them ? '🏆' : ''}</i></b>`;
+  const score = (me, them) => `<b class="${w(me, them)}">${me}</b>`, cup = (me, them) => `<i class="cup">${me > them ? '🏆' : ''}</i>`;
   $('hist').innerHTML = '<div class="hm hh"><span class="ct"><em>Корт</em><small>Время</small></span><span>Пара</span><span class="c">Счёт</span><span class="r">Пара</span></div>'
     + T.rounds.map((rd, r) => {
     const ms = rd.map((m, k) => [m, k]).filter(([m]) => done(m)); if (!ms.length) return '';
     for (const [m] of ms) { for (const p of m.a) sum[p] += m.sa; for (const p of m.b) sum[p] += m.sb; }
     return `<h3>Игра ${r + 1}</h3>` + ms.map(([m, k]) => `<div class="hm"><span class="ct"><em>${esc(court(k) || 'Корт ' + (k + 1))}</em><small>${esc(when_(r))}</small></span>`
-      + `<span class="${w(m.sa, m.sb)}">${side(m.a)}</span>${score(m.sa, m.sb)}<i>:</i>`
-      + `${score(m.sb, m.sa)}<span class="r ${w(m.sb, m.sa)}">${side(m.b)}</span></div>`).join('');
+      + `<span class="pr ${w(m.sa, m.sb)}">${side(m.a)}${cup(m.sa, m.sb)}</span>${score(m.sa, m.sb)}<i>:</i>`
+      + `${score(m.sb, m.sa)}<span class="pr r ${w(m.sb, m.sa)}">${side(m.b)}${cup(m.sb, m.sa)}</span></div>`).join('');
   }).join('');
 }
 
@@ -608,8 +644,9 @@ function addFromLink() {
   return true;
 }
 $('delBtn').onclick = () => {
-  if (!confirm(`Удалить «${title()}»?`)) return;
-  persist(T, true); location.hash = '';
+  const gs = groupsOf(T), next = gs.find(g => g.id !== T.id);
+  if (!confirm(gs.length > 1 ? `Удалить группу «${gname(T, gs.findIndex(g => g.id === T.id))}»?` : `Удалить «${title()}»?`)) return;
+  persist(T, true); location.hash = next ? next.id : '';
 };
 
 const FOLD = 'padel-protocol-fold', shut = new Set(JSON.parse(localStorage.getItem(FOLD) || '[]'));
