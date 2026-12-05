@@ -61,6 +61,7 @@
   .ava { display:inline-flex; align-items:center; justify-content:center; flex:none; border-radius:50%; background:rgba(255,255,255,.08); border:1px solid var(--line);
     color:var(--dim); font-weight:800; font-style:normal; overflow:hidden; }
   .stand td.nm .ava { width:26px; height:26px; font-size:11px; margin-right:6px; vertical-align:middle; }
+  .ava img { width:100%; height:100%; object-fit:cover; display:block; }
   .stand td.nm { white-space:nowrap; }
   .note { font-size:14px; color:var(--dim); line-height:1.5; margin:12px 0 0; font-weight:600; }
   .note b { color:var(--text); } .note ul { margin:6px 0 6px; padding-left:18px; } .note li { margin:3px 0; }
@@ -294,6 +295,10 @@ const nm = i => T.names[i] || `Игрок ${i + 1}`;
 const done = m => Number.isInteger(m.sa) && Number.isInteger(m.sb);
 
 const ini = n => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+// фото из карточек игроков (страница «Игроки»), по любому написанию имени
+const pic = n => { let ps = []; try { ps = JSON.parse(localStorage.getItem('padel-players')) || []; } catch (e) {}
+  const p = ps.find(p => p.photo && (p.names || []).some(x => x.trim().toLowerCase() === n.trim().toLowerCase()));
+  return p ? `<img src="${p.photo}" alt="">` : esc(ini(n)); };
 function standings(t = T) {
   const st = t.names.map((_, i) => ({ i, n: t.names[i] || `Игрок ${i + 1}`, pts:0, ag:0, w:0, d:0, l:0, pl:0 }));
   for (const rd of t.rounds) for (const m of rd) {
@@ -505,7 +510,7 @@ function renderResult() {
   $('podium').innerHTML = pod(st[1], 2) + pod(st[0], 1) + pod(st[2], 3);
   let h = '<tr><th>#</th><th>Игрок</th><th>Очки</th><th>Проп.</th><th>+/-</th><th>Игр</th><th class="nw">В-Н-П</th><th>%</th></tr>';
   st.forEach((x, i) => { const d = x.pts - x.ag;
-    h += `<tr class="p${i + 1} ${sel(x.i)}" data-p="${x.i}"><td class="pl">${i + 1}</td><td class="nm"><i class="ava">${esc(ini(x.n))}</i>${esc(x.n)}</td><td class="big">${x.pts}</td><td>${x.ag}</td>
+    h += `<tr class="p${i + 1} ${sel(x.i)}" data-p="${x.i}"><td class="pl">${i + 1}</td><td class="nm"><i class="ava">${pic(x.n)}</i>${esc(x.n)}</td><td class="big">${x.pts}</td><td>${x.ag}</td>
       <td class="nw ${d > 0 ? 'pos' : d < 0 ? 'neg' : ''}">${d ? sign(d) : 0}</td><td>${x.pl}</td><td class="nw">${x.w}-${x.d}-${x.l}</td><td>${String(pct(x)).replace('.', ',')}</td></tr>`; });
   $('stand').innerHTML = h;
   renderChart(st); renderHist();
