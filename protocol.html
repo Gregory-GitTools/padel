@@ -89,6 +89,8 @@
   .podium .p2 { background:linear-gradient(160deg, #f2f5fa, #aab4c3); color:#0b1426; min-height:120px; }
   .podium .p3 { background:linear-gradient(160deg, #f7c69a, #c47a3c); color:#0b1426; min-height:100px; }
   .tw { overflow-x:auto; margin:0 -14px; }
+  /* подпись под кнопками файла — тихая, цветом подзаголовка */
+  .keep { color:var(--dim); font-weight:700; font-size:15px; margin:4px 0 0; }
   a.jump { display:flex; align-items:center; justify-content:center; gap:8px; min-height:52px; margin-bottom:12px; border-radius:16px; font-size:16px; font-weight:800;
     color:var(--text); text-decoration:none; background:rgba(255,255,255,.07); border:1px solid var(--line); }
   a.jump:hover { background:rgba(255,255,255,.12); border-color:rgba(255,255,255,.3); }
@@ -227,21 +229,21 @@
       <h1>Результаты турниров</h1>
       <p>Турнир на бумаге? Нажмите «Внести турнир», впишите место, дату и игроков, затем по листу — кто с кем играл и счёт каждой игры. Места, таблица и график посчитаются сами.</p>
     </section>
-    <button class="primary big" id="newBtn">＋ Внести турнир</button>
-    <a class="jump" href="players.html">👥 Все игроки</a>
     <div class="box" id="cal">
       <div class="calhd"><button class="prev" id="calPrev" aria-label="Предыдущий месяц"><svg class="chev" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><b id="calTitle"></b>
         <button class="next" id="calNext" aria-label="Следующий месяц"><svg class="chev" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button></div>
       <div class="calgrid" id="calGrid"></div>
       <div class="calnote"><span id="calNote"></span><button id="calAll" class="off">Все</button></div>
     </div>
+    <button class="primary big" id="newBtn">＋ Внести турнир</button>
+    <a class="jump" href="players.html">👥 Игроки</a>
     <div id="list"></div>
     <div class="row2">
       <button id="exportAll">⬇ Скачать все</button>
       <button id="importBtn">📂 Загрузить файл</button>
     </div>
     <input type="file" id="importFile" accept=".json,application/json" hidden>
-    <p class="hint">Турниры хранятся в этом браузере. Файл «Скачать все» — запасная копия или перенос на другой телефон.</p>
+    <p class="keep">Турниры хранятся в этом браузере. Файл «Скачать все» — запасная копия или перенос на другой телефон.</p>
   </section>
 
   <!-- один турнир: ввод протокола + итог -->
