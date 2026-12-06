@@ -199,6 +199,11 @@
          font-style:normal; font-size:clamp(11px, 14cqw, 14px); font-weight:800; line-height:1; white-space:nowrap; }
   .calgrid button.on { background:var(--ball); color:#0b1426; }
   /* под календарём одинаковые кнопки: внести, игроки и «Все» справа (без выбранного дня — погашена) */
+  /* окно перед вводом нового турнира */
+  #newDlg { max-width:min(420px, calc(100vw - 32px)); padding:20px; border:1px solid var(--line); border-radius:20px; background:var(--card, #18233a); color:inherit; }
+  #newDlg::backdrop { background:rgba(3,8,16,.75); }
+  #newDlg h2 { margin:0 0 10px; } #newDlg p { color:var(--dim); font-size:16px; font-weight:700; line-height:1.45; margin:0 0 16px; }
+  .dlgbtns { display:flex; gap:8px; } .dlgbtns button { flex:1; height:42px; border-radius:14px; font-size:16px; font-weight:800; }
   .calbtns { display:flex; gap:8px; margin-top:12px; } #calAll { margin-left:auto; }
   .calbtns button { height:42px; display:inline-flex; align-items:center; gap:6px; padding:0 14px; font-size:16px; font-weight:800; border-radius:12px; white-space:nowrap; }
   .calbtns .s { display:none; } .calbtns i { font-style:normal; font-size:21px; }
@@ -229,7 +234,6 @@
   <section id="listView">
     <section class="hero">
       <h1>Результаты турниров</h1>
-      <p>Турнир на бумаге? Нажмите «Внести турнир», впишите место, дату и игроков, затем по листу — кто с кем играл и счёт каждой игры. Места, таблица и график посчитаются сами.</p>
     </section>
     <div class="box" id="cal">
       <div class="calhd"><button class="prev" id="calPrev" aria-label="Предыдущий месяц"><svg class="chev" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><b id="calTitle"></b>
@@ -238,6 +242,9 @@
       <div class="calbtns"><button id="newBtn"><i>＋</i><span class="l">Внести турнир</span><span class="s">Турнир</span></button><button id="plLink"><i class="ppl">👥</i>Игроки</button><button id="exportAll"><i>💾</i>Скачать</button><button id="importBtn"><i>📂</i>Загрузить</button><button id="calAll" disabled><i>📅</i>Все</button></div>
     </div>
     <div id="list"></div>
+    <dialog id="newDlg"><h2>Турнир на бумаге?</h2>
+      <p>Впишите место, дату и игроков, затем по листу — кто с кем играл и счёт каждой игры. Места, таблица и график посчитаются сами.</p>
+      <div class="dlgbtns"><button id="newNo">Отмена</button><button class="primary" id="newGo" autofocus>＋ Внести</button></div></dialog>
     <input type="file" id="importFile" accept=".json,application/json" hidden>
   </section>
 
@@ -429,7 +436,10 @@ $('cal').addEventListener('click', e => {
 });
 $('list').onclick = e => { const b = e.target.closest('[data-id]'); if (b) location.hash = b.dataset.id; };
 $('plLink').onclick = () => { location.href = 'players.html'; };
-$('newBtn').onclick = () => { const t = blank(); persist(t); location.hash = t.id; };
+$('newBtn').onclick = () => $('newDlg').showModal();
+$('newNo').onclick = () => $('newDlg').close();
+$('newDlg').onclick = e => { if (e.target === $('newDlg')) $('newDlg').close(); };   // нажали мимо окна — закрыть
+$('newGo').onclick = () => { $('newDlg').close(); const t = blank(); persist(t); location.hash = t.id; };
 
 // адрес «#турнир» или «#турнир/p3» — из «Игроков»: игрок 3 сразу выделен во всех разделах
 function route() {
