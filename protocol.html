@@ -201,10 +201,13 @@
   .calgrid button em { position:absolute; left:calc(100% + 2px); top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:2px;
          font-style:normal; font-size:clamp(11px, 14cqw, 14px); font-weight:800; line-height:1; white-space:nowrap; }
   .calgrid button.on { background:var(--ball); color:#0b1426; }
-  .calnote { display:flex; justify-content:space-between; align-items:center; gap:10px; height:40px; font-size:16px; font-weight:800; margin:8px 0 0; }
+  .calnote { display:flex; align-items:center; height:24px; font-size:16px; font-weight:800; margin:8px 0 0; }
+  /* под календарём одинаковые кнопки: внести, игроки и «Все» справа (без выбранного дня — погашена) */
+  .calbtns { display:flex; gap:8px; margin-top:10px; } #calAll { margin-left:auto; }
   .calnote span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .calnote span.hint { color:var(--dim); font-size:14px; font-weight:700; }
-  .calnote button { height:40px; padding:0 16px; font-size:16px; font-weight:800; border-radius:12px; }
-  .calnote button.off { visibility:hidden; }
+  .calbtns button { height:40px; padding:0 14px; font-size:16px; font-weight:800; border-radius:12px; white-space:nowrap; }
+  .calbtns .s { display:none; }
+  @media (max-width:400px) { .calbtns { gap:6px; } .calbtns button { padding:0 12px; } .calbtns .l { display:none; } .calbtns .s { display:inline; } }
   .tcard .dt { display:block; color:var(--ball); font-size:15px; font-weight:800; margin-bottom:2px; }
   .box.shut > :not(:first-child):not(.fold) { display:none; } .box.shut > h2 { margin-bottom:0; }
   /* выбранный игрок — один цвет во всех разделах */
@@ -233,10 +236,9 @@
       <div class="calhd"><button class="prev" id="calPrev" aria-label="Предыдущий месяц"><svg class="chev" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><b id="calTitle"></b>
         <button class="next" id="calNext" aria-label="Следующий месяц"><svg class="chev" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button></div>
       <div class="calgrid" id="calGrid"></div>
-      <div class="calnote"><span id="calNote"></span><button id="calAll" class="off">Все</button></div>
+      <div class="calnote"><span id="calNote"></span></div>
+      <div class="calbtns"><button id="newBtn"><span class="l">＋ Внести турнир</span><span class="s">＋ Турнир</span></button><button id="plLink">👥 Игроки</button><button id="calAll" disabled>Все</button></div>
     </div>
-    <button class="primary big" id="newBtn">＋ Внести турнир</button>
-    <a class="jump" href="players.html">👥 Игроки</a>
     <div id="list"></div>
     <div class="row2">
       <button id="exportAll">⬇ Скачать все</button>
@@ -429,7 +431,7 @@ function renderCal() {
   $('calNote').textContent = groups.length ? `${pick ? short(pick) + ' ·' : MONTHS[mo] + ':'} ${plural(tours, 'турнир', 'турнира', 'турниров')} · ${plural(groups.length, 'группа', 'группы', 'групп')}`
     : `${MONTHS[mo]}: турниров нет`;
   $('calNote').className = pick ? '' : 'hint';
-  $('calAll').classList.toggle('off', !pick);
+  $('calAll').disabled = !pick;
 }
 $('calPrev').onclick = () => { calM = new Date(calM.getFullYear(), calM.getMonth() - 1, 1); renderCal(); };
 $('calNext').onclick = () => { calM = new Date(calM.getFullYear(), calM.getMonth() + 1, 1); renderCal(); };
@@ -440,6 +442,7 @@ $('cal').addEventListener('click', e => {
   pick = pick === b.dataset.day ? null : b.dataset.day; renderList();
 });
 $('list').onclick = e => { const b = e.target.closest('[data-id]'); if (b) location.hash = b.dataset.id; };
+$('plLink').onclick = () => { location.href = 'players.html'; };
 $('newBtn').onclick = () => { const t = blank(); persist(t); location.hash = t.id; };
 
 // адрес «#турнир» или «#турнир/p3» — из «Игроков»: игрок 3 сразу выделен во всех разделах
