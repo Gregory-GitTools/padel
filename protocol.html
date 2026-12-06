@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08111f">
 <title>Падел — результаты турниров</title>
-<link rel="stylesheet" href="app.css?v=6">
+<link rel="stylesheet" href="app.css?v=7">
 <style>
   html { scrollbar-gutter:stable; }   /* полоса прокрутки появляется и пропадает — страница не сдвигается */
   .big { width:100%; min-height:64px; font-size:19px; border-radius:18px; margin-bottom:12px; }
@@ -18,7 +18,7 @@
   .gtabs { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 14px; }
   .tcard { cursor:pointer; }
   .tcard span.g { display:flex; margin:6px 0 0; }
-  .gtabs button { min-height:42px; padding:0 14px; font-size:15.5px; border-radius:14px; }
+  .gtabs button { min-height:42px; padding:0 16px; font-size:15.5px; border-radius:999px; }
   #gAdd { margin-left:auto; }   /* «＋ Группа» справа — не спутать с уже созданными */
   .gtabs button.on { background:var(--ball); color:#0b1426; border-color:var(--ball); }
   .empty { color:var(--dim); text-align:center; padding:22px 10px; font-weight:700; }
@@ -158,7 +158,8 @@
   .info.on { background:var(--ball); border-color:var(--ball); color:#0b1426; }
   .box[data-fold="podium"] > h2 { padding-right:104px; } .box[data-fold="table"] > h2 { padding-right:152px; }
   .hbtn i { font-style:normal; }
-  [data-fold="table"]:not(.tip) > .note { display:none; }
+  .box[data-fold="chart"] > h2, .box[data-fold="hist"] > h2 { padding-right:104px; }
+  .box[data-fold]:not(.tip) > .note { display:none; }
   #delBtn { width:100%; min-height:42px; margin-top:14px; border-radius:14px; font-size:16px; font-weight:800; }
   html { scroll-padding-top:calc(var(--toph, 80px) + var(--trh, 70px) + 10px); }   /* переход к итогам — не под шапкой */
   /* название и группы стоят под шапкой, страница прокручивается под ними */
@@ -184,12 +185,12 @@
   .dlgbtns { display:flex; gap:8px; } .dlgbtns button { flex:1; height:42px; border-radius:14px; font-size:16px; font-weight:800; }
   /* под календарём одинаковые кнопки: внести, игроки и «Все» справа (без выбранного дня — погашена) */
   .calbtns { display:flex; gap:8px; margin-top:12px; } #calAll { margin-left:auto; }
-  .calbtns button { height:42px; display:inline-flex; align-items:center; gap:6px; padding:0 14px; font-size:16px; font-weight:800; border-radius:12px; white-space:nowrap; }
+  .calbtns button { height:42px; display:inline-flex; align-items:center; gap:6px; padding:0 14px; font-size:16px; font-weight:800; border-radius:14px; white-space:nowrap; }
   .calbtns .s { display:none; } .calbtns i { font-style:normal; font-size:21px; }
   /* значок «Игроки» — светлый, а не сизый */
   i.ppl { filter:grayscale(1) brightness(2.1); }
 
-  @media (max-width:640px) { .calbtns { gap:5px; } .calbtns button { flex:1; min-width:0; flex-direction:column; justify-content:center; gap:1px; padding:0 2px; font-size:11px; line-height:1; }
+  @media (max-width:640px) { .calbtns { gap:5px; } .calbtns button { flex:1; min-width:0; flex-direction:column; justify-content:center; gap:1px; padding:0 2px; font-size:13px; line-height:1; }
     .calbtns button i { line-height:1; } .calbtns .l { display:none; } .calbtns .s { display:inline; } #calAll { margin-left:0; } }
   .tcard .dt { display:block; color:var(--ball); font-size:15px; font-weight:800; margin-bottom:2px; }
   .box.shut > :not(:first-child):not(.fold) { display:none; } .box.shut > h2 { margin-bottom:0; }
@@ -218,11 +219,11 @@
       <div class="calhd"><button class="prev" id="calPrev" aria-label="Предыдущий месяц"><svg class="chev" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><b id="calTitle"></b>
         <button class="next" id="calNext" aria-label="Следующий месяц"><svg class="chev" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button></div>
       <div class="calgrid" id="calGrid"></div>
-      <div class="calbtns"><button id="newBtn"><i>＋</i><span class="l">Внести турнир</span><span class="s">Турнир</span></button><button id="plLink"><i class="ppl">👥</i>Игроки</button><button id="exportAll"><i>💾</i>Скачать</button><button id="importBtn"><i>📂</i>Загрузить</button><button id="calAll" disabled><i>📅</i>Все</button></div>
+      <div class="calbtns"><button id="newBtn"><i>＋</i><span class="l">Внести турнир</span><span class="s">Турнир</span></button><button id="exportAll"><i>💾</i>Скачать</button><button id="importBtn"><i>📂</i>Загрузить</button><button id="calAll" disabled><i>📅</i>Все</button></div>
     </div>
     <div id="list"></div>
     <dialog id="newDlg"><h2>Турнир на бумаге?</h2>
-      <p>Впишите место, дату и игроков, затем по листу — кто с кем играл и счёт каждой игры. Места, таблица и график посчитаются сами.</p>
+      <p>Впиши место, дату и игроков, затем по листу — кто с кем играл и счёт каждой игры. Места, таблица и график посчитаются сами.</p>
       <div class="dlgbtns"><button id="newNo">Отмена</button><button class="primary" id="newGo" autofocus>＋ Внести</button></div></dialog>
     <input type="file" id="importFile" accept=".json,application/json" hidden>
   </section>
@@ -276,10 +277,10 @@
             <li><b>Игр</b> — сколько игр сыграл.</li>
             <li><b>В-Н-П</b> — выигрыши, ничьи, проигрыши. 5:3 — выигрыш, 4:4 — ничья, 2:4 — проигрыш.</li>
             <li><b>%</b> — доля выигрышей: 1 выигрыш из 2 игр = 50%.</li>
-          </ul>Место: больше очков → больше выигрышей → лучше разница.<br>Нажмите на игрока — он выделится во всех разделах.</div></div>
-      <div class="box chart" data-fold="chart"><h2>Итоговый график</h2><div id="chart"></div>
-        <p class="note">Как набирались очки: внизу — номер игры, слева — сумма очков игрока после неё. Нажмите на имя — его линия выделится, а сам игрок — во всех разделах.</p><div class="legend" id="legend"></div></div>
-      <div class="box hist" data-fold="hist"><h2>Результаты матчей</h2><p class="note">Число у имени — сколько очков у игрока всего после этой игры.</p><div id="hist"></div></div>
+          </ul>Место: больше очков → больше выигрышей → лучше разница.<br>Нажми на игрока — он выделится во всех разделах.</div></div>
+      <div class="box chart" data-fold="chart"><h2>Итоговый график</h2><button class="hbtn info" title="Пояснение" aria-label="Пояснение">i</button><div id="chart"></div>
+        <p class="note">Как набирались очки: внизу — номер игры, слева — сумма очков игрока после неё. Нажми на имя — его линия выделится, а сам игрок — во всех разделах.</p><div class="legend" id="legend"></div></div>
+      <div class="box hist" data-fold="hist"><h2>Результаты матчей</h2><button class="hbtn info" title="Пояснение" aria-label="Пояснение">i</button><p class="note">Число у имени — сколько очков у игрока всего после этой игры.</p><div id="hist"></div></div>
     </div>
   </section>
 </main>
@@ -370,7 +371,7 @@ function renderList() {
           + `<span>${plural(gs.length, 'группа', 'группы', 'групп')} · ${gs.reduce((a, g) => a + g.n, 0)} игроков</span>`
           + gs.map((g, i) => `<span class="g"><span><i>${esc(gname(g, i))}:</i> ${res(g)}</span></span>`).join(''))
       + '</div>';
-  }).join('') : '<div class="empty">Пока пусто. Нажмите «Внести турнир».</div>';
+  }).join('') : '<div class="empty">Пока пусто.</div>';
 }
 const plural = (n, one, few, many) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? one : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? few : many}`;
 const MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
@@ -398,7 +399,6 @@ $('cal').addEventListener('click', e => {
   pick = pick === b.dataset.day ? null : b.dataset.day; renderList();
 });
 $('list').onclick = e => { const b = e.target.closest('[data-id]'); if (b) location.hash = b.dataset.id; };
-$('plLink').onclick = () => { location.href = 'players.html'; };
 $('newBtn').onclick = () => $('newDlg').showModal();
 $('newNo').onclick = () => $('newDlg').close();
 $('newDlg').onclick = e => { if (e.target === $('newDlg')) $('newDlg').close(); };   // нажали мимо окна — закрыть
@@ -700,7 +700,7 @@ for (const box of boxes) {
 }
 const allShut = () => boxes.every(b => shut.has(b.dataset.fold));
 setFold();
-$('infoBtn').onclick = () => $('infoBtn').classList.toggle('on', $('infoBtn').parentElement.classList.toggle('tip'));
+document.querySelectorAll('.info').forEach(b => { b.onclick = () => b.classList.toggle('on', b.parentElement.classList.toggle('tip')); });
 // высота шапки с названием и группами — чтобы переход к итогам не уходил под неё
 new ResizeObserver(() => document.documentElement.style.setProperty('--trh', document.querySelector('.toprow').offsetHeight + 'px'))
   .observe(document.querySelector('.toprow'));

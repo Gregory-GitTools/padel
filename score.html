@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Падел — счёт матча</title>
-<link rel="stylesheet" href="app.css?v=6">
+<link rel="stylesheet" href="app.css?v=7">
 <style>
   .faultBtn { width:100%; padding:12px; font-size:16px; margin-bottom:12px; display:flex; flex-direction:column; align-items:center; gap:6px; }
   .faultBtn .n { font-family:Unbounded; font-size:14px; padding:4px 10px; border-radius:999px; background:rgba(255,255,255,.12); }
@@ -24,6 +24,7 @@
   <a class="logo" href="index.html"><span class="dot"></span>ПАДЕЛ</a>
   <div class="tabs"><a href="rules.html"><span>📜</span>Правила</a><a href="score.html" class="on"><span>🎾</span>Счёт</a><a href="ref.html"><span>📚</span>Справка</a><a href="academy.html"><span>🎓</span>Академия</a><a href="training.html"><span>🏃</span>Тренинг</a><a href="tournament.html"><span>🏆</span>Турнир</a><a href="protocol.html"><span>📋</span>Результаты турниров</a><a href="players.html"><span>👥</span>Игроки</a></div><script src="menu.js" defer></script><script src="player.js" defer></script><script src="pwa.js" defer></script>
 </nav>
+<section class="hero solo w"><h1>Счёт <span>матча</span></h1></section>
 <div class="wrap">
   <div class="control">
     <div class="box" id="setup">
@@ -190,7 +191,7 @@ function render() {
   $('play').classList.toggle('hidden', !live);
   $('statsBox').classList.toggle('hidden', !live);
   renderRules();
-  if (!live) { $('sb').innerHTML = ''; $('status').textContent = 'Выберите правила и начните матч'; $('notice').classList.add('hidden'); drawCourt(null); return; }
+  if (!live) { $('sb').innerHTML = ''; $('status').classList.add('hidden'); $('notice').classList.add('hidden'); drawCourt(null); return; }
   $('btnA').textContent = teamName(0);
   $('btnB').textContent = teamName(1);
   const srv = server(s);
@@ -225,7 +226,7 @@ function render() {
     if (!s.tb && s.pts[0] === s.pts[1] && s.pts[0] >= 3) tag = decisive(s) ? `<span class="tag">${s.cfg.mode === 'star' ? 'STAR POINT' : 'ЗОЛОТОЙ МЯЧ'}</span>` : `<span class="tag">Ровно${s.cfg.mode === 'star' ? ` ${s.deuces}/3` : ''}</span>`;
     st = `Подаёт ${srvName} — с ${side === 'R' ? 'ПРАВОГО' : 'ЛЕВОГО'} поля${serveNo}${tag}<small>по диагонали, в ${side === 'R' ? 'правое' : 'левое'} поле соперника</small>`;
   }
-  $('status').innerHTML = st;
+  $('status').classList.remove('hidden'); $('status').innerHTML = st;
   $('notice').textContent = s.notice;
   $('notice').classList.toggle('hidden', !s.notice);
   const ch = needChoice(s);

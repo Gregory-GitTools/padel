@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08111f">
 <title>Падел — главная</title>
-<link rel="stylesheet" href="app.css?v=6">
+<link rel="stylesheet" href="app.css?v=7">
 <style>
-  .tiles { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .tiles { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; }
   .tile { display:flex; flex-direction:column; gap:6px; padding:18px 16px; border-radius:20px; border:1px solid var(--line); background:var(--card);
           color:var(--text); text-decoration:none; min-height:150px; transition:border-color .2s, transform .15s; }
   .tile:hover { border-color:var(--ball); }
   .tile:active { transform:scale(.98); }
   .tile .i { font-size:44px; line-height:1; }
-  .tile b { font-family:Unbounded, sans-serif; font-size:20px; margin-top:4px; }
+  .tile b { font-family:Unbounded, sans-serif; font-size:clamp(16px, 4.6vw, 20px); margin-top:4px; overflow-wrap:anywhere; }
   .tile span { color:var(--dim); font-size:16px; font-weight:700; line-height:1.35; }
   .tile.wide { grid-column:1 / -1; flex-direction:row; align-items:center; gap:16px; min-height:0; }
   .tile.wide .i { font-size:52px; }

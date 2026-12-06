@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08111f">
 <title>Падел — справка: удары и термины</title>
-<link rel="stylesheet" href="app.css?v=6">
+<link rel="stylesheet" href="app.css?v=7">
 <style>
   .head { display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:center; padding:12px; cursor:pointer; }
   .head.nomini { grid-template-columns:1fr auto; padding-left:16px; }
@@ -141,7 +141,7 @@ const ids = () => sect === 'terms'
 
 function render() {
   reader.stop();
-  $('count').textContent = sect === 'terms' ? `${TERMS.length} слов, которые слышно на корте.` : `${SHOTS.length} ударов — по-русски, по-испански, по-английски. Нажми на удар — раскроется.`;
+  $('count').textContent = sect === 'terms' ? `${TERMS.length} слов, которые слышно на корте.` : `${SHOTS.length} ударов — по-русски, по-испански, по-английски.`;
   $('sect').innerHTML = `<button data-s="shots" class="${sect === 'shots' ? 'on' : ''}">🏓 Удары</button><button data-s="terms" class="${sect === 'terms' ? 'on' : ''}">💬 Термины</button><a href="comic.html">🖼 Комикс</a>`;
   $('chips').innerHTML = sect === 'terms' ? '' : [['all', 'Все'], ...Object.entries(GROUPS)].map(([k, n]) => `<button class="${filter === k ? 'on' : ''}" data-f="${k}">${n}</button>`).join('');
   $('chips').hidden = sect === 'terms';

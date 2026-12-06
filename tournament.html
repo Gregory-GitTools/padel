@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Падел — турнир Американо / Мексикано</title>
-<link rel="stylesheet" href="app.css?v=6">
+<link rel="stylesheet" href="app.css?v=7">
 <style>
   .wrap.t { grid-template-columns:minmax(300px, 400px) 1fr; }
   /* телефон: одна колонка; настройки первыми, идеи форматов — в самом низу */
   @media (max-width:900px){ .wrap.t { grid-template-columns:1fr; } .wrap.t .board { order:0; } }
   .plist { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  .plist input { font-size:17px; padding:12px; }
+  .plist input { font-size:17px; height:42px; padding:0 12px; }
   .plist .pairLbl { grid-column:1 / -1; font-size:14px; color:var(--dim); font-weight:800; margin-top:4px; }
   .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
-  .actions button { padding:14px 16px; font-size:16px; }
-  .next { padding:16px 20px; font-size:17px; }
+  .actions button { min-height:42px; padding:0 16px; font-size:16px; }
+  .next { min-height:54px; padding:0 20px; font-size:17px; }
   .hint { color:var(--dim); font-size:15.5px; margin-top:8px; line-height:1.45; }
   .stand .nw { white-space:nowrap; }
   .stand th:first-child, .stand th:nth-child(n+3), .stand td:nth-child(n+3) { text-align:center; }
@@ -45,6 +45,7 @@
   <a class="logo" href="index.html"><span class="dot"></span>ПАДЕЛ</a>
   <div class="tabs"><a href="rules.html"><span>📜</span>Правила</a><a href="score.html"><span>🎾</span>Счёт</a><a href="ref.html"><span>📚</span>Справка</a><a href="academy.html"><span>🎓</span>Академия</a><a href="training.html"><span>🏃</span>Тренинг</a><a href="tournament.html" class="on"><span>🏆</span>Турнир</a><a href="protocol.html"><span>📋</span>Результаты турниров</a><a href="players.html"><span>👥</span>Игроки</a></div><script src="menu.js" defer></script><script src="player.js" defer></script><script src="pwa.js" defer></script>
 </nav>
+<section class="hero solo w"><h1>Турнир</h1></section>
 <div class="wrap t">
   <div class="control">
     <div class="box" id="setup">
@@ -90,7 +91,7 @@
     <div class="box hidden" id="gapBox"><h2>Расклад</h2><div class="gap" id="gap"></div>
       <p class="hint">Сколько очков отделяет от места выше и сколько это за игру до конца турнира.</p></div>
     <div class="box hidden hist" id="histBox"><h2>История матчей</h2><div id="hist"></div></div>
-    <a class="box" href="protocol.html" style="display:block;text-decoration:none;color:inherit"><h2>📋 Сыгранный турнир?</h2>Перенесите бумажный протокол в «Результаты турниров» — места посчитаются сами, турнир сохранится.</a>
+    <a class="box" href="protocol.html" style="display:block;text-decoration:none;color:inherit"><h2>📋 Сыгранный турнир?</h2>Перенеси бумажный протокол в «Результаты турниров» — места посчитаются сами, турнир сохранится.</a>
     <div class="box" id="ideasBox"><h2>Ещё форматы и правила счёта</h2><div class="ideas" id="ideas"></div></div>
   </div>
 </div>
@@ -123,9 +124,9 @@ const TACTICS = [
 ];
 const SCORING = {
   points: { name:'До N очков', sub:'Сумма розыгрышей фиксирована', vals:[16,21,24,32], def:24, unit:'очков',
-            rule:n => `Матч — ровно ${n} розыгрышей. Счёт может быть ${Math.ceil(n / 2) + 2}:${Math.floor(n / 2) - 2} или ${n / 2}:${n / 2}, сумма всегда ${n}. Подача — по 4 мяча подряд, по кругу всех четверых. Введите очки одной пары, вторые подставятся сами.` },
+            rule:n => `Матч — ровно ${n} розыгрышей. Счёт может быть ${Math.ceil(n / 2) + 2}:${Math.floor(n / 2) - 2} или ${n / 2}:${n / 2}, сумма всегда ${n}. Подача — по 4 мяча подряд, по кругу всех четверых. Введи очки одной пары, вторые подставятся сами.` },
   time:   { name:'По времени', sub:'Кто больше наберёт за раунд', vals:[10,12,15,20], def:12, unit:'мин',
-            rule:n => `Раунд длится ${n} минут — запустите таймер. Очки считаются как в тай-брейке, по одному за розыгрыш. По сигналу доигрывается текущий мяч; побеждает пара, у которой больше очков, возможна ничья.` },
+            rule:n => `Раунд длится ${n} минут — запусти таймер. Очки считаются как в тай-брейке, по одному за розыгрыш. По сигналу доигрывается текущий мяч; побеждает пара, у которой больше очков, возможна ничья.` },
 };
 const IDEAS = [
   ['Микс-Американо', 'Американо, где в каждой паре мужчина + женщина. Мужчины и женщины ротируются отдельно.', 'турнир'],
@@ -272,8 +273,8 @@ function render() {
   // кнопка «дальше»
   const nb = $('nextBtn'), cr = curRound(), allDone = rd.every(done);
   if (finished()) { nb.textContent = '🏆 Турнир завершён'; nb.disabled = true; }
-  else if (T.cfg.format === 'mexicano' && view === T.rounds.length - 1) { nb.textContent = allDone ? `Составить раунд ${view + 2} по таблице →` : 'Внесите все счета раунда'; nb.disabled = !allDone; }
-  else { nb.textContent = view < T.rounds.length - 1 ? `К раунду ${view + 2} →` : 'Внесите все счета раунда'; nb.disabled = view >= T.rounds.length - 1; }
+  else if (T.cfg.format === 'mexicano' && view === T.rounds.length - 1) { nb.textContent = allDone ? `Составить раунд ${view + 2} по таблице →` : 'Внеси все счета раунда'; nb.disabled = !allDone; }
+  else { nb.textContent = view < T.rounds.length - 1 ? `К раунду ${view + 2} →` : 'Внеси все счета раунда'; nb.disabled = view >= T.rounds.length - 1; }
   // таблица
   const st = standings();
   let h = `<tr><th>#</th><th>${T.cfg.format === 'team' ? 'Пара' : 'Игрок'}</th><th>Очки</th><th class="opt2">Проп</th><th>±</th><th class="opt2">И</th><th class="nw">В-Н-П</th><th>%</th></tr>`;
@@ -381,7 +382,7 @@ $('copyBtn').onclick = async () => {
   const st = standings();
   const txt = `${FORMATS[T.cfg.format].name}, ${T.cfg.scoring === 'points' ? 'до ' + T.cfg.val + ' очков' : T.cfg.val + ' мин'}\n` +
     st.map((x, i) => `${i + 1}. ${x.n} — ${x.pts} оч. (В${x.w} Н${x.d} П${x.l}, ${x.pts - x.ag >= 0 ? '+' : ''}${x.pts - x.ag})`).join('\n');
-  try { await navigator.clipboard.writeText(txt); $('copyBtn').textContent = 'Скопировано ✓'; } catch (e) { prompt('Скопируйте:', txt); }
+  try { await navigator.clipboard.writeText(txt); $('copyBtn').textContent = 'Скопировано ✓'; } catch (e) { prompt('Скопируй:', txt); }
   setTimeout(() => $('copyBtn').textContent = 'Скопировать таблицу', 1800);
 };
 
