@@ -13,8 +13,8 @@
   .find input { min-height:42px; padding-top:0; padding-bottom:0; padding-right:44px; font-size:17px; border-radius:16px; }
  /* крестик в строке имени — стереть всё одним нажатием; место под него оставлено всегда, без прыжков */
  .qbox { position:relative; min-width:0; } .qbox input { width:100%; }
- .qclear { position:absolute; right:4px; top:50%; transform:translateY(-50%); width:36px; height:36px; min-height:0; padding:0; border:none; border-radius:50%; background:none; color:inherit; opacity:.7; display:grid; place-items:center; cursor:pointer; }
- .qclear:hover { opacity:1; } .qclear[hidden] { display:grid; visibility:hidden; }
+ .find .qclear { position:absolute; right:4px; top:0; bottom:0; margin:auto 0; width:36px; height:36px; min-height:0; padding:0; border:none; border-radius:50%; background:none; color:inherit; opacity:.7; display:grid; place-items:center; cursor:pointer; }
+ .find .qclear:hover { opacity:1; } .find .qclear[hidden] { display:grid; visibility:hidden; }
   .find button { min-height:42px; padding:0 18px; font-size:16px; border-radius:14px; }
   .pcard { background:var(--card); display:block; width:100%; box-sizing:border-box; text-align:left; padding:14px 16px; margin-bottom:10px; border-radius:18px;
           border:1px solid var(--line); font-weight:800; cursor:pointer; }
