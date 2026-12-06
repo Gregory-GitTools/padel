@@ -10,7 +10,7 @@
   html { scrollbar-gutter:stable; }   /* полоса прокрутки появляется и пропадает — страница не сдвигается */
   .big { width:100%; min-height:64px; font-size:19px; border-radius:18px; margin-bottom:12px; }
   .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
-  .row2 button { min-height:56px; font-size:16px; border-radius:16px; }
+  .row2 button { min-height:42px; font-size:16px; border-radius:14px; }
   .tcard { background:var(--card); display:block; width:100%; text-align:left; padding:14px 16px; margin-bottom:10px; border-radius:18px; }
   .tcard b { display:block; font-size:19px; } .tcard span { display:block; color:var(--dim); font-size:15.5px; margin-top:4px; font-weight:700; }
   .tcard em { font-style:normal; color:var(--ball); }
@@ -22,7 +22,7 @@
   .tcard span.g { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:6px 0 0; padding:9px 12px; border-radius:12px;
     background:rgba(255,255,255,.06); border:1px solid var(--line); }
   .tcard span.g:hover { border-color:var(--ball); } .tcard span.g::after { content:'›'; color:var(--dim); font-size:20px; line-height:1; }
-  .gtabs button { min-height:44px; padding:0 14px; font-size:15.5px; border-radius:14px; }
+  .gtabs button { min-height:42px; padding:0 14px; font-size:15.5px; border-radius:14px; }
   #gAdd { margin-left:auto; }   /* «＋ Группа» справа — не спутать с уже созданными */
   .gtabs button.on { background:var(--ball); color:#0b1426; border-color:var(--ball); }
   .empty { color:var(--dim); text-align:center; padding:22px 10px; font-weight:700; }
@@ -36,11 +36,12 @@
   .meta .tm { gap:4px; } .meta .tm input { flex:1; min-width:0; text-align:center; padding:12px 4px; }
   /* название в неподвижной шапке, в две строки как в календаре: дата и время, ниже турнир */
   .ttl { margin:0; flex:1; min-width:0; font-weight:800; line-height:1.3; }
+  .dt i.gap { display:inline-block; width:14px; }
   .ttl .dt { display:block; color:var(--ball); font-size:15px; min-height:1.3em; }
   .ttl b { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:18px; overflow-wrap:anywhere; min-height:1.3em; }
   /* строка названия: справа карандаш — открывает окна ввода (Турнир, Группы, Состав, Игра) */
   .ttlrow { display:flex; align-items:center; gap:10px; margin:0 0 10px; }
-  #editBtn { flex:none; width:48px; height:48px; padding:0; border-radius:14px; font-size:21px; display:grid; place-items:center; }
+  #editBtn { flex:none; width:42px; height:42px; padding:0; border-radius:14px; font-size:21px; display:grid; place-items:center; }
   #editBtn.on { background:var(--ball); border-color:var(--ball); }
   /* без карандаша ввод спрятан; из окна групп остаются только вкладки — переключаться между группами */
   #editView.view [data-fold="head"], #editView.view [data-fold="group"], #editView.view [data-fold="game"],
@@ -52,13 +53,13 @@
   .rhead h2 { min-height:30px; margin:0 0 12px !important; }
   /* под заголовком: расставить игроков заново и вернуть прежнюю расстановку */
   .racts { display:flex; gap:6px; }
-  .racts button { flex:1; min-width:0; max-width:170px; height:48px; padding:0 6px; border-radius:14px; font-size:15px; font-weight:800; gap:6px; white-space:nowrap; }
-  .racts button i { font-style:normal; font-size:18px; }
+  .racts button { flex:1; min-width:0; max-width:170px; height:42px; padding:0 6px; border-radius:14px; font-size:15px; font-weight:800; gap:6px; white-space:nowrap; }
+  .racts button i { font-style:normal; font-size:21px; }
   .racts button:disabled { opacity:.35; }
   /* все игры в одном окне: у каждой своя подпись */
   .gm { margin:16px 0 8px; font-size:16px; color:var(--dim); } .gm:first-child { margin-top:0; }
   .rcnt .stepper { gap:4px; }
-  .rcnt .stepper button { width:40px; height:48px; font-size:22px; }
+  .rcnt .stepper button { width:40px; height:42px; font-size:22px; }
   .rcnt .stepper b { min-width:28px; font-size:19px; }
   .box.shut .rhead .racts, .box.shut .rcnt { display:none; } .box.shut .rhead, .box.shut .rhead h2 { margin-bottom:0 !important; }
   .stepper { display:flex; align-items:center; gap:10px; }
@@ -158,22 +159,20 @@
   .toprow .trow { display:grid; grid-template-columns:1fr auto auto; gap:10px; }
   .toprow .tools { display:flex; gap:8px; flex-wrap:nowrap; }
   .toprow .tools button { flex:1; padding:0 10px; } #delBtn span { display:none; }
-  @media (max-width:760px) { #backBtn span { display:none; } }
   .toprow .tools #backBtn { flex:2; }
-  .toprow button i { font-style:normal; font-size:18px; }
-  .toprow button span.k { font-size:14px; }
-  #foldAll { width:auto; }
-  .toprow button { white-space:nowrap; min-height:52px; font-size:16px; border-radius:18px; display:flex; align-items:center; justify-content:center; gap:8px; padding:0 16px; }
+  .toprow button i { font-style:normal; font-size:21px; line-height:1; }
+  .toprow button span.k { font-size:16px; }
+  #foldAll { width:42px; padding:0; }
+  .toprow button { white-space:nowrap; min-height:42px; font-size:16px; border-radius:14px; display:flex; align-items:center; justify-content:center; gap:8px; padding:0 16px; }
   /* на телефоне три кнопки в ряд: «все» у «Свернуть» прячем, ширина у неё постоянная — ряд не прыгает */
   @media (max-width:520px) {
-    .toprow .trow { grid-template-columns:auto auto 1fr; gap:6px; }
+    .toprow .trow { grid-template-columns:1fr auto auto; gap:6px; }
     .toprow button { font-size:14.5px; padding:0 6px; gap:5px; }
     .toprow .tools { gap:4px; }
-    .toprow .tools button, #plBtn { flex:none !important; width:44px; padding:0; }
+    .toprow .tools button { padding:0; min-width:0; } .toprow .tools #backBtn { flex:1.6; } #plBtn { width:44px; padding:0; }
     .toprow .tools button { flex-direction:column; gap:0; line-height:1; }
     .toprow .tools button span.k { font-size:10px; font-weight:800; margin-top:2px; }
     .toprow .wide { display:none; } .toprow .narrow { display:inline; }
-    #foldAll { width:auto; }
   }
   /* календарь на странице «Все турниры» */
   .calhd { display:grid; grid-template-columns:40px 1fr 40px; align-items:center; gap:8px; margin-bottom:6px; }
@@ -205,8 +204,11 @@
   /* под календарём одинаковые кнопки: внести, игроки и «Все» справа (без выбранного дня — погашена) */
   .calbtns { display:flex; gap:8px; margin-top:10px; } #calAll { margin-left:auto; }
   .calnote span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .calnote span.hint { color:var(--dim); font-size:14px; font-weight:700; }
-  .calbtns button { height:40px; padding:0 14px; font-size:16px; font-weight:800; border-radius:12px; white-space:nowrap; }
-  .calbtns .s { display:none; }
+  .calbtns button { height:42px; display:inline-flex; align-items:center; gap:6px; padding:0 14px; font-size:16px; font-weight:800; border-radius:12px; white-space:nowrap; }
+  .calbtns .s { display:none; } .calbtns i { font-style:normal; font-size:21px; }
+  /* значок «Игроки» — светлый, а не сизый */
+  i.ppl { filter:grayscale(1) brightness(2.1); }
+
   @media (max-width:400px) { .calbtns { gap:6px; } .calbtns button { padding:0 12px; } .calbtns .l { display:none; } .calbtns .s { display:inline; } }
   .tcard .dt { display:block; color:var(--ball); font-size:15px; font-weight:800; margin-bottom:2px; }
   .box.shut > :not(:first-child):not(.fold) { display:none; } .box.shut > h2 { margin-bottom:0; }
@@ -237,7 +239,7 @@
         <button class="next" id="calNext" aria-label="Следующий месяц"><svg class="chev" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button></div>
       <div class="calgrid" id="calGrid"></div>
       <div class="calnote"><span id="calNote"></span></div>
-      <div class="calbtns"><button id="newBtn"><span class="l">＋ Внести турнир</span><span class="s">＋ Турнир</span></button><button id="plLink">👥 Игроки</button><button id="calAll" disabled>Все</button></div>
+      <div class="calbtns"><button id="newBtn"><span class="l">＋ Внести турнир</span><span class="s">＋ Турнир</span></button><button id="plLink"><i class="ppl">👥</i>Игроки</button><button id="calAll" disabled>Все</button></div>
     </div>
     <div id="list"></div>
     <div class="row2">
@@ -251,7 +253,7 @@
   <!-- один турнир: ввод протокола + итог -->
   <section id="editView" class="hidden">
     <div class="toprow"><div class="ttlrow"><p class="ttl" id="tTitle"><span class="dt"></span><b></b></p><button id="editBtn" title="Изменить" aria-label="Изменить">✏️</button></div>
-    <div class="trow"><div class="tools"><button id="backBtn" title="Календарь турниров" aria-label="Календарь турниров"><i>📅</i><span class="wide">Все турниры</span></button><button id="xlsBtn" title="Скачать таблицу XLS"><i>💾</i><span class="k">XLS</span></button><button id="csvBtn" title="Скачать таблицу CSV"><i>💾</i><span class="k">CSV</span></button><button class="danger" id="delBtn" title="Удалить" aria-label="Удалить"><i>🗑</i><span class="wide">Турнир</span></button></div><button id="plBtn" title="Игроки" aria-label="Игроки">👥<span class="wide">Игроки</span></button><button id="foldAll"></button></div></div>
+    <div class="trow"><div class="tools"><button id="backBtn" title="Турниры"><i>📅</i><span class="k">Турниры</span></button><button id="xlsBtn" title="Скачать таблицу XLS"><i>💾</i><span class="k">XLS</span></button><button id="csvBtn" title="Скачать таблицу CSV"><i>💾</i><span class="k">CSV</span></button><button class="danger" id="delBtn" title="Удалить" aria-label="Удалить"><i>🗑</i><span class="wide">Турнир</span></button></div><button id="plBtn" title="Игроки"><i class="ppl">👥</i><span class="wide">Игроки</span></button><button id="foldAll"></button></div></div>
     <div class="box" data-fold="head">
       <h2>Турнир</h2>
       <div class="meta">
@@ -342,7 +344,8 @@ function blank(n = 8) {
 const span = t => [t.from, t.to].filter(Boolean).join('–');
 const title = (t = T) => [t.tour, t.place ?? t.name, t.org, t.level, [t.date, span(t)].filter(Boolean).join(' ')].map(x => (x || '').trim()).filter(Boolean).join(' · ') || 'Без названия';
 const about = t => [t.tour, t.place ?? t.name, t.org, t.level].map(x => (x || '').trim()).filter(Boolean).join(' · ');
-function setTitle() { const t = $('tTitle'); t.firstChild.textContent = when(T); t.lastChild.textContent = about(T) || 'Без названия'; }
+function setTitle() { const t = $('tTitle'); t.firstChild.innerHTML = whenHtml(T); t.lastChild.textContent = about(T) || 'Без названия'; }
+const whenHtml = t => [t.date, span(t)].map(x => (x || '').trim()).filter(Boolean).map(esc).join('<i class="gap"></i>');
 const when = t => [t.date, span(t)].map(x => (x || '').trim()).filter(Boolean).join(' ');
 // «28.11.26» → «2026-11-28»; без даты — null
 function day(t) {
@@ -386,7 +389,7 @@ function renderList() {
   const res = t => { const st = standings(t), played = t.rounds.flat().filter(done).length, total = t.rounds.flat().length;
     return played === total ? `🏆 <em>${esc(st[0].n)}</em> — ${st[0].pts}` : `внесено ${played} из ${total} матчей`; };
   $('list').innerHTML = all.length ? shown.map(gs => { const t = gs[0];
-    return `<div class="tcard" role="button" data-id="${t.id}">${when(t) ? `<span class="dt">${esc(when(t))}</span>` : ''}`
+    return `<div class="tcard" role="button" data-id="${t.id}">${when(t) ? `<span class="dt">${whenHtml(t)}</span>` : ''}`
       + (gs.length === 1 ? `<b>${esc(about(t) || 'Без названия')}</b><span>${t.n} игроков · ${res(t)}</span>`
         : `<b>${esc([t.tour, t.place ?? t.name, t.org].map(x => (x || '').trim()).filter(Boolean).join(' · ') || 'Без названия')}</b>`
           + `<span>${plural(gs.length, 'группа', 'группы', 'групп')} · ${gs.reduce((a, g) => a + g.n, 0)} игроков</span>`
@@ -735,7 +738,7 @@ function setFold() {
     box.classList.toggle('shut', shut.has(k)); b.title = b.ariaLabel = shut.has(k) ? 'Развернуть' : 'Свернуть'; }
   const allShut = boxes.every(b => shut.has(b.dataset.fold));
   $('foldAll').classList.toggle('down', allShut);
-  $('foldAll').innerHTML = '<span>' + (allShut ? 'Развернуть' : 'Свернуть') + '</span>' + CHEV;
+  $('foldAll').innerHTML = CHEV; $('foldAll').title = $('foldAll').ariaLabel = allShut ? 'Развернуть всё' : 'Свернуть всё';
   localStorage.setItem(FOLD, JSON.stringify([...shut]));
 }
 for (const box of boxes) {
