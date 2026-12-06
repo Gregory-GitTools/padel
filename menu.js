@@ -116,7 +116,7 @@
     snapTimer = setTimeout(() => { target = Math.round(target); animate(); }, 160);
   }, { passive: false });
 
-  let drag = null, suppressClick = false;
+  let drag = null, suppressClick = false, leaving = false;
   shade.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
     suppressClick = false;
@@ -154,12 +154,19 @@
   // щелчок: после прокрутки — ничего; по кнопке — докрутить и открыть; мимо кнопок — закрыть
   shade.addEventListener('click', (e) => {
     if (suppressClick) { suppressClick = false; e.preventDefault(); return; }
-    const a = e.target.closest('.dbtn');
+    // у краёв кнопки наползают друг на друга — нажата та, чей центр ближе к пальцу
+    const under = cells.filter(c => !c.hidden).map(c => c.querySelector('.dbtn')).filter(b => {
+      const r = b.getBoundingClientRect();
+      return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; });
+    const dist = b => { const r = b.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - e.clientY); };
+    const a = under.sort((x, y) => dist(x) - dist(y))[0] || e.target.closest('.dbtn');
     if (!a) { close(); return; }
     e.preventDefault();
     // раздел всегда открывается с начала: без фильтров, выбранного турнира или игрока, сверху — даже тот же самый
     const i = cells.indexOf(a.parentElement), go = () => { location.href = a.href; };
-    if (i === centerIndex() && Math.abs(raw - Math.round(raw)) < 0.01) go(); else spinTo(i, go);
+    if (i === centerIndex() && Math.abs(raw - Math.round(raw)) < 0.01) { go(); return; }
+    // докрутка — только для глаз; переход по таймеру, чтобы его не сорвали resize (клавиатура) или фоновая вкладка
+    leaving = true; spinTo(i); setTimeout(go, 350);
   });
 
   // --- открыть / закрыть ---
@@ -193,9 +200,9 @@
     else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); spinTo(centerIndex() + (e.key === 'ArrowDown' ? 1 : -1)); }
     else if (e.key === 'Enter') cells[centerIndex()].querySelector('.dbtn').click();
   });
-  addEventListener('resize', () => { if (!shade.hidden) open(); });
+  addEventListener('resize', () => { if (!shade.hidden && !leaving) open(); });
   // вернулись кнопкой «Назад» — меню закрыто
-  addEventListener('pageshow', () => { shade.hidden = true; shade.classList.remove('show'); box.classList.add('closed'); toggle.classList.remove('open'); document.documentElement.classList.remove('drum-open'); });
+  addEventListener('pageshow', () => { leaving = false; shade.hidden = true; shade.classList.remove('show'); box.classList.add('closed'); toggle.classList.remove('open'); document.documentElement.classList.remove('drum-open'); });
 
   window.Drum = { open, close, spinTo, centerIndex, cells, cur, LABEL_MS };
 })();
