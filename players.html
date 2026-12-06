@@ -58,13 +58,14 @@
   .meets small { display:block; color:var(--dim); font-weight:700; font-size:14.5px; }
   .acts3 { display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; margin-top:18px; }
   /* галочки на карточках и действия над отмеченными; панель всегда на месте — список не прыгает */
-  .pcard { position:relative; padding-right:64px; padding-left:70px; }
+  .pcard { position:relative; padding-right:48px; padding-left:92px; }
   a.jump { display:flex; align-items:center; justify-content:center; gap:8px; min-height:52px; margin-bottom:12px; border-radius:16px; font-size:16px; font-weight:800;
     color:var(--text); text-decoration:none; background:rgba(255,255,255,.07); border:1px solid var(--line); }
   a.jump:hover { background:rgba(255,255,255,.12); border-color:rgba(255,255,255,.3); }
   .ava { display:inline-flex; align-items:center; justify-content:center; flex:none; border-radius:50%; background:rgba(255,255,255,.08); border:1px solid var(--line);
     color:var(--dim); font-weight:800; font-style:normal; overflow:hidden; }
-  .pcard > .ava { position:absolute; left:14px; top:14px; width:44px; height:44px; font-size:16px; }
+  /* кружок — на всю высоту самой низкой строки (93px), строка от него не растёт */
+  .pcard > .ava { position:absolute; left:6px; top:50%; transform:translateY(-50%); width:79px; height:79px; font-size:26px; }
   .ava img { width:100%; height:100%; object-fit:cover; display:block; }
   /* карточка: большой кружок слева от имени — нажал, выбрал фото */
   .who1 { display:flex; align-items:center; gap:14px; }
@@ -75,7 +76,7 @@
     background:var(--ball); color:#0b1426; border:2px solid var(--card); }
   .avdel { position:absolute; left:64px; top:-6px; width:30px; height:30px; padding:0; border-radius:50%; font-size:14px; line-height:1; z-index:1; }
   .avwrap { position:relative; flex:none; }
-  .pick { position:absolute; top:0; right:0; bottom:0; width:60px; display:grid; place-items:center; cursor:pointer; }
+  .pick { position:absolute; top:0; right:0; bottom:0; width:46px; display:grid; place-items:center; cursor:pointer; }
   .pick input { appearance:none; width:28px; height:28px; margin:0; border-radius:8px; border:2px solid rgba(255,255,255,.35); background:rgba(0,0,0,.25); cursor:pointer; display:grid; place-items:center; }
   .pick input:checked { background:var(--ball); border-color:var(--ball); }
   .pick input:checked::after { content:"✓"; color:#0b1426; font-size:19px; font-weight:900; line-height:1; }
