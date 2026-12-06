@@ -36,7 +36,9 @@
   .ttl .dt { display:block; color:var(--ball); font-size:15px; min-height:1.3em; }
   .ttl b { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:18px; overflow-wrap:anywhere; min-height:1.3em; }
   /* строка названия: справа карандаш — открывает окна ввода (Турнир, Группы, Состав, Игра) */
-  .ttlrow { display:flex; align-items:center; gap:10px; }
+  .ttlrow { display:flex; align-items:center; gap:8px; }
+  #foldAll { flex:none; width:42px; height:42px; padding:0; border-radius:14px; display:grid; place-items:center; }
+  #foldAll.down .chev { transform:rotate(180deg); }
   /* вкладки групп в шапке: одна строка, лишние уезжают вбок */
   .toprow .gtabs { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin:10px 0 0; }
   .toprow .gtabs::-webkit-scrollbar { display:none; } .toprow .gtabs button { flex:none; }
@@ -149,9 +151,15 @@
   .chev { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; transition:transform .2s; }
   .shut > .fold .chev { transform:rotate(180deg); }
   /* «i» рядом со стрелкой: пояснение к таблице спрятано, пока его не попросят */
-  .info { position:absolute; top:11px; right:59px; width:40px; height:40px; padding:0; border-radius:12px; font:italic 800 19px Georgia, serif; }
+  /* кнопки в заголовке окна, слева от стрелки: каждая действует на своё окно */
+  .hbtn { position:absolute; top:11px; right:59px; width:40px; height:40px; padding:0; border-radius:12px; font-size:19px; display:grid; place-items:center; }
+  .hbtn.i2 { right:107px; } .shut > .hbtn { display:none; }
+  .info { font:italic 800 19px Georgia, serif; }
   .info.on { background:var(--ball); border-color:var(--ball); color:#0b1426; }
-  [data-fold="table"] > h2 { padding-right:104px; } [data-fold="table"]:not(.tip) > .note { display:none; } .shut > .info { display:none; }
+  .box[data-fold="podium"] > h2 { padding-right:104px; } .box[data-fold="table"] > h2 { padding-right:152px; }
+  .hbtn i { font-style:normal; }
+  [data-fold="table"]:not(.tip) > .note { display:none; }
+  #delBtn { width:100%; min-height:42px; margin-top:14px; border-radius:14px; font-size:16px; font-weight:800; }
   html { scroll-padding-top:calc(var(--toph, 80px) + var(--trh, 70px) + 10px); }   /* переход к итогам — не под шапкой */
   /* название и группы стоят под шапкой, страница прокручивается под ними */
   .toprow { position:sticky; top:var(--toph, 80px); z-index:5; background:#08111f; margin:0 -14px 12px; padding:10px 14px; }
@@ -170,9 +178,9 @@
   .calgrid button { background:rgba(200,221,44,.14); border-color:rgba(200,221,44,.55); color:var(--ball); font-weight:900; }
   .calgrid button.on { background:var(--ball); color:#0b1426; }
   /* окно перед вводом нового турнира */
-  #newDlg { max-width:min(420px, calc(100vw - 32px)); padding:20px; border:1px solid var(--line); border-radius:20px; background:var(--card, #18233a); color:inherit; }
-  #newDlg::backdrop { background:rgba(3,8,16,.75); }
-  #newDlg h2 { margin:0 0 10px; } #newDlg p { color:var(--dim); font-size:16px; font-weight:700; line-height:1.45; margin:0 0 16px; }
+  dialog { max-width:min(420px, calc(100vw - 32px)); padding:20px; border:1px solid var(--line); border-radius:20px; background:var(--card, #18233a); color:inherit; }
+  dialog::backdrop { background:rgba(3,8,16,.75); }
+  dialog h2 { margin:0 0 10px; } dialog p { color:var(--dim); font-size:16px; font-weight:700; line-height:1.45; margin:0 0 16px; }
   .dlgbtns { display:flex; gap:8px; } .dlgbtns button { flex:1; height:42px; border-radius:14px; font-size:16px; font-weight:800; }
   /* под календарём одинаковые кнопки: внести, игроки и «Все» справа (без выбранного дня — погашена) */
   .calbtns { display:flex; gap:8px; margin-top:12px; } #calAll { margin-left:auto; }
@@ -221,7 +229,9 @@
 
   <!-- один турнир: ввод протокола + итог -->
   <section id="editView" class="hidden">
-    <div class="toprow"><div class="ttlrow"><p class="ttl" id="tTitle"><span class="dt"></span><b></b></p><button id="editBtn" title="Изменить" aria-label="Изменить">✏️</button></div>
+    <dialog id="saveDlg"><h2>Скачать таблицу</h2>
+      <div class="dlgbtns"><button id="saveNo">Отмена</button><button id="saveCsv">CSV</button><button class="primary" id="saveXls" autofocus>XLS</button></div></dialog>
+    <div class="toprow"><div class="ttlrow"><p class="ttl" id="tTitle"><span class="dt"></span><b></b></p><button id="foldAll"></button><button id="editBtn" title="Изменить" aria-label="Изменить">✏️</button></div>
     <div class="gtabs" id="gtabs"></div></div>
     <div class="box" data-fold="head">
       <h2>Турнир</h2>
@@ -244,6 +254,7 @@
       <h2>Игроки</h2>
       <div class="names" id="names"></div>
       <div class="saved"></div>
+      <button class="danger" id="delBtn"></button>
     </div>
 
     <div class="box" data-fold="game">
@@ -255,8 +266,8 @@
     </div>
 
     <div id="result" class="hidden">
-      <div class="box" data-fold="podium"><h2 id="resTitle">Итог</h2><div class="podium" id="podium"></div></div>
-      <div class="box" data-fold="table"><h2>Итоговая таблица</h2><button class="info" id="infoBtn" title="Пояснение" aria-label="Пояснение">i</button><div class="tw"><table class="stand" id="stand"></table></div>
+      <div class="box" data-fold="podium"><h2 id="resTitle">Итог</h2><button class="hbtn" id="plBtn" title="Игроки турнира" aria-label="Игроки турнира"><i class="ppl">👥</i></button><div class="podium" id="podium"></div></div>
+      <div class="box" data-fold="table"><h2>Итоговая таблица</h2><button class="hbtn info i2" id="infoBtn" title="Пояснение" aria-label="Пояснение">i</button><button class="hbtn" id="saveBtn" title="Скачать таблицу" aria-label="Скачать таблицу">💾</button><div class="tw"><table class="stand" id="stand"></table></div>
         <div class="note">Пример: твоя пара сыграла <b>5:3</b>. Тебе идёт 5 очков, 3 — в пропущенные, разница +2, это выигрыш.
           <ul>
             <li><b>Очки</b> — счёт твоей пары, сложенный за все игры. Сыграл 5:3 и 2:4 → 5 + 2 = 7.</li>
@@ -453,6 +464,7 @@ function renderGroups() {
   $('gtabs').innerHTML = gs.map((g, i) => `<button data-g="${g.id}" class="${g.id === T.id ? 'on' : ''}">${esc(gname(g, i))}</button>`).join('')
     + '<button id="gAdd">＋ Группа</button>';
   const on = $('gtabs').querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  $('delBtn').textContent = gs.length > 1 ? '🗑 Удалить группу' : '🗑 Удалить турнир';
   $('gTitle').textContent = 'Состав: ' + gname(T, gs.findIndex(g => g.id === T.id));
 }
 // новая группа берёт у турнира название, место, организатора, дату, время и корты
@@ -677,6 +689,8 @@ const boxes = [...document.querySelectorAll('[data-fold]')];
 function setFold() {
   for (const box of boxes) { const k = box.dataset.fold, b = box.querySelector(':scope > .fold');
     box.classList.toggle('shut', shut.has(k)); b.title = b.ariaLabel = shut.has(k) ? 'Развернуть' : 'Свернуть'; }
+  $('foldAll').classList.toggle('down', allShut());
+  $('foldAll').innerHTML = CHEV; $('foldAll').title = $('foldAll').ariaLabel = allShut() ? 'Развернуть всё' : 'Свернуть всё';
   localStorage.setItem(FOLD, JSON.stringify([...shut]));
 }
 for (const box of boxes) {
@@ -691,17 +705,15 @@ $('infoBtn').onclick = () => $('infoBtn').classList.toggle('on', $('infoBtn').pa
 new ResizeObserver(() => document.documentElement.style.setProperty('--trh', document.querySelector('.toprow').offsetHeight + 'px'))
   .observe(document.querySelector('.toprow'));
 
-// команды турнира — в барабане (☰), сразу за «Результатами турниров»
-addEventListener('DOMContentLoaded', () => window.Drum && Drum.setActions(() => {
-  if (!T) return [];
-  const gs = groupsOf(T), res = T.rounds.flat().some(done), sh = allShut();
-  return [
-    [sh ? '🔽' : '🔼', sh ? 'Развернуть\nвсё' : 'Свернуть\nвсё', () => { boxes.forEach(b => sh ? shut.delete(b.dataset.fold) : shut.add(b.dataset.fold)); setFold(); }],
-    ['👥', 'Игроки\nтурнира', () => { location.href = 'players.html#t=' + encodeURIComponent(T.id); }],
-    ...(res ? [['💾', 'Таблица\nXLS', doXls], ['💾', 'Таблица\nCSV', doCsv]] : []),
-    ['🗑', gs.length > 1 ? 'Удалить\nгруппу' : 'Удалить\nтурнир', doDel, 'danger'],
-  ];
-}));
+$('foldAll').onclick = () => { const open = allShut(); boxes.forEach(b => open ? shut.delete(b.dataset.fold) : shut.add(b.dataset.fold)); setFold(); };
+// игроки этого турнира — на странице «Игроки»
+$('plBtn').onclick = () => { location.href = 'players.html#t=' + encodeURIComponent(T.id); };
+$('delBtn').onclick = doDel;
+$('saveBtn').onclick = () => $('saveDlg').showModal();
+$('saveNo').onclick = () => $('saveDlg').close();
+$('saveDlg').onclick = e => { if (e.target === $('saveDlg')) $('saveDlg').close(); };
+$('saveXls').onclick = () => { $('saveDlg').close(); doXls(); };
+$('saveCsv').onclick = () => { $('saveDlg').close(); doCsv(); };
 
 addFromLink();
 route();
