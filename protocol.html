@@ -90,8 +90,6 @@
   .podium .p2 { background:linear-gradient(160deg, #f2f5fa, #aab4c3); color:#0b1426; min-height:120px; }
   .podium .p3 { background:linear-gradient(160deg, #f7c69a, #c47a3c); color:#0b1426; min-height:100px; }
   .tw { overflow-x:auto; margin:0 -14px; }
-  /* подпись под кнопками файла — тихая, цветом подзаголовка */
-  .keep { color:var(--dim); font-weight:700; font-size:15px; margin:4px 0 0; }
   a.jump { display:flex; align-items:center; justify-content:center; gap:8px; min-height:52px; margin-bottom:12px; border-radius:16px; font-size:16px; font-weight:800;
     color:var(--text); text-decoration:none; background:rgba(255,255,255,.07); border:1px solid var(--line); }
   a.jump:hover { background:rgba(255,255,255,.12); border-color:rgba(255,255,255,.3); }
@@ -200,16 +198,15 @@
   .calgrid button em { position:absolute; left:calc(100% + 2px); top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:2px;
          font-style:normal; font-size:clamp(11px, 14cqw, 14px); font-weight:800; line-height:1; white-space:nowrap; }
   .calgrid button.on { background:var(--ball); color:#0b1426; }
-  .calnote { display:flex; align-items:center; height:24px; font-size:16px; font-weight:800; margin:8px 0 0; }
   /* под календарём одинаковые кнопки: внести, игроки и «Все» справа (без выбранного дня — погашена) */
-  .calbtns { display:flex; gap:8px; margin-top:10px; } #calAll { margin-left:auto; }
-  .calnote span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .calnote span.hint { color:var(--dim); font-size:14px; font-weight:700; }
+  .calbtns { display:flex; gap:8px; margin-top:12px; } #calAll { margin-left:auto; }
   .calbtns button { height:42px; display:inline-flex; align-items:center; gap:6px; padding:0 14px; font-size:16px; font-weight:800; border-radius:12px; white-space:nowrap; }
   .calbtns .s { display:none; } .calbtns i { font-style:normal; font-size:21px; }
   /* значок «Игроки» — светлый, а не сизый */
   i.ppl { filter:grayscale(1) brightness(2.1); }
 
-  @media (max-width:400px) { .calbtns { gap:6px; } .calbtns button { padding:0 12px; } .calbtns .l { display:none; } .calbtns .s { display:inline; } }
+  @media (max-width:640px) { .calbtns { gap:5px; } .calbtns button { flex:1; min-width:0; flex-direction:column; justify-content:center; gap:1px; padding:0 2px; font-size:11px; line-height:1; }
+    .calbtns button i { line-height:1; } .calbtns .l { display:none; } .calbtns .s { display:inline; } #calAll { margin-left:0; } }
   .tcard .dt { display:block; color:var(--ball); font-size:15px; font-weight:800; margin-bottom:2px; }
   .box.shut > :not(:first-child):not(.fold) { display:none; } .box.shut > h2 { margin-bottom:0; }
   /* выбранный игрок — один цвет во всех разделах */
@@ -238,16 +235,10 @@
       <div class="calhd"><button class="prev" id="calPrev" aria-label="Предыдущий месяц"><svg class="chev" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><b id="calTitle"></b>
         <button class="next" id="calNext" aria-label="Следующий месяц"><svg class="chev" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button></div>
       <div class="calgrid" id="calGrid"></div>
-      <div class="calnote"><span id="calNote"></span></div>
-      <div class="calbtns"><button id="newBtn"><span class="l">＋ Внести турнир</span><span class="s">＋ Турнир</span></button><button id="plLink"><i class="ppl">👥</i>Игроки</button><button id="calAll" disabled>Все</button></div>
+      <div class="calbtns"><button id="newBtn"><i>＋</i><span class="l">Внести турнир</span><span class="s">Турнир</span></button><button id="plLink"><i class="ppl">👥</i>Игроки</button><button id="exportAll"><i>💾</i>Скачать</button><button id="importBtn"><i>📂</i>Загрузить</button><button id="calAll" disabled><i>📅</i>Все</button></div>
     </div>
     <div id="list"></div>
-    <div class="row2">
-      <button id="exportAll">⬇ Скачать все</button>
-      <button id="importBtn">📂 Загрузить файл</button>
-    </div>
     <input type="file" id="importFile" accept=".json,application/json" hidden>
-    <p class="keep">Турниры хранятся в этом браузере. Файл «Скачать все» — запасная копия или перенос на другой телефон.</p>
   </section>
 
   <!-- один турнир: ввод протокола + итог -->
@@ -426,14 +417,6 @@ function renderCal() {
   $('calGrid').innerHTML = h;
   // узкая клетка (телефон): если «т/г» не влезают справа — число сдвигается влево ровно настолько, насколько нужно
   calFit();
-  const short = k => { const [yy, mm, dd] = k.split('-'); return `${dd}.${mm}.${yy.slice(2)}`; };
-  // группы одного турнира — одно место, организатор и время; разные турниры в один день — пишем, сколько их
-  // без выбранного дня — итог месяца: «Ноябрь: 2 турнира · 5 групп»; турнир — по дню, месту, организатору и времени
-  const groups = all.filter(t => pick ? day(t) === pick : (day(t) || '').startsWith(iso(1).slice(0, 8)));
-  const tours = new Set(groups.map(t => day(t) + '|' + tkey(t))).size;
-  $('calNote').textContent = groups.length ? `${pick ? short(pick) + ' ·' : MONTHS[mo] + ':'} ${plural(tours, 'турнир', 'турнира', 'турниров')} · ${plural(groups.length, 'группа', 'группы', 'групп')}`
-    : `${MONTHS[mo]}: турниров нет`;
-  $('calNote').className = pick ? '' : 'hint';
   $('calAll').disabled = !pick;
 }
 $('calPrev').onclick = () => { calM = new Date(calM.getFullYear(), calM.getMonth() - 1, 1); renderCal(); };
