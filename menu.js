@@ -3,7 +3,6 @@
 // Крутится пальцем по всему экрану или колёсиком мыши; встаёт ближайшей кнопкой в центр.
 // Нажал кнопку — она докручивается в центр и открывает раздел. Подписи с номером видны 2 с после открытия
 // и после каждой прокрутки, потом гаснут — не наезжают друг на друга у краёв.
-// Страница может добавить свои команды (Drum.setActions): они встают сразу за её разделом, барабан открывается на первой.
 // высота шапки (--toph): ряды кнопок на страницах встают прямо под ней и стоят на месте
 { const top = document.querySelector('.top'), set = () => document.documentElement.style.setProperty('--toph', top.offsetHeight + 'px');
   if (top) { set(); addEventListener('resize', set); } }
@@ -35,33 +34,18 @@
   shade.append(box);
   document.body.append(shade, toggle);
 
-  const navCells = NAV.map(([href, icon, name], i) => {
+  const cells = NAV.map(([href, icon, name], i) => {
     const cell = document.createElement('div');
     cell.className = 'dcell';
     cell.innerHTML = `<a class="dbtn${i === cur ? ' on' : ''}" href="${href}" aria-label="${name.replace('\n', ' ')}">${icon}</a>` +
       `<span class="dlabel" data-num="${i + 1}">${name}</span>`;
     return cell;
   });
-  let cells = navCells, n = cells.length, actions = null;
   box.append(...cells);
-  // команды страницы: [значок, подпись, действие, класс]; список берётся заново при каждом открытии
-  const build = () => {
-    const acts = (actions ? actions() : []).map(([icon, name, run, cls]) => {
-      const cell = document.createElement('div');
-      cell.className = 'dcell';
-      cell.innerHTML = `<button type="button" class="dbtn act ${cls || ''}"></button><span class="dlabel act"></span>`;
-      cell.firstChild.textContent = icon; cell.firstChild.setAttribute('aria-label', name.replace('\n', ' '));
-      cell.lastChild.textContent = name; cell.run = run;
-      return cell;
-    });
-    cells = [...navCells.slice(0, cur + 1), ...acts, ...navCells.slice(cur + 1)];
-    n = cells.length;
-    box.replaceChildren(...cells);
-    return acts.length;
-  };
 
   // --- барабан ---
   let raw = 0, target = 0, frame = 0, onArrive = null;
+  const n = cells.length;
   const geom = () => {
     const full = box.clientHeight / 2 - BTN / 2 - 4;
     const half = Math.max(1, Math.min(n / 2 + 0.5, Math.PI / 2 / Math.asin(Math.min(1, GAP / full))));
@@ -174,19 +158,19 @@
     if (!a) { close(); return; }
     e.preventDefault();
     // раздел всегда открывается с начала: без фильтров, выбранного турнира или игрока, сверху — даже тот же самый
-    const c = a.parentElement, i = cells.indexOf(c), go = c.run ? () => { close(); c.run(); } : () => { location.href = a.href; };
+    const i = cells.indexOf(a.parentElement), go = () => { location.href = a.href; };
     if (i === centerIndex() && Math.abs(raw - Math.round(raw)) < 0.01) go(); else spinTo(i, go);
   });
 
   // --- открыть / закрыть ---
   function open() {
-    const t = toggle.getBoundingClientRect(), extra = build() ? 1 : 0;
+    const t = toggle.getBoundingClientRect();
     shade.hidden = false;
     const top = t.bottom + 10, room = innerHeight - top - 12;
     box.style.top = top + 'px';
     box.style.height = Math.min(room, need()) + 'px';
     cancelAnimationFrame(frame);
-    raw = target = cur + extra;
+    raw = target = cur;
     layout();
     toggle.classList.add('open');
     toggle.setAttribute('aria-expanded', 'true');
@@ -213,5 +197,5 @@
   // вернулись кнопкой «Назад» — меню закрыто
   addEventListener('pageshow', () => { shade.hidden = true; shade.classList.remove('show'); box.classList.add('closed'); toggle.classList.remove('open'); document.documentElement.classList.remove('drum-open'); });
 
-  window.Drum = { open, close, spinTo, centerIndex, cur, LABEL_MS, setActions: (f) => { actions = f; } };
+  window.Drum = { open, close, spinTo, centerIndex, cells, cur, LABEL_MS };
 })();

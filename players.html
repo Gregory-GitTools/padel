@@ -250,7 +250,9 @@ const tags = p => p ? [p.me ? '🙋 это ты' : '', p.hand === 'L' ? 'лев�
 // дата турнира — ссылка: протокол откроется, и игрок в нём будет выделен
 const href = m => `protocol.html#${encodeURIComponent(m.id)}/p${m.i}`;
 const link = m => `<a href="${href(m)}">${esc(m.date || 'без даты')}</a>`;
-// перед турниром: что записано против игрока, его слабые места и прошлые встречи с вами (без этого турнира)
+// из турнира можно вернуться сюда же — к этой карточке
+document.addEventListener('click', e => { if (e.target.closest('a[href^="protocol.html#"]')) sessionStorage.setItem('padel-back', location.href); });
+// перед турниром: что записано против игрока, его слабые места и прошлые встречи с тобой (без этого турнира)
 function brief(x) {
   const p = x.p, me = all.find(c => c.me), past = x.m.filter(m => m.id !== tour.id);
   if (p && p.me) return `<span class="met">${past.length ? 'Турниры: ' + past.slice(0, 3).map(link).join(' · ') + (past.length > 3 ? ` и ещё ${past.length - 3}` : '') : 'Первый турнир'}</span>`;

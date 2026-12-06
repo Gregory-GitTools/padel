@@ -39,6 +39,9 @@
   .ttlrow { display:flex; align-items:center; gap:8px; }
   #foldAll { flex:none; width:42px; height:42px; padding:0; border-radius:14px; display:grid; place-items:center; }
   #foldAll.down .chev { transform:rotate(180deg); }
+  /* пришёл в турнир из другого раздела — стрелка обратно туда */
+  #backBtn { flex:none; width:42px; height:42px; padding:0; border-radius:14px; display:grid; place-items:center; }
+  #backBtn[hidden] { display:none; } #backBtn .chev { transform:rotate(-90deg); }
   /* вкладки групп в шапке: одна строка, лишние уезжают вбок */
   .toprow .gtabs { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin:10px 0 0; }
   .toprow .gtabs::-webkit-scrollbar { display:none; } .toprow .gtabs button { flex:none; }
@@ -232,7 +235,7 @@
   <section id="editView" class="hidden">
     <dialog id="saveDlg"><h2>Скачать таблицу</h2>
       <div class="dlgbtns"><button id="saveNo">Отмена</button><button id="saveCsv">CSV</button><button class="primary" id="saveXls" autofocus>XLS</button></div></dialog>
-    <div class="toprow"><div class="ttlrow"><p class="ttl" id="tTitle"><span class="dt"></span><b></b></p><button id="foldAll"></button><button id="editBtn" title="Изменить" aria-label="Изменить">✏️</button></div>
+    <div class="toprow"><div class="ttlrow"><button id="backBtn" title="Назад" aria-label="Назад" hidden></button><p class="ttl" id="tTitle"><span class="dt"></span><b></b></p><button id="foldAll"></button><button id="editBtn" title="Изменить" aria-label="Изменить">✏️</button></div>
     <div class="gtabs" id="gtabs"></div></div>
     <div class="box" data-fold="head">
       <h2>Турнир</h2>
@@ -404,10 +407,19 @@ $('newNo').onclick = () => $('newDlg').close();
 $('newDlg').onclick = e => { if (e.target === $('newDlg')) $('newDlg').close(); };   // нажали мимо окна — закрыть
 $('newGo').onclick = () => { $('newDlg').close(); const t = blank(); persist(t); location.hash = t.id; };
 
+// пришёл в турнир из другого раздела (из «Игроков» — прямо к карточке): кнопка «назад» ведёт туда
+const backTo = (() => {
+  const s = sessionStorage.getItem('padel-back'); sessionStorage.removeItem('padel-back');
+  if (s) return s;
+  try { const r = new URL(document.referrer); return r.origin === location.origin && r.pathname !== location.pathname ? r.href : ''; } catch (e) { return ''; }
+})();
+$('backBtn').innerHTML = '<svg class="chev" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>';
+$('backBtn').onclick = () => { location.href = backTo; };
 // адрес «#турнир» или «#турнир/p3» — из «Игроков»: игрок 3 сразу выделен во всех разделах
 function route() {
   const [id, p] = location.hash.slice(1).split('/');
   T = all.find(t => t.id === id) || null;
+  $('backBtn').hidden = !(T && backTo);
   $('listView').classList.toggle('hidden', !!T);
   $('editView').classList.toggle('hidden', !T);
   scrollTo(0, 0);
