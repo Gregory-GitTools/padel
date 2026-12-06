@@ -91,7 +91,7 @@
   .pcard .also { display:block; color:var(--dim); font-size:14.5px; font-weight:700; margin-top:2px; }
   /* поиск и действия стоят под шапкой, список прокручивается под ними */
   .tourbar { display:flex; align-items:center; gap:10px; margin:0 0 4px; }
-  .tourbar span { flex:1; min-width:0; color:var(--ball); font-weight:800; font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .tourbar span { flex:1; cursor:pointer; min-width:0; color:var(--ball); font-weight:800; font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .tourbar button { min-height:42px; padding:0 14px; font-size:14px; border-radius:14px; flex:none; }
   /* стрелка обратно в турнир */
   #tourBack { width:42px; padding:0; display:grid; place-items:center; }
@@ -120,7 +120,7 @@
     </section>
     <div class="stick">
     <div class="bar"><button id="exportBtn"><i>💾</i>Скачать</button><button id="importBtn"><i>📂</i>Загрузить</button><button id="photosBtn"><i>💾</i>Фото</button></div>
-    <div class="tourbar hidden" id="tourBar"><button id="tourBack" title="К турниру" aria-label="К турниру"><svg class="chev" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><span id="tourName"></span><button id="tourAll"><i class="ppl">👥</i> Все игроки</button></div>
+    <div class="tourbar" id="tourBar"><button id="tourBack" title="Назад" aria-label="Назад"><svg class="chev" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><span id="tourName"></span><button id="tourAll"><i class="ppl">👥</i> Все игроки</button></div>
     <div class="find"><span class="qbox"><input id="q" type="text" placeholder="🔍 Имя" autocomplete="off"><button id="qClear" class="qclear" type="button" title="Стереть" aria-label="Стереть" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span><button id="newBtn">＋ Новый</button></div>
     <div class="selbar">
       <button id="mergeBtn"><i>🔗</i>Объединить</button><button id="meOn"><i>🙋</i>Это я</button>
@@ -269,8 +269,9 @@ const ini = n => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join(
 const ava = (p, name) => p && p.photo ? `<i class="ava"><img src="${p.photo}" alt="${esc(name)}"></i>` : `<i class="ava">${esc(ini(name))}</i>`;
 function renderList() {
   const q = $('q').value, xs = people().filter(x => (!tour || x.m.some(m => m.id === tour.id)) && (!flat(q) || (x.p ? x.p.names : [x.name]).some(n => found(n, q))));
-  $('tourBar').classList.toggle('hidden', !tour);
-  if (tour) $('tourName').textContent = `Турнир ${[tour.date, tour.tour || tour.place].filter(Boolean).join(' · ')}`;
+  // у всех игроков стрелка ведёт к результатам турниров, у игроков турнира — в этот турнир
+  $('tourName').textContent = tour ? `Турнир ${[tour.date, tour.tour || tour.place].filter(Boolean).join(' · ')}` : 'Результаты турниров';
+  $('tourAll').hidden = !tour;
   const key = x => x.p ? x.p.id : '+' + x.name;
   $('list').innerHTML = xs.length ? xs.map(x => `<div class="pcard ${picked.has(key(x)) ? 'picked' : ''}" role="button" tabindex="0" data-open="${esc(key(x))}">
     <label class="pick"><input type="checkbox" data-pick="${esc(key(x))}" aria-label="Отметить" ${picked.has(key(x)) ? 'checked' : ''}></label>
@@ -366,7 +367,7 @@ $('newBtn').onclick = () => {
 };
 $('backBtn').onclick = () => { location.hash = listHash; };   // назад — туда, откуда пришли: весь список или игроки турнира
 $('tourAll').onclick = () => { location.hash = ''; };
-$('tourBack').onclick = () => { location.href = 'protocol.html#' + encodeURIComponent(tour.id); };
+$('tourBack').onclick = $('tourName').onclick = () => { location.href = 'protocol.html' + (tour ? '#' + encodeURIComponent(tour.id) : ''); };
 
 $('pName').onchange = () => {
   const v = $('pName').value.trim(); if (!v) { $('pName').value = P.names[0]; return; }
