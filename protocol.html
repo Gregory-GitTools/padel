@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08111f">
 <title>Падел — результаты турниров</title>
-<link rel="stylesheet" href="app.css?v=7">
+<link rel="stylesheet" href="app.css?v=8">
 <style>
   html { scrollbar-gutter:stable; }   /* полоса прокрутки появляется и пропадает — страница не сдвигается */
   .big { width:100%; min-height:64px; font-size:19px; border-radius:18px; margin-bottom:12px; }
@@ -176,6 +176,9 @@
   .calhd .prev .chev { transform:rotate(-90deg); } .calhd .next .chev { transform:rotate(90deg); }
   /* компактный: в клетке только число, день с турниром — цветом мяча */
   .calgrid { display:grid; grid-template-columns:repeat(7, 1fr); gap:2px; }
+  /* на компьютере — два месяца рядом: прошлый и текущий */
+  .calmons { display:grid; gap:28px; } .calmons.two { grid-template-columns:1fr 1fr; }
+  .calmons .mt { display:none; text-align:center; font-family:Unbounded; font-size:14px; color:var(--dim); margin:0 0 6px; } .calmons.two .mt { display:block; }
   .calgrid i { font-style:normal; text-align:center; font-size:12px; font-weight:800; color:var(--dim); padding:0 0 4px; }
   .calgrid button, .calgrid > span { height:32px; padding:0; border-radius:8px; font-size:15px; font-weight:700; display:flex;
          align-items:center; justify-content:center; gap:1px; line-height:1; }
@@ -188,15 +191,15 @@
   dialog::backdrop { background:rgba(3,8,16,.75); }
   dialog h2 { margin:0 0 10px; } dialog p { color:var(--dim); font-size:16px; font-weight:700; line-height:1.45; margin:0 0 16px; }
   .dlgbtns { display:flex; gap:8px; } .dlgbtns button { flex:1; height:42px; border-radius:14px; font-size:16px; font-weight:800; }
-  /* под календарём одинаковые кнопки: внести, игроки и «Все» справа (без выбранного дня — погашена) */
-  .calbtns { display:flex; gap:8px; margin-top:12px; } #calAll { margin-left:auto; }
+  /* под календарём одинаковые кнопки: скачать, загрузить и справа — добавить и «Все турниры» (без выбранного дня — погашена) */
+  .calbtns { display:flex; gap:8px; margin-top:12px; } #newBtn { margin-left:auto; }
   .calbtns button { height:42px; display:inline-flex; align-items:center; gap:6px; padding:0 14px; font-size:16px; font-weight:800; border-radius:14px; white-space:nowrap; }
   .calbtns .s { display:none; } .calbtns i { font-style:normal; font-size:21px; }
   /* значок «Игроки» — светлый, а не сизый */
   i.ppl { filter:grayscale(1) brightness(2.1); }
 
-  @media (max-width:640px) { .calbtns { gap:5px; } .calbtns button { flex:1; min-width:0; flex-direction:column; justify-content:center; gap:1px; padding:0 2px; font-size:13px; line-height:1; }
-    .calbtns button i { line-height:1; } .calbtns .l { display:none; } .calbtns .s { display:inline; } #calAll { margin-left:0; } }
+  @media (max-width:640px) { .calbtns { gap:4px; } .calbtns button { flex:1; min-width:0; flex-direction:column; justify-content:center; gap:1px; padding:0; font-size:13px; letter-spacing:-.2px; line-height:1; }
+    .calbtns button i { line-height:1; } .calbtns .l { display:none; } .calbtns .s { display:inline; } #newBtn { margin-left:0; } }
   .tcard .dt { display:block; color:var(--ball); font-size:15px; font-weight:800; margin-bottom:2px; }
   .box.shut > :not(:first-child):not(.fold) { display:none; } .box.shut > h2 { margin-bottom:0; }
   /* выбранный игрок — один цвет во всех разделах */
@@ -223,8 +226,8 @@
     <div class="box" id="cal">
       <div class="calhd"><button class="prev" id="calPrev" aria-label="Предыдущий месяц"><svg class="chev" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><b id="calTitle"></b>
         <button class="next" id="calNext" aria-label="Следующий месяц"><svg class="chev" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button></div>
-      <div class="calgrid" id="calGrid"></div>
-      <div class="calbtns"><button id="newBtn"><i>＋</i><span class="l">Внести турнир</span><span class="s">Турнир</span></button><button id="exportAll"><i>💾</i>Скачать</button><button id="importBtn"><i>📂</i>Загрузить</button><button id="calAll" disabled><i>📅</i>Все</button></div>
+      <div class="calmons" id="calGrid"></div>
+      <div class="calbtns"><button id="exportAll"><i>💾</i>Скачать</button><button id="importBtn"><i>📂</i>Загрузить</button><button id="newBtn"><i>＋</i><span class="l">Добавить турнир</span><span class="s">Добавить</span></button><button id="calAll" disabled><i>📅</i>Все турниры</button></div>
     </div>
     <div id="list"></div>
     <dialog id="newDlg"><h2>Турнир на бумаге?</h2>
@@ -384,10 +387,22 @@ function renderList() {
 }
 const plural = (n, one, few, many) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? one : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? few : many}`;
 const MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+const wide = matchMedia('(min-width:900px)');
+wide.addEventListener('change', () => renderCal());
 function renderCal() {
-  const y = calM.getFullYear(), mo = calM.getMonth(), cnt = {};
+  const cnt = {};
   all.forEach(t => { const d = day(t); if (d) cnt[d] = (cnt[d] || 0) + 1; });
-  $('calTitle').textContent = `${MONTHS[mo]} ${y}`;
+  const ms = wide.matches ? [new Date(calM.getFullYear(), calM.getMonth() - 1, 1), calM] : [calM];
+  const [a, b] = [ms[0], ms[ms.length - 1]];
+  $('calTitle').textContent = ms.length === 1 ? `${MONTHS[a.getMonth()]} ${a.getFullYear()}`
+    : a.getFullYear() === b.getFullYear() ? `${MONTHS[a.getMonth()]} — ${MONTHS[b.getMonth()]} ${b.getFullYear()}`
+    : `${MONTHS[a.getMonth()]} ${a.getFullYear()} — ${MONTHS[b.getMonth()]} ${b.getFullYear()}`;
+  $('calGrid').className = 'calmons' + (ms.length > 1 ? ' two' : '');
+  $('calGrid').innerHTML = ms.map(m => `<div><b class="mt">${MONTHS[m.getMonth()]}</b><div class="calgrid">${month(m, cnt)}</div></div>`).join('');
+  $('calAll').disabled = !pick;
+}
+function month(m, cnt) {
+  const y = m.getFullYear(), mo = m.getMonth();
   const iso = d => `${y}-${String(mo + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`, now = new Date();
   const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   let h = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map(d => `<i>${d}</i>`).join('') + '<span></span>'.repeat((new Date(y, mo, 1).getDay() + 6) % 7);
@@ -395,9 +410,7 @@ function renderCal() {
     const k = iso(d), n = cnt[k], cl = (k === todayIso ? 'today ' : '') + (k === pick ? 'on' : '');
     h += n ? `<button data-day="${k}" class="${cl}">${d}</button>` : `<span class="${cl}">${d}</span>`;
   }
-  h += '<span></span>'.repeat(42 - (h.match(/<(span|button)/g) || []).length);
-  $('calGrid').innerHTML = h;
-  $('calAll').disabled = !pick;
+  return h + '<span></span>'.repeat(42 - (h.match(/<(span|button)/g) || []).length);
 }
 $('calPrev').onclick = () => { calM = new Date(calM.getFullYear(), calM.getMonth() - 1, 1); renderCal(); };
 $('calNext').onclick = () => { calM = new Date(calM.getFullYear(), calM.getMonth() + 1, 1); renderCal(); };
