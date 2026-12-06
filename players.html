@@ -220,6 +220,9 @@ function persist(p = P, del = false) {
 }
 const newId = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const owner = name => all.find(p => p.names.some(n => norm(n) === norm(name)));
+// несколько написаний — везде показываем самое полное (длинное)
+const full = p => p.names.reduce((a, b) => b.length > a.length ? b : a);
+const fullOf = n => { const o = owner(n); return o ? full(o) : n; };
 
 // дата протокола «дд.мм.гг» → для сортировки
 const iso = d => { const m = /^(\d\d)\.(\d\d)\.(\d\d)$/.exec(d || ''); return m ? `20${m[3]}-${m[2]}-${m[1]}` : ''; };
@@ -244,7 +247,7 @@ function meetings(names) {
 
 // список = все карточки + имена из протоколов, у которых карточки ещё нет
 function people() {
-  const res = all.map(p => ({ p, name:p.names[0], m:meetings(p.names) }));
+  const res = all.map(p => ({ p, name:full(p), m:meetings(p.names) }));
   const seen = new Set(all.flatMap(p => p.names.map(norm)));
   for (const t of read(PROT)) for (const n of t.names || []) {
     if (!n || seen.has(norm(n))) continue;
@@ -284,7 +287,7 @@ function renderList() {
   const key = x => x.p ? x.p.id : '+' + x.name;
   $('list').innerHTML = xs.length ? xs.map(x => `<div class="pcard ${picked.has(key(x)) ? 'picked' : ''}" role="button" tabindex="0" data-open="${esc(key(x))}">
     <label class="pick"><input type="checkbox" data-pick="${esc(key(x))}" aria-label="Отметить" ${picked.has(key(x)) ? 'checked' : ''}></label>
-    ${ava(x.p, x.name)}<b>${esc(x.name)}</b>${x.p && x.p.names.length > 1 ? `<span class="also">Также: ${esc(x.p.names.slice(1).join(', '))}</span>` : ''}<span class="tags">${esc(tags(x.p))}</span>
+    ${ava(x.p, x.name)}<b>${esc(x.name)}</b>${x.p && x.p.names.length > 1 ? `<span class="also">Также: ${esc(x.p.names.filter(n => n !== x.name).join(', '))}</span>` : ''}<span class="tags">${esc(tags(x.p))}</span>
     ${tour ? brief(x) : `<span class="met">${x.m.length ? 'Турниры: ' + x.m.slice(0, 3).map(link).join(' · ') + (x.m.length > 3 ? ` и ещё ${x.m.length - 3}` : '') : 'В турнирах нет'}</span>`}</div>`).join('')
     : `<p class="empty">${q ? 'Никого не нашли.' : 'Пока пусто.'}</p>`;
   $('newBtn').disabled = !q.trim();
@@ -302,7 +305,7 @@ function renderCard() {
     g.innerHTML = src.map(s => `<button data-v="${esc(s)}" class="${(P[k] || []).includes(s) ? 'on' : ''}">${esc(s)}</button>`).join('');
   });
   document.querySelectorAll('[data-text]').forEach(t => { t.value = P[t.dataset.text] || ''; });
-  const m = meetings(P.names), who = n => owner(n)?.me ? 'ты' : n;   // себя показываем словом «ты»
+  const m = meetings(P.names), who = n => owner(n)?.me ? 'ты' : fullOf(n);   // себя показываем словом «ты»
   m.forEach(x => { x.mates = [...new Set(x.mates.map(who))]; x.opps = [...new Set(x.opps.map(who))]; });
   $('meets').innerHTML = m.length ? m.map(x => `<a href="${href(x)}"><b>${esc(x.date || 'без даты')}</b> · ${esc(x.where)}
     ${x.mates.length ? `<small>В паре: ${esc(x.mates.join(', '))}</small>` : ''}${x.opps.length ? `<small>Против: ${esc(x.opps.join(', '))}</small>` : ''}</a>`).join('')
@@ -316,7 +319,7 @@ function renderCard() {
 function pairStats(me) {
   const set = new Set(me.names.map(norm)), mates = new Map(), opps = new Map();
   const key = n => { const o = owner(n); return o ? o.id : '+' + n; };
-  const add = (map, n, d) => { const k = key(n), x = map.get(k) || { k, name:owner(n)?.names[0] || n, n:0, w:0, t:0, l:0, d:0 };
+  const add = (map, n, d) => { const k = key(n), x = map.get(k) || { k, name:fullOf(n), n:0, w:0, t:0, l:0, d:0 };
     x.n++; x.d += d; d > 0 ? x.w++ : d < 0 ? x.l++ : x.t++; map.set(k, x); };
   for (const t of read(PROT)) for (const r of t.rounds || []) for (const m of r) {
     if (m.sa == null || m.sb == null || m.sa === '' || m.sb === '') continue;

@@ -339,16 +339,20 @@ const SHARED = ['tour', 'place', 'org', 'date', 'from', 'to'];
 const tourKey = t => (day(t) || '') + '|' + [t.tour, t.place ?? t.name, t.org, t.from].map(x => (x || '').trim().toLowerCase()).join('|');
 const groupsOf = t => all.filter(x => tourKey(x) === tourKey(t));
 const gname = (t, i) => (t.level || '').trim() || `Группа ${i + 1}`;
-const nm = i => T.names[i] || `Игрок ${i + 1}`;
+const nm = i => fullName(T.names[i]) || `Игрок ${i + 1}`;
 const done = m => Number.isInteger(m.sa) && Number.isInteger(m.sb);
 
 const ini = n => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+// у игрока несколько написаний — показываем самое полное (длинное) из его карточки; в протоколе остаётся как вписано
+const fullName = n => { if (!n) return n; let ps = []; try { ps = JSON.parse(localStorage.getItem('padel-players')) || []; } catch (e) {}
+  const p = ps.find(p => (p.names || []).some(x => x.trim().toLowerCase() === n.trim().toLowerCase()));
+  return p ? p.names.reduce((a, b) => b.length > a.length ? b : a) : n; };
 // фото из карточек игроков (страница «Игроки»), по любому написанию имени
 const pic = n => { let ps = []; try { ps = JSON.parse(localStorage.getItem('padel-players')) || []; } catch (e) {}
   const p = ps.find(p => p.photo && (p.names || []).some(x => x.trim().toLowerCase() === n.trim().toLowerCase()));
   return p ? `<img src="${p.photo}" alt="${esc(n)}">` : esc(ini(n)); };
 function standings(t = T) {
-  const st = t.names.map((_, i) => ({ i, n: t.names[i] || `Игрок ${i + 1}`, pts:0, ag:0, w:0, d:0, l:0, pl:0 }));
+  const st = t.names.map((_, i) => ({ i, n: fullName(t.names[i]) || `Игрок ${i + 1}`, pts:0, ag:0, w:0, d:0, l:0, pl:0 }));
   for (const rd of t.rounds) for (const m of rd) {
     if (!done(m)) continue;
     for (const [side, mine, theirs] of [[m.a, m.sa, m.sb], [m.b, m.sb, m.sa]]) for (const p of side) {
