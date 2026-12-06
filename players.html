@@ -458,11 +458,11 @@ $('mergeBtn').onclick = () => {
 const setMe = v => { for (const p of chosen()) { p.me = v; persist(p); } clearPick(); };
 $('meOn').onclick = () => setMe(true);
 $('meOff').onclick = () => setMe(false);
-// разъединить: у карточки остаётся первое имя с заметками, каждое другое написание — своей карточкой
+// разъединить: у карточки остаётся первое имя с заметками, каждое другое написание — своей карточкой с тем же фото
 $('splitBtn').onclick = () => {
   const cs = chosen().filter(p => p.names.length > 1); if (!cs.length) return;
   if (!confirm(`Разъединить: ${cs.map(p => p.names.join(' / ')).join('; ')}? Заметки останутся у «${cs.map(p => p.names[0]).join('», «')}».`)) return;
-  for (const p of cs) { const rest = p.names.slice(1); p.names = p.names.slice(0, 1); persist(p); rest.forEach(n => persist(blank(n))); }
+  for (const p of cs) { const rest = p.names.slice(1); p.names = p.names.slice(0, 1); persist(p); rest.forEach(n => persist(p.photo ? { ...blank(n), photo:p.photo } : blank(n))); }
   clearPick();
 };
 $('delBtn').onclick = () => {
