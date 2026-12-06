@@ -410,8 +410,7 @@ $('newGo').onclick = () => { $('newDlg').close(); const t = blank(); persist(t);
 // пришёл в турнир из другого раздела (из «Игроков» — прямо к карточке): кнопка «назад» ведёт туда
 const backTo = (() => {
   const s = sessionStorage.getItem('padel-back'); sessionStorage.removeItem('padel-back');
-  if (s) return s;
-  try { const r = new URL(document.referrer); return r.origin === location.origin && r.pathname !== location.pathname ? r.href : ''; } catch (e) { return ''; }
+  return s || '';
 })();
 $('backBtn').innerHTML = '<svg class="chev" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>';
 $('backBtn').onclick = () => { location.href = backTo; };
