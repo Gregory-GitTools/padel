@@ -27,6 +27,12 @@
   /* «Все игроки» стоит под шапкой */
   .toprow { display:grid; grid-template-columns:1fr; position:sticky; top:var(--toph, 80px); z-index:5; background:#08111f; margin:0 -14px 12px; padding:10px 14px; }
   .toprow button { min-height:52px; font-size:16px; border-radius:18px; }
+  .bar { display:flex !important; gap:6px; }
+  .bar button { flex:1; min-width:0; min-height:52px; border-radius:16px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:2px; padding:0 4px; font-size:12px; font-weight:800; line-height:1.1; white-space:nowrap; }
+  .bar button i { font-style:normal; font-size:19px; }
+  .bar button.on { border-color:var(--ball); color:var(--ball); }
+  .stick > .bar { margin-bottom:10px; }
   #pName { font-size:22px; font-family:Unbounded, sans-serif; min-height:56px; border-radius:14px; }
   .alias { color:var(--dim); font-size:15px; font-weight:700; margin:8px 2px 0; min-height:1.3em; }
   .q { font-size:15px; font-weight:800; color:var(--dim); margin:16px 0 8px; }
@@ -101,8 +107,8 @@
       <h1>Игроки</h1>
       <p>Как кого зовут и кто как играет. Имена приходят из результатов турниров.</p>
     </section>
-    <a class="jump" href="protocol.html">🏆 Результаты турниров</a>
     <div class="stick">
+    <div class="bar"><button id="toursBtn"><i>🏆</i>Турниры</button><button id="exportBtn"><i>💾</i>Файл</button><button id="importBtn"><i>📂</i>Загрузить</button><button id="photosBtn"><i>💾</i>Фото</button></div>
     <div class="tourbar hidden" id="tourBar"><span id="tourName"></span><button id="tourAll">👥 Все игроки</button></div>
     <div class="find"><input id="q" type="text" placeholder="🔍 Имя" autocomplete="off"><button id="newBtn">＋ Новый</button></div>
     <div class="selbar">
@@ -112,14 +118,13 @@
     <p class="selinfo" id="selInfo"></p>
     </div>
     <div id="list"></div>
-    <div class="files"><button id="exportBtn">⬇ Сохранить файл</button><button id="importBtn">📂 Загрузить файл</button></div>
     <input type="file" id="importFile" accept=".json,application/json" hidden>
     <p class="note">Заметки хранятся только в этом браузере. Файлом их можно перенести на другой телефон или компьютер.</p>
   </section>
 
   <!-- один игрок -->
   <section id="cardView" class="hidden">
-    <div class="toprow"><button id="backBtn">← 👥 Все игроки</button></div>
+    <div class="toprow bar"><button id="backBtn" style="flex:2"><i>👥</i>Все игроки</button><button id="meBtn"></button><button id="delBtn"><i>🗑</i>Удалить</button></div>
     <div class="box">
       <div class="who1">
         <span class="avwrap"><button class="avbtn" id="avBtn" aria-label="Фото"><i class="ava" id="pAva"></i><i class="cam">📷</i></button>
@@ -161,10 +166,6 @@
       <div class="meets" id="meets"></div>
     </div>
 
-    <div class="acts3">
-      <button id="meBtn">🙋 Это я</button>
-      <button id="delBtn">🗑 Удалить</button>
-    </div>
   </section>
 </main>
 
@@ -296,7 +297,7 @@ function renderCard() {
     : '<p class="empty" style="padding:6px 0">В результатах турниров пока нет.</p>';
   renderPairs();
   $('meBtn').classList.toggle('on', !!P.me);
-  $('meBtn').textContent = P.me ? '🙋 Это я ✓' : '🙋 Это я';
+  $('meBtn').innerHTML = '<i>🙋</i>Это я' + (P.me ? ' ✓' : '');
 }
 
 // «Это я»: по всем протоколам — с кем в паре выходит лучше и против кого труднее (разница очков в среднем за матч)
@@ -459,6 +460,19 @@ function download(name, text) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 const today = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${z(d.getDate())}.${z(d.getMonth() + 1)}.${String(d.getFullYear()).slice(2)}`; };
+$('toursBtn').onclick = () => { location.href = 'protocol.html'; };
+// все фото одним zip: «Имя.jpg»; одинаковые имена — с номером
+$('photosBtn').onclick = () => {
+  const ps = read(KEY).filter(p => p.photo), used = {};
+  if (!ps.length) { alert('Фото пока нет.'); return; }
+  const files = ps.map(p => {
+    let n = (p.names[0] || 'Игрок').replace(/[\\/:*?"<>|]/g, '_').trim() || 'Игрок';
+    used[n] = (used[n] || 0) + 1; if (used[n] > 1) n += ` (${used[n]})`;
+    return [n + '.jpg', Uint8Array.from(atob(p.photo.split(',')[1]), c => c.charCodeAt(0))];
+  });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(makeZip(files)); a.download = `padel-photos-${today()}.zip`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
 $('exportBtn').onclick = () => download(`padel-players-${today()}.json`, JSON.stringify(read(KEY), null, 1));
 $('importBtn').onclick = () => $('importFile').click();
 // загрузка добавляет новых и дополняет знакомых — ничего не стирает
@@ -485,5 +499,6 @@ $('importFile').onchange = async e => {
 route();
 </script>
 <script src="zoom.js" defer></script>
+<script src="zip.js" defer></script>
 </body>
 </html>

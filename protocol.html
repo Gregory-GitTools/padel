@@ -132,18 +132,25 @@
   /* ряд кнопок стоит под шапкой, страница прокручивается под ним */
   .toprow { position:sticky; top:var(--toph, 80px); z-index:5; background:#08111f; margin:0 -14px 12px; padding:10px 14px; }
   .toprow { display:grid; grid-template-columns:1fr auto auto; gap:10px; }
-  #foldAll { width:12.2em; }
+  .toprow .tools { display:flex; gap:8px; flex-wrap:nowrap; }
+  .toprow .tools button { flex:1; padding:0 10px; } #delBtn span { display:none; }
+  @media (max-width:760px) { #backBtn span { display:none; } }
+  .toprow .tools #backBtn { flex:2; }
+  .toprow button i { font-style:normal; font-size:18px; }
+  .toprow button span.k { font-size:14px; }
+  #foldAll { width:auto; }
   .toprow button { white-space:nowrap; min-height:52px; font-size:16px; border-radius:18px; display:flex; align-items:center; justify-content:center; gap:8px; padding:0 16px; }
   /* на телефоне три кнопки в ряд: «все» у «Свернуть» прячем, ширина у неё постоянная — ряд не прыгает */
   @media (max-width:520px) {
-    .toprow { grid-template-columns:1fr 1fr auto; gap:8px; }
+    .toprow { grid-template-columns:auto auto 1fr; gap:6px; }
     .toprow button { font-size:14.5px; padding:0 6px; gap:5px; }
+    .toprow .tools { gap:4px; }
+    .toprow .tools button, #plBtn { flex:none !important; width:44px; padding:0; }
+    .toprow .tools button { flex-direction:column; gap:0; line-height:1; }
+    .toprow .tools button span.k { font-size:10px; font-weight:800; margin-top:2px; }
     .toprow .wide { display:none; } .toprow .narrow { display:inline; }
-    #foldAll { width:7.9em; }
+    #foldAll { width:auto; }
   }
-  .row3 { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:12px; }
-  .row3 button { min-height:52px; font-size:15.5px; border-radius:16px; display:flex; align-items:center; justify-content:center; gap:7px; padding:0 6px; }
-  .row3 button i { font-style:normal; font-size:19px; }
   /* календарь на странице «Все турниры» */
   .calhd { display:grid; grid-template-columns:40px 1fr 40px; align-items:center; gap:8px; margin-bottom:6px; }
   .calhd button { height:36px; padding:0; border-radius:12px; display:grid; place-items:center; }
@@ -217,7 +224,7 @@
 
   <!-- один турнир: ввод протокола + итог -->
   <section id="editView" class="hidden">
-    <div class="toprow"><button id="backBtn"><span class="wide">← 📋 Все турниры</span><span class="narrow">← 📋 Турниры</span></button><button id="plBtn">👥 Игроки</button><button id="foldAll"></button></div>
+    <div class="toprow"><div class="tools"><button id="backBtn" title="Календарь турниров" aria-label="Календарь турниров"><i>📅</i><span class="wide">Все турниры</span></button><button id="xlsBtn" title="Скачать таблицу XLS"><i>💾</i><span class="k">XLS</span></button><button id="csvBtn" title="Скачать таблицу CSV"><i>💾</i><span class="k">CSV</span></button><button class="danger" id="delBtn" title="Удалить" aria-label="Удалить"><i>🗑</i><span class="wide">Турнир</span></button></div><button id="plBtn" title="Игроки" aria-label="Игроки">👥<span class="wide">Игроки</span></button><button id="foldAll"></button></div>
     <p class="ttl" id="tTitle"></p>
     <div class="box" data-fold="head">
       <h2>Турнир</h2>
@@ -272,11 +279,6 @@
       <div class="box chart" data-fold="chart"><h2>Итоговый график</h2><div id="chart"></div>
         <p class="note">Как набирались очки: внизу — номер игры, слева — сумма очков игрока после неё. Нажмите на имя — его линия выделится, а сам игрок — во всех разделах.</p><div class="legend" id="legend"></div></div>
       <div class="box hist" data-fold="hist"><h2>Результаты матчей</h2><p class="note">Число у имени — сколько очков у игрока всего после этой игры.</p><div id="hist"></div></div>
-    </div>
-    <div class="row3">
-      <button id="copyBtn" title="Скопировать таблицу"><i>📑</i><span>Таблицу</span></button>
-      <button id="csvBtn" title="Скачать таблицу CSV"><i>⬇</i><span>CSV</span></button>
-      <button class="danger" id="delBtn" title="Удалить турнир"><i>🗑</i><span>Турнир</span></button>
     </div>
   </section>
 </main>
@@ -564,7 +566,7 @@ const sign = v => (v > 0 ? '+' : '') + v;
 function renderResult() {
   const any = T.rounds.flat().some(done);
   $('result').classList.toggle('hidden', !any);
-  $('copyBtn').disabled = $('csvBtn').disabled = !any;
+  $('xlsBtn').disabled = $('csvBtn').disabled = !any;
   if (!any) return;
   const st = standings(), full = T.rounds.flat().every(done);
   $('resTitle').textContent = full ? 'Итог' : 'Пока по внесённым играм';
@@ -620,26 +622,29 @@ function renderHist() {
 // ---------- выгрузка ----------
 const tableRows = () => [['#', 'Игрок', 'Очки', 'Пропущено', '+/-', 'Игр', 'В-Н-П', '% выигрышей']]
   .concat(standings().map((x, i) => [i + 1, x.n, x.pts, x.ag, x.pts - x.ag, x.pl, `${x.w}-${x.d}-${x.l}`, String(pct(x)).replace('.', ',')]));
-// в буфер кладём и таблицу (Excel раскладывает по ячейкам), и текст через табуляцию; В-Н-П — как текст, иначе Excel примет за дату
-$('copyBtn').onclick = async () => {
-  let copied = false;
-  const rows = tableRows(), tsv = [title(), ...rows.map(r => r.join('\t'))].join('\n');
-  const html = `<table><tr><td colspan="8"><b>${esc(title())}</b></td></tr>` + rows.map((r, k) => '<tr>' + r.map(c =>
-    `<${k ? 'td' : 'th'} style="mso-number-format:'\\@'">${esc(c)}</${k ? 'td' : 'th'}>`).join('') + '</tr>').join('') + '</table>';
-  try {
-    await navigator.clipboard.write([new ClipboardItem({ 'text/plain': new Blob([tsv], { type:'text/plain' }), 'text/html': new Blob([html], { type:'text/html' }) })]);
-    copied = true;
-  } catch (e) { try { await navigator.clipboard.writeText(tsv); copied = true; } catch (e2) { prompt('Скопируйте:', tsv); } }
-  if (copied) $('copyBtn').querySelector('span').textContent = 'Готово ✓';
-  setTimeout(() => $('copyBtn').querySelector('span').textContent = 'Таблицу', 1800);
+// XLSX без библиотек: пять XML-файлов в zip (zip.js); числа — числами, «4-0-0» — текстом
+$('xlsBtn').onclick = () => {
+  const cell = v => /^-?\d+(,\d+)?$/.test(String(v)) ? `<c><v>${String(v).replace(',', '.')}</v></c>` : `<c t="inlineStr"><is><t>${esc(v)}</t></is></c>`;
+  const rows = [[title()], ...tableRows()].map(r => '<row>' + r.map(cell).join('') + '</row>').join('');
+  const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', NS = 'http://schemas.openxmlformats.org/', R = NS + 'officeDocument/2006/relationships';
+  const blob = makeZip([
+    ['[Content_Types].xml', X + `<Types xmlns="${NS}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`],
+    ['_rels/.rels', X + `<Relationships xmlns="${NS}package/2006/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml', X + `<workbook xmlns="${NS}spreadsheetml/2006/main" xmlns:r="${R}"><sheets><sheet name="Итог" sheetId="1" r:id="rId1"/></sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels', X + `<Relationships xmlns="${NS}package/2006/relationships"><Relationship Id="rId1" Type="${R}/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`],
+    ['xl/worksheets/sheet1.xml', X + `<worksheet xmlns="${NS}spreadsheetml/2006/main"><cols><col min="2" max="2" width="22" customWidth="1"/></cols><sheetData>${rows}</sheetData></worksheet>`],
+  ]);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileName() + '.xlsx'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 function download(name, text, type) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+const fileName = () => title().replace(/[^\wа-яёäöüõ.\- ]/gi, '_');
 $('csvBtn').onclick = () => {
   const rows = tableRows();
-  download(title().replace(/[^\wа-яё.\- ]/gi, '_') + '.csv', '﻿' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\n'), 'text/csv');
+  download(fileName() + '.csv', '﻿' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\n'), 'text/csv');
 };
 $('exportAll').onclick = () => download(`padel-protocols-${today()}.json`, JSON.stringify(all, null, 1), 'application/json');
 $('importBtn').onclick = () => $('importFile').click();
@@ -684,7 +689,7 @@ function setFold() {
     box.classList.toggle('shut', shut.has(k)); b.title = b.ariaLabel = shut.has(k) ? 'Развернуть' : 'Свернуть'; }
   const allShut = boxes.every(b => shut.has(b.dataset.fold));
   $('foldAll').classList.toggle('down', allShut);
-  $('foldAll').innerHTML = '<span>' + (allShut ? 'Развернуть' : 'Свернуть') + '<span class="wide"> все</span></span>' + CHEV;
+  $('foldAll').innerHTML = '<span>' + (allShut ? 'Развернуть' : 'Свернуть') + '</span>' + CHEV;
   localStorage.setItem(FOLD, JSON.stringify([...shut]));
 }
 for (const box of boxes) {
@@ -700,5 +705,6 @@ addFromLink();
 route();
 </script>
 <script src="zoom.js" defer></script>
+<script src="zip.js" defer></script>
 </body>
 </html>
