@@ -10,7 +10,11 @@
   html { scrollbar-gutter:stable; }
   .hidden { display:none !important; }
   .find { display:grid; grid-template-columns:1fr auto; gap:10px; margin-bottom:12px; }
-  .find input { min-height:42px; padding-top:0; padding-bottom:0; font-size:17px; border-radius:16px; }
+  .find input { min-height:42px; padding-top:0; padding-bottom:0; padding-right:44px; font-size:17px; border-radius:16px; }
+ /* крестик в строке имени — стереть всё одним нажатием; место под него оставлено всегда, без прыжков */
+ .qbox { position:relative; min-width:0; } .qbox input { width:100%; }
+ .qclear { position:absolute; right:4px; top:50%; transform:translateY(-50%); width:36px; height:36px; min-height:0; padding:0; border:none; border-radius:50%; background:none; color:inherit; opacity:.7; display:grid; place-items:center; cursor:pointer; }
+ .qclear:hover { opacity:1; } .qclear[hidden] { display:grid; visibility:hidden; }
   .find button { min-height:42px; padding:0 18px; font-size:16px; border-radius:14px; }
   .pcard { background:var(--card); display:block; width:100%; box-sizing:border-box; text-align:left; padding:14px 16px; margin-bottom:10px; border-radius:18px;
           border:1px solid var(--line); font-weight:800; cursor:pointer; }
@@ -117,7 +121,7 @@
     <div class="stick">
     <div class="bar"><button id="exportBtn"><i>💾</i>Скачать</button><button id="importBtn"><i>📂</i>Загрузить</button><button id="photosBtn"><i>💾</i>Фото</button></div>
     <div class="tourbar hidden" id="tourBar"><button id="tourBack" title="К турниру" aria-label="К турниру"><svg class="chev" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><span id="tourName"></span><button id="tourAll"><i class="ppl">👥</i> Все игроки</button></div>
-    <div class="find"><input id="q" type="text" placeholder="🔍 Имя" autocomplete="off"><button id="newBtn">＋ Новый</button></div>
+    <div class="find"><span class="qbox"><input id="q" type="text" placeholder="🔍 Имя" autocomplete="off"><button id="qClear" class="qclear" type="button" title="Стереть" aria-label="Стереть" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span><button id="newBtn">＋ Новый</button></div>
     <div class="selbar">
       <button id="mergeBtn"><i>🔗</i>Объединить</button><button id="meOn"><i>🙋</i>Это я</button>
       <button id="meOff"><i>🚫</i>Не я</button><button id="splitBtn"><i>✂️</i>Разъединить</button><button id="delPicked"><i>🗑</i>Удалить</button>
@@ -362,7 +366,9 @@ $('list').onclick = e => { if (e.target.closest('a, .pick')) return;
   const b = e.target.closest('[data-open]'); if (b) location.hash = encodeURIComponent(b.dataset.open); };
 $('list').onkeydown = e => { if (e.key === 'Enter' && e.target.dataset.open) e.target.click(); };
 // список обновляется на каждую букву; keyup — для клавиатур, которые не шлют input, пока слово не дописано
-latField($('q'), renderList); $('q').onkeyup = renderList;
+const qShow = () => { $('qClear').hidden = !$('q').value; };
+latField($('q'), () => { qShow(); renderList(); }); $('q').onkeyup = () => { qShow(); renderList(); };
+$('qClear').onclick = () => { $('q').value = ''; qShow(); renderList(); $('q').focus(); };
 $('newBtn').onclick = () => {
   // имя берём из поиска — без отдельного окна; пустое поле — кнопка не работает
   const n = toLat($('q').value).trim(); if (!n) return;
