@@ -14,8 +14,14 @@
   .tcard { background:var(--card); display:block; width:100%; text-align:left; padding:14px 16px; margin-bottom:10px; border-radius:18px; }
   .tcard b { display:block; font-size:19px; } .tcard span { display:block; color:var(--dim); font-size:15.5px; margin-top:4px; font-weight:700; }
   .tcard em { font-style:normal; color:var(--ball); }
-  .tcard span.g { margin-top:2px; } .tcard span.g i { font-style:normal; color:var(--text); }
-  .gtabs { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 12px; }
+  .tcard span.g i { font-style:normal; color:var(--text); } .tcard span.g span { margin:0; flex:1; min-width:0; }
+  .gtabs { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 14px; }
+  /* группы турнира: своя рамка цвета мяча — видно, в какой группе вы сейчас */
+  .box.grp { border-color:rgba(200,221,44,.55); }
+  .tcard { cursor:pointer; }
+  .tcard span.g { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:6px 0 0; padding:9px 12px; border-radius:12px;
+    background:rgba(255,255,255,.06); border:1px solid var(--line); }
+  .tcard span.g:hover { border-color:var(--ball); } .tcard span.g::after { content:'›'; color:var(--dim); font-size:20px; line-height:1; }
   .gtabs button { min-height:44px; padding:0 14px; font-size:15.5px; border-radius:14px; }
   .gtabs button.on { background:var(--ball); color:#0b1426; border-color:var(--ball); }
   .empty { color:var(--dim); text-align:center; padding:22px 10px; font-weight:700; }
@@ -213,7 +219,6 @@
   <section id="editView" class="hidden">
     <div class="toprow"><button id="backBtn"><span class="wide">← 📋 Все турниры</span><span class="narrow">← 📋 Турниры</span></button><button id="plBtn">👥 Игроки</button><button id="foldAll"></button></div>
     <p class="ttl" id="tTitle"></p>
-    <div class="gtabs" id="gtabs"></div>
     <div class="box" data-fold="head">
       <h2>Турнир</h2>
       <div class="meta">
@@ -223,8 +228,18 @@
         <div><label class="f" for="tDate">Дата</label><input id="tDate" data-f="date" type="text" placeholder="дд.мм.гг"></div>
         <div class="wide"><label class="f" for="tFrom">Время</label><div class="tm"><input id="tFrom" data-f="from" type="text" inputmode="numeric" maxlength="5" placeholder="00:00" aria-label="Начало">
           <span>–</span><input id="tTo" data-f="to" type="text" inputmode="numeric" maxlength="5" placeholder="00:00" aria-label="Конец"></div></div>
-        <div><label class="f" for="tLevel">Уровень группы</label><input id="tLevel" data-f="level" type="text" placeholder="C+"></div>
       </div>
+      <div class="saved"></div>
+    </div>
+
+    <div class="box grp">
+      <h2>Группы</h2>
+      <div class="gtabs" id="gtabs"></div>
+      <label class="f" for="tLevel">Уровень группы</label><input id="tLevel" data-f="level" type="text" placeholder="Например, C+ или Roosa grupp">
+    </div>
+
+    <div class="box" data-fold="group">
+      <h2 id="gTitle">Состав группы</h2>
       <h2>Игроков</h2>
       <div class="seg" id="counts"></div>
       <h2>Игроки</h2>
@@ -344,12 +359,12 @@ function renderList() {
   const res = t => { const st = standings(t), played = t.rounds.flat().filter(done).length, total = t.rounds.flat().length;
     return played === total ? `🏆 <em>${esc(st[0].n)}</em> — ${st[0].pts}` : `внесено ${played} из ${total} матчей`; };
   $('list').innerHTML = all.length ? shown.map(gs => { const t = gs[0];
-    return `<button class="tcard" data-id="${t.id}">${when(t) ? `<span class="dt">${esc(when(t))}</span>` : ''}`
+    return `<div class="tcard" role="button" data-id="${t.id}">${when(t) ? `<span class="dt">${esc(when(t))}</span>` : ''}`
       + (gs.length === 1 ? `<b>${esc(about(t) || 'Без названия')}</b><span>${t.n} игроков · ${res(t)}</span>`
         : `<b>${esc([t.tour, t.place ?? t.name, t.org].map(x => (x || '').trim()).filter(Boolean).join(' · ') || 'Без названия')}</b>`
           + `<span>${plural(gs.length, 'группа', 'группы', 'групп')} · ${gs.reduce((a, g) => a + g.n, 0)} игроков</span>`
-          + gs.map((g, i) => `<span class="g"><i>${esc(gname(g, i))}:</i> ${res(g)}</span>`).join(''))
-      + '</button>';
+          + gs.map((g, i) => `<span class="g" data-id="${g.id}"><span><i>${esc(gname(g, i))}:</i> ${res(g)}</span></span>`).join(''))
+      + '</div>';
   }).join('') : '<div class="empty">Пока пусто. Нажмите «Внести турнир».</div>';
 }
 const plural = (n, one, few, many) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? one : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? few : many}`;
@@ -413,7 +428,7 @@ function route() {
   view = Math.max(0, T.rounds.findIndex(rd => !rd.every(done))); if (view < 0) view = 0;
   focus = /^p\d+$/.test(p || '') && +p.slice(1) < T.n ? +p.slice(1) : null;
   // «Турнир» (место, игроки) открыт только у нового турнира; у внесённого — свёрнут
-  if (T.rounds.flat().some(done)) shut.add('head'); else shut.delete('head');
+  for (const k of ['head', 'group']) if (T.rounds.flat().some(done)) shut.add(k); else shut.delete(k);
   setFold(); renderEdit();
   if (focus !== null && !$('result').classList.contains('hidden')) $('result').scrollIntoView();
 }
@@ -443,7 +458,7 @@ function save() {
 }
 function renderEdit() {
   if (T.place === undefined) { T.place = T.name || ''; T.org = ''; T.level = ''; }
-  for (const f of ['tour', 'place', 'org', 'level', 'date', 'from', 'to']) document.querySelector(`.meta [data-f="${f}"]`).value = T[f] || '';
+  for (const f of ['tour', 'place', 'org', 'level', 'date', 'from', 'to']) document.querySelector(`[data-f="${f}"]`).value = T[f] || '';
   $('tTitle').textContent = title(); renderGroups();
   $('counts').innerHTML = [4, 8, 12, 16].map(c => `<button data-n="${c}" class="${T.n === c ? 'on' : ''}">${c}</button>`).join('');
   $('names').innerHTML = T.names.map((v, i) => `<input type="text" data-i="${i}" placeholder="Игрок ${i + 1}" value="${esc(v)}">`).join('');
@@ -454,6 +469,7 @@ function renderGroups() {
   $('gtabs').innerHTML = gs.map((g, i) => `<button data-g="${g.id}" class="${g.id === T.id ? 'on' : ''}">${esc(gname(g, i))}</button>`).join('')
     + '<button id="gAdd">＋ Группа</button>';
   $('delBtn').querySelector('span').textContent = gs.length > 1 ? 'Группу' : 'Турнир';
+  $('gTitle').textContent = 'Состав: ' + gname(T, gs.findIndex(g => g.id === T.id));
 }
 // новая группа берёт у турнира название, место, организатора, дату, время и корты
 $('gtabs').onclick = e => {
@@ -501,6 +517,7 @@ document.querySelector('.meta').oninput = e => { const f = e.target.dataset.f; i
   if (f === 'from' || f === 'to') e.target.value = hhmm(e.target.value);
   if (SHARED.includes(f)) for (const g of groupsOf(T)) if (g.id !== T.id) { g[f] = e.target.value; g.name = title(g); g.updated = Date.now(); persist(g); }
   T[f] = e.target.value; T.name = title(); $('tTitle').textContent = title(); save(); renderGroups(); };
+$('tLevel').oninput = e => { T.level = e.target.value; T.name = title(); $('tTitle').textContent = title(); save(); renderGroups(); };
 $('names').oninput = e => { const i = e.target.dataset.i; if (i == null) return; T.names[+i] = e.target.value.trim(); save(); renderRounds(); };
 $('counts').onclick = e => {
   const b = e.target.closest('[data-n]'); if (!b || +b.dataset.n === T.n) return;
