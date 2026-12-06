@@ -57,7 +57,6 @@
     color:var(--dim); font-weight:800; font-style:normal; overflow:hidden; }
   .pcard > .ava { position:absolute; left:14px; top:14px; width:44px; height:44px; font-size:16px; }
   .ava img { width:100%; height:100%; object-fit:cover; display:block; }
-  .pcard > .ava.ph { cursor:zoom-in; }
   /* карточка: большой кружок слева от имени — нажал, выбрал фото */
   .who1 { display:flex; align-items:center; gap:14px; }
   .who1 input { flex:1; min-width:0; }
@@ -67,10 +66,6 @@
     background:var(--ball); color:#0b1426; border:2px solid var(--card); }
   .avdel { position:absolute; left:64px; top:-6px; width:30px; height:30px; padding:0; border-radius:50%; font-size:14px; line-height:1; z-index:1; }
   .avwrap { position:relative; flex:none; }
-  /* большое фото поверх всего; нажатие где угодно закрывает */
-  .zoom { position:fixed; inset:0; z-index:80; background:rgba(3,8,16,.92); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; cursor:zoom-out; }
-  .zoom img { max-width:92vw; max-height:78vh; border-radius:20px; box-shadow:0 10px 40px rgba(0,0,0,.6); }
-  .zoom b { font-size:20px; }
   .pick { position:absolute; top:0; right:0; bottom:0; width:60px; display:grid; place-items:center; cursor:pointer; }
   .pick input { appearance:none; width:28px; height:28px; margin:0; border-radius:8px; border:2px solid rgba(255,255,255,.35); background:rgba(0,0,0,.25); cursor:pointer; display:grid; place-items:center; }
   .pick input:checked { background:var(--ball); border-color:var(--ball); }
@@ -172,7 +167,6 @@
     </div>
   </section>
 </main>
-<div class="zoom hidden" id="zoom"><img id="zoomImg" alt=""><b id="zoomName"></b></div>
 
 <script>
 const KEY = 'padel-players', PROT = 'padel-protocols';
@@ -269,7 +263,7 @@ function brief(x) {
     + `<span class="met">${met ? (me ? 'Встречались: ' : 'Турниры: ') + met : past.length ? 'Турниры: ' + past.slice(0, 3).map(link).join(' · ') : 'Раньше не встречались'}</span>`;
 }
 const ini = n => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
-const ava = (p, name) => p && p.photo ? `<i class="ava ph" data-zoom="${esc(p.id)}"><img src="${p.photo}" alt=""></i>` : `<i class="ava">${esc(ini(name))}</i>`;
+const ava = (p, name) => p && p.photo ? `<i class="ava"><img src="${p.photo}" alt="${esc(name)}"></i>` : `<i class="ava">${esc(ini(name))}</i>`;
 function renderList() {
   const q = $('q').value, xs = people().filter(x => (!tour || x.m.some(m => m.id === tour.id)) && (!flat(q) || (x.p ? x.p.names : [x.name]).some(n => found(n, q))));
   $('tourBar').classList.toggle('hidden', !tour);
@@ -286,7 +280,7 @@ function renderList() {
 
 function renderCard() {
   $('pName').value = P.names[0] || '';
-  $('pAva').innerHTML = P.photo ? `<img src="${P.photo}" alt="">` : esc(ini(P.names[0] || ''));
+  $('pAva').innerHTML = P.photo ? `<img src="${P.photo}" alt="${esc(P.names[0] || '')}">` : esc(ini(P.names[0] || ''));
   $('avDel').classList.toggle('hidden', !P.photo);
   $('alias').textContent = P.names.length > 1 ? 'Также пишется: ' + P.names.slice(1).join(', ') : '';
   document.querySelectorAll('[data-one]').forEach(g => g.querySelectorAll('button').forEach(b => b.classList.toggle('on', String(P[g.dataset.one]) === b.dataset.v)));
@@ -356,7 +350,7 @@ addEventListener('hashchange', route);
 addEventListener('storage', e => { if ((e.key === KEY || e.key === PROT) && !P) route(); });
 
 $('list').onclick = e => { if (e.target.closest('a, .pick')) return;
-  const z = e.target.closest('[data-zoom]'); if (z) { const p = all.find(x => x.id === z.dataset.zoom); if (p) return zoom(p); } const b = e.target.closest('[data-open]'); if (b) location.hash = encodeURIComponent(b.dataset.open); };
+  const b = e.target.closest('[data-open]'); if (b) location.hash = encodeURIComponent(b.dataset.open); };
 $('list').onkeydown = e => { if (e.key === 'Enter' && e.target.dataset.open) e.target.click(); };
 // список обновляется на каждую букву; keyup — для клавиатур, которые не шлют input, пока слово не дописано
 latField($('q'), renderList); $('q').onkeyup = renderList;
@@ -365,9 +359,6 @@ $('newBtn').onclick = () => {
   const n = toLat($('q').value).trim(); if (!n) return;
   const p = owner(n) || blank(n); persist(p); location.hash = p.id;
 };
-function zoom(p) { $('zoomImg').src = p.photo; $('zoomName').textContent = p.names[0]; $('zoom').classList.remove('hidden'); }
-$('zoom').onclick = () => $('zoom').classList.add('hidden');
-addEventListener('keydown', e => { if (e.key === 'Escape') $('zoom').classList.add('hidden'); });
 $('backBtn').onclick = () => { location.hash = listHash; };   // назад — туда, откуда пришли: весь список или игроки турнира
 $('tourAll').onclick = () => { location.hash = ''; };
 
@@ -493,5 +484,6 @@ $('importFile').onchange = async e => {
 
 route();
 </script>
+<script src="zoom.js" defer></script>
 </body>
 </html>

@@ -335,7 +335,7 @@ const ini = n => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join(
 // фото из карточек игроков (страница «Игроки»), по любому написанию имени
 const pic = n => { let ps = []; try { ps = JSON.parse(localStorage.getItem('padel-players')) || []; } catch (e) {}
   const p = ps.find(p => p.photo && (p.names || []).some(x => x.trim().toLowerCase() === n.trim().toLowerCase()));
-  return p ? `<img src="${p.photo}" alt="">` : esc(ini(n)); };
+  return p ? `<img src="${p.photo}" alt="${esc(n)}">` : esc(ini(n)); };
 function standings(t = T) {
   const st = t.names.map((_, i) => ({ i, n: t.names[i] || `Игрок ${i + 1}`, pts:0, ag:0, w:0, d:0, l:0, pl:0 }));
   for (const rd of t.rounds) for (const m of rd) {
@@ -699,5 +699,6 @@ setFold();
 addFromLink();
 route();
 </script>
+<script src="zoom.js" defer></script>
 </body>
 </html>
