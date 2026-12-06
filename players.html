@@ -114,7 +114,7 @@
 <body>
 <nav class="top">
   <a class="logo" href="index.html"><span class="dot"></span>ПАДЕЛ</a>
-  <div class="tabs"><a href="rules.html"><span>📜</span>Правила</a><a href="score.html"><span>🎾</span>Счёт</a><a href="ref.html"><span>📚</span>Справка</a><a href="academy.html"><span>🎓</span>Академия</a><a href="training.html"><span>🏃</span>Тренинг</a><a href="tournament.html"><span>🏆</span>Турнир</a><a href="protocol.html"><span>📋</span>Результаты турниров</a><a href="players.html" class="on"><span>👥</span>Игроки</a></div><script src="menu.js" defer></script><script src="player.js" defer></script><script src="pwa.js" defer></script>
+  <div class="tabs"><a href="rules.html"><span>📜</span>Правила</a><a href="score.html"><span>🎾</span>Счёт</a><a href="ref.html"><span>📚</span>Справка</a><a href="academy.html"><span>🎓</span>Академия</a><a href="training.html"><span>🏃</span>Тренинг</a><a href="tournament.html"><span>🏆</span>Турнир</a><a href="protocol.html"><span>📋</span>Календарь турниров</a><a href="players.html" class="on"><span>👥</span>Игроки</a></div><script src="menu.js" defer></script><script src="player.js" defer></script><script src="pwa.js" defer></script>
 </nav>
 <main class="page">
   <!-- список -->
@@ -275,7 +275,7 @@ const ava = (p, name) => p && p.photo ? `<i class="ava"><img src="${p.photo}" al
 function renderList() {
   const q = $('q').value, xs = people().filter(x => (!tour || x.m.some(m => m.id === tour.id)) && (!flat(q) || (x.p ? x.p.names : [x.name]).some(n => found(n, q))));
   // у всех игроков стрелка ведёт к результатам турниров, у игроков турнира — в этот турнир
-  $('tourName').textContent = tour ? `Турнир ${[tour.date, tour.tour || tour.place].filter(Boolean).join(' · ')}` : 'Результаты турниров';
+  $('tourName').textContent = tour ? `Турнир ${[tour.date, tour.tour || tour.place].filter(Boolean).join(' · ')}` : 'Календарь турниров';
   $('tourAll').hidden = !tour;
   const key = x => x.p ? x.p.id : '+' + x.name;
   $('list').innerHTML = xs.length ? xs.map(x => `<div class="pcard ${picked.has(key(x)) ? 'picked' : ''}" role="button" tabindex="0" data-open="${esc(key(x))}">
