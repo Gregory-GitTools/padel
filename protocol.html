@@ -52,10 +52,11 @@
   .saved { color:var(--dim); font-size:14px; font-weight:700; text-align:right; min-height:18px; margin:-6px 0 8px; }
   /* итог: пьедестал 2-1-3 */
   .podium { display:grid; grid-template-columns:1fr 1.15fr 1fr; gap:8px; align-items:end; text-align:center; }
-  .podium div { border-radius:16px 16px 6px 6px; padding:12px 6px; font-weight:800; line-height:1.25; font-size:15px; overflow-wrap:anywhere; }
+  .podium div { position:relative; border-radius:16px 16px 6px 6px; padding:12px 6px; font-weight:800; line-height:1.25; font-size:15px; overflow-wrap:anywhere; }
   .podium i { display:block; font-style:normal; font-family:Unbounded; font-size:26px; margin-bottom:4px; }
   .podium small { display:block; font-size:13px; opacity:.85; margin-top:4px; }
-  .podium .ava { display:flex; width:46px; height:46px; margin:0 auto 6px; font-size:16px; color:#0b1426; background:rgba(255,255,255,.45); border:2px solid rgba(11,20,38,.25); }
+  .podium i.pn { display:flex; align-items:center; justify-content:center; gap:6px; }
+  .podium .ava { display:flex; width:30px; height:30px; font-size:11px; font-family:inherit; color:#0b1426; background:rgba(255,255,255,.45); border:2px solid rgba(11,20,38,.25); }
   .podium .p1 { background:linear-gradient(160deg, #fff3a0, #f5c518); color:#0b1426; min-height:150px; }
   .podium .p2 { background:linear-gradient(160deg, #f2f5fa, #aab4c3); color:#0b1426; min-height:120px; }
   .podium .p3 { background:linear-gradient(160deg, #f7c69a, #c47a3c); color:#0b1426; min-height:100px; }
@@ -77,10 +78,10 @@
   #chart svg { width:100%; height:auto; display:block; }
   .legend { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
   .legend button { padding:8px 12px; font-size:15px; border-radius:999px; display:flex; align-items:center; gap:7px; }
-  .legend button i { width:12px; height:12px; border-radius:50%; display:inline-block; }
+  .legend button i.ava { width:26px; height:26px; border:3px solid; font-size:10px; margin-left:-6px; }
   .legend.focus button:not(.on) { opacity:.4; }
   .hist h3 { margin:14px 0 8px; font-size:16px; color:var(--dim); }
-  .hm { display:grid; grid-template-columns:58px 1fr auto auto auto 1fr; gap:2px; align-items:center; padding:9px 5px; margin:0 -11px 6px;
+  .hm { display:grid; grid-template-columns:1fr auto auto auto 1fr; gap:2px; align-items:center; padding:9px 5px; margin:0 -11px 6px;
         border-radius:14px; background:rgba(255,255,255,.05); font-size:12.5px; font-weight:700; line-height:1.4; }
   .hm span { min-width:0; } .hm span s { display:flex; align-items:baseline; gap:3px; text-decoration:none; }
   .hm span em { flex:1; min-width:0; font-style:normal; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -88,7 +89,9 @@
   .hm .r { text-align:right; } .hm .r s { flex-direction:row-reverse; } .hm b { font-family:Unbounded; font-size:15px; min-width:1em; text-align:center; }
   .hm i { font-style:normal; color:var(--dim); font-weight:800; } .hm .w { color:var(--ball); }
   /* корт и время: на телефоне — столбиком в одной колонке, на широком экране — две колонки, как на листе */
-  .hm .ct { display:flex; flex-direction:column; gap:1px; color:var(--dim); font-size:11px; line-height:1.2; overflow-wrap:anywhere; }
+  .hm .ct { grid-column:1 / -1; display:flex; flex-direction:column; gap:1px; color:var(--dim); font-size:11px; line-height:1.2; overflow-wrap:anywhere; }
+  .hm:not(.ed) .ct small, .hh .ct { display:none; }
+  .hist h3 small { color:var(--dim); font-weight:700; font-size:14px; }
   .hm .ct em { font-style:normal; white-space:normal; overflow:visible; } .hm .ct small { font-size:11px; font-variant-numeric:tabular-nums; min-height:1.2em; }
   .hh { background:none; padding-top:0; padding-bottom:0; color:var(--dim); font-size:11px; }
   .hh .c { grid-column:span 3; text-align:center; }
@@ -108,7 +111,8 @@
   .ed .ct .cn { flex:1; }
   @media (min-width:640px) {
     .hm { grid-template-columns:120px 50px 1fr auto auto auto 1fr; gap:4px 8px; font-size:14px; }
-    .hm .ct { display:contents; font-size:13px; } .hm .ct small { font-size:13px; }
+    .hm .ct { display:contents; font-size:13px; } .hm .ct small { font-size:13px; } .hm:not(.ed) .ct small { display:block; } .hh .ct { display:contents; }
+    .hist h3 small { display:none; }
     .ed { grid-template-columns:150px 80px 1fr auto auto auto 1fr; }
     .ed .ct .tt { width:100%; }
     .ed select { font-size:16px; }
@@ -548,7 +552,7 @@ function renderResult() {
   const st = standings(), full = T.rounds.flat().every(done);
   $('resTitle').textContent = full ? 'Итог' : 'Пока по внесённым играм';
   const sel = i => focus === i ? 'sel' : '';
-  const pod = (x, k) => x ? `<div class="p${k} ${sel(x.i)}" data-p="${x.i}"><i>${k}</i><span class="ava">${pic(x.n)}</span>${esc(x.n)}<small>${x.pts} очк · ${x.w} выигр · ${sign(x.pts - x.ag)}</small></div>` : '<div></div>';
+  const pod = (x, k) => x ? `<div class="p${k} ${sel(x.i)}" data-p="${x.i}"><i class="pn"><span class="ava">${pic(x.n)}</span>${k}</i>${esc(x.n)}<small>${x.pts} очк · ${x.w} выигр · ${sign(x.pts - x.ag)}</small></div>` : '<div></div>';
   $('podium').innerHTML = pod(st[1], 2) + pod(st[0], 1) + pod(st[2], 3);
   let h = '<tr><th>#</th><th>Игрок</th><th>Очки</th><th>Проп.</th><th>+/-</th><th>Игр</th><th class="nw">В-Н-П</th><th>%</th></tr>';
   st.forEach((x, i) => { const d = x.pts - x.ag;
@@ -576,7 +580,7 @@ function renderChart(st) {
   });
   $('chart').innerHTML = `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
   $('legend').classList.toggle('focus', focus !== null);
-  $('legend').innerHTML = st.map(x => `<button data-p="${x.i}" class="${focus === x.i ? 'on' : ''}"><i style="background:${COLORS[x.i % 16]}"></i>${esc(x.n)}</button>`).join('');
+  $('legend').innerHTML = st.map(x => `<button data-p="${x.i}" class="${focus === x.i ? 'on' : ''}"><i class="ava" style="border-color:${COLORS[x.i % 16]}">${pic(x.n)}</i>${esc(x.n)}</button>`).join('');
 }
 // выбранный игрок выделяется везде: пьедестал, таблица, график, результаты; повторное нажатие снимает выбор
 $('result').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; focus = focus === +b.dataset.p ? null : +b.dataset.p; renderRounds(); });
@@ -590,7 +594,7 @@ function renderHist() {
     + T.rounds.map((rd, r) => {
     const ms = rd.map((m, k) => [m, k]).filter(([m]) => done(m)); if (!ms.length) return '';
     for (const [m] of ms) { for (const p of m.a) sum[p] += m.sa; for (const p of m.b) sum[p] += m.sb; }
-    return `<h3>Игра ${r + 1}</h3>` + ms.map(([m, k]) => `<div class="hm"><span class="ct"><em>${esc(court(k) || 'Корт ' + (k + 1))}</em><small>${esc(when_(r))}</small></span>`
+    return `<h3>Игра ${r + 1}${when_(r) ? ` <small>· ${esc(when_(r))}</small>` : ''}</h3>` + ms.map(([m, k]) => `<div class="hm"><span class="ct"><em>${esc(court(k) || 'Корт ' + (k + 1))}</em><small>${esc(when_(r))}</small></span>`
       + `<span class="pr ${w(m.sa, m.sb)}">${side(m.a)}${cup(m.sa, m.sb)}</span>${score(m.sa, m.sb)}<i>:</i>`
       + `${score(m.sb, m.sa)}<span class="pr r ${w(m.sb, m.sa)}">${side(m.b)}${cup(m.sb, m.sa)}</span></div>`).join('');
   }).join('');
