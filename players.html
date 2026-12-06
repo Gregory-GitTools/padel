@@ -191,19 +191,6 @@ const LAT = { а:'a', б:'b', в:'v', г:'g', д:'d', е:'e', ё:'e', ж:'zh', �
 const flat = s => norm(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\p{L}\p{N}]/gu, '');
 const lat = s => [...flat(s)].map(c => LAT[c] ?? c).join('');
 const found = (name, q) => flat(name).includes(flat(q)) || lat(name).includes(lat(q));
-// имена в протоколах латиницей — в поле имени русские буквы сразу становятся латинскими («Гри» → «Gri»), большие остаются большими
-const toLat = s => [...s].map(c => { const l = LAT[c.toLowerCase()]; return l == null ? c : c === c.toLowerCase() ? l : l.charAt(0).toUpperCase() + l.slice(1); }).join('');
-function latin(inp) {
-  const at = inp.selectionStart ?? inp.value.length, v = toLat(inp.value);
-  if (v === inp.value) return;
-  const pos = toLat(inp.value.slice(0, at)).length;
-  inp.value = v; inp.setSelectionRange?.(pos, pos);
-}
-// пока клавиатура телефона собирает слово (подчёркнуто), буквы не трогаем — иначе она собьётся; переводим, когда слово готово
-const latField = (inp, then) => {
-  inp.addEventListener('input', e => { if (!e.isComposing) latin(inp); then && then(); });
-  inp.addEventListener('compositionend', () => { latin(inp); then && then(); });
-};
 
 const PLAY = ['Атакует у сетки', 'Держится сзади', 'Много свечей', 'Сильный смэш', 'Бандеха / вибора', 'Быстрые руки',
   'Играет от стекла', 'Чикита', 'Сильно, но с ошибками', 'Ровно, без ошибок', 'Ведёт пару', 'Нервничает под давлением'];
@@ -370,18 +357,17 @@ $('list').onclick = e => { if (e.target.closest('a, .pick')) return;
 $('list').onkeydown = e => { if (e.key === 'Enter' && e.target.dataset.open) e.target.click(); };
 // список обновляется на каждую букву; keyup — для клавиатур, которые не шлют input, пока слово не дописано
 const qShow = () => { $('qClear').hidden = !$('q').value; };
-latField($('q'), () => { qShow(); renderList(); }); $('q').onkeyup = () => { qShow(); renderList(); };
+$('q').oninput = $('q').onkeyup = () => { qShow(); renderList(); };
 $('qClear').onclick = () => { $('q').value = ''; qShow(); renderList(); $('q').focus(); };
 $('newBtn').onclick = () => {
   // имя берём из поиска — без отдельного окна; пустое поле — кнопка не работает
-  const n = toLat($('q').value).trim(); if (!n) return;
+  const n = $('q').value.trim(); if (!n) return;
   const p = owner(n) || blank(n); persist(p); location.hash = p.id;
 };
 $('backBtn').onclick = () => { location.hash = listHash; };   // назад — туда, откуда пришли: весь список или игроки турнира
 $('tourAll').onclick = () => { location.hash = ''; };
 $('tourBack').onclick = () => { location.href = 'protocol.html#' + encodeURIComponent(tour.id); };
 
-latField($('pName'));
 $('pName').onchange = () => {
   const v = $('pName').value.trim(); if (!v) { $('pName').value = P.names[0]; return; }
   // старое написание остаётся в списке — по нему находим игрока в протоколах
