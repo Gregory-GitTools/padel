@@ -46,18 +46,20 @@
   /* слева «Игра 1 из 4» и номера игр, справа «Игр» и «− 4 ＋» — заголовки и кнопки на одной высоте */
   .rhead { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:0 10px; margin-bottom:12px; }
   .rhead h2 { min-height:30px; margin:0 0 12px !important; }
-  .rhead .rtabs { margin-bottom:0; }
+  /* под заголовком: расставить игроков заново и вернуть прежнюю расстановку */
+  .racts { display:flex; gap:6px; }
+  .racts button { flex:1; min-width:0; max-width:170px; height:48px; padding:0 6px; border-radius:14px; font-size:15px; font-weight:800; gap:6px; white-space:nowrap; }
+  .racts button i { font-style:normal; font-size:18px; }
+  .racts button:disabled { opacity:.35; }
+  /* все игры в одном окне: у каждой своя подпись */
+  .gm { margin:16px 0 8px; font-size:16px; color:var(--dim); } .gm:first-child { margin-top:0; }
   .rcnt .stepper { gap:4px; }
   .rcnt .stepper button { width:40px; height:48px; font-size:22px; }
   .rcnt .stepper b { min-width:28px; font-size:19px; }
-  .box.shut .rhead .rtabs, .box.shut .rcnt { display:none; } .box.shut .rhead, .box.shut .rhead h2 { margin-bottom:0 !important; }
+  .box.shut .rhead .racts, .box.shut .rcnt { display:none; } .box.shut .rhead, .box.shut .rhead h2 { margin-bottom:0 !important; }
   .stepper { display:flex; align-items:center; gap:10px; }
   .stepper button { width:52px; height:52px; font-size:24px; border-radius:14px; }
   .stepper b { font-family:Unbounded; font-size:22px; min-width:34px; text-align:center; }
-  .rtabs { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
-  .rtabs button { flex:1 0 40px; max-width:56px; min-width:40px; height:48px; padding:0; font-size:17px; font-family:Unbounded; border-radius:14px; }
-  .rtabs button.ok { border-color:var(--ball); color:var(--ball); }
-  .rtabs button.on { background:var(--ball); color:#0b1426; border-color:var(--ball); }
   /* ввод игры — та же строка, что в «Результатах матчей»: корт, время, пара, счёт : счёт, пара */
   .ed .who { display:grid; gap:6px; min-width:0; }
   .ed select { appearance:none; font-size:14.5px; padding:10px 6px; min-height:46px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -71,7 +73,6 @@
   select.dup { border-color:var(--b); color:#ff8f8f; }
   .sc { width:52px; height:98px; box-sizing:border-box; text-align:center; font-family:Unbounded; font-size:30px; font-weight:900; padding:0; border-radius:16px; }
   .warn { color:#ff8f8f; font-weight:800; margin:6px 0 0; font-size:15px; }
-  .navr { display:flex; gap:10px; } .navr button { flex:1; min-height:56px; font-size:16px; border-radius:16px; }
   .saved { color:var(--dim); font-size:14px; font-weight:700; text-align:right; min-height:18px; margin:-6px 0 8px; }
   /* итог: пьедестал 2-1-3 */
   .podium { display:grid; grid-template-columns:1fr 1.15fr 1fr; gap:8px; align-items:end; text-align:center; }
@@ -272,12 +273,11 @@
     </div>
 
     <div class="box" data-fold="game">
-      <div class="rhead"><div><h2 id="rTitle"></h2><div class="rtabs" id="rtabs"></div></div>
+      <div class="rhead"><div><h2>Игры</h2><div class="racts"><button id="autoBtn"><i>🔀</i>Авто</button><button id="undoBtn"><i>↩</i>Назад</button></div></div>
       <div class="rcnt"><h2>Игр</h2>
         <div class="stepper" title="Сколько игр"><button id="rMinus" aria-label="Убрать игру">−</button><b id="rN"></b><button id="rPlus" aria-label="Добавить игру">＋</button></div></div></div>
       <div id="matches"></div>
       <div class="saved"></div>
-      <div class="navr"><button id="prevR">← Назад</button><button class="primary" id="nextR">Дальше →</button></div>
     </div>
 
     <div id="result" class="hidden">
@@ -306,7 +306,7 @@ const KEY = 'padel-protocols';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } };
-let all = load(), T = null, view = 0, focus = null;
+let all = load(), T = null, focus = null, undo = [];
 // сохраняем один турнир поверх свежего списка: если сайт открыт в двух вкладках, старая не затрёт новую
 function persist(t = T, del = false) {
   const fresh = load(), i = fresh.findIndex(x => x.id === t.id);
@@ -443,7 +443,7 @@ function route() {
   $('editView').classList.toggle('hidden', !T);
   scrollTo(0, 0);
   if (!T) { renderList(); return; }
-  view = Math.max(0, T.rounds.findIndex(rd => !rd.every(done))); if (view < 0) view = 0;
+  if (undo.id !== T.id) { undo = []; undo.id = T.id; }
   focus = /^p\d+$/.test(p || '') && +p.slice(1) < T.n ? +p.slice(1) : null;
   // «Турнир» (место, игроки) открыт только у нового турнира; у внесённого — свёрнут
   for (const k of ['head', 'group']) if (T.rounds.flat().some(done)) shut.add(k); else shut.delete(k);
@@ -512,25 +512,30 @@ $('gtabs').onclick = e => {
 };
 function renderRounds() {
   $('rN').textContent = T.rounds.length;
-  view = Math.min(view, T.rounds.length - 1);
-  $('rTitle').textContent = `Игра ${view + 1} из ${T.rounds.length}`;
-  $('rtabs').innerHTML = T.rounds.map((rd, i) => `<button data-v="${i}" class="${i === view ? 'on' : ''} ${rd.every(done) ? 'ok' : ''}">${i + 1}</button>`).join('');
-  const rd = T.rounds[view], cnt = {};
-  rd.forEach(m => [...m.a, ...m.b].forEach(p => cnt[p] = (cnt[p] || 0) + 1));
   $('names').querySelectorAll('input').forEach(x => x.classList.toggle('sel', +x.dataset.i === focus));
-  const sel = (k, s, j, p) => `<select data-k="${k}" data-s="${s}" data-j="${j}" class="${cnt[p] > 1 ? 'dup' : ''} ${p === focus ? 'sel' : ''}">` +
-    T.names.map((_, i) => `<option value="${i}"${i === p ? ' selected' : ''}>${esc(nm(i))}</option>`).join('') + '</select>';
-  const sc = (k, s, v) => `<span class="scw"><input class="sc" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" data-k="${k}" data-sc="${s}" value="${v ?? ''}" aria-label="Счёт"></span>`;
+  // расстановку меняем, пока нет ни одного счёта
+  lockAuto();
+  const sc = (r, k, s, v) => `<span class="scw"><input class="sc" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" data-r="${r}" data-k="${k}" data-sc="${s}" value="${v ?? ''}" aria-label="Счёт"></span>`;
   // корт — свой у каждой строки (один на все игры), время — общее у игры
-  $('matches').innerHTML = rd.map((m, k) => `<div class="hm ed"><span class="ct">`
+  $('matches').innerHTML = T.rounds.map((rd, r) => {
+    const cnt = {};
+    rd.forEach(m => [...m.a, ...m.b].forEach(p => cnt[p] = (cnt[p] || 0) + 1));
+    const sel = (k, s, j, p) => `<select data-r="${r}" data-k="${k}" data-s="${s}" data-j="${j}" class="${cnt[p] > 1 ? 'dup' : ''} ${p === focus ? 'sel' : ''}">` +
+      T.names.map((_, i) => `<option value="${i}"${i === p ? ' selected' : ''}>${esc(nm(i))}</option>`).join('') + '</select>';
+    return `<h3 class="gm">Игра ${r + 1}</h3>` + rd.map((m, k) => `<div class="hm ed" data-r="${r}" data-k="${k}"><span class="ct">`
       + `<input class="cn" type="text" data-court="${k}" placeholder="Корт ${k + 1}" value="${esc(court(k))}" aria-label="Корт">`
-      + `<input class="tt" type="text" inputmode="numeric" maxlength="5" data-time placeholder="00:00" value="${esc(when_(view))}" aria-label="Время"></span>`
-      + `<span class="who">${sel(k, 'a', 0, m.a[0])}${sel(k, 'a', 1, m.a[1])}<i class="cup"></i></span>${sc(k, 'a', m.sa)}<i>:</i>${sc(k, 'b', m.sb)}`
-      + `<span class="who r">${sel(k, 'b', 0, m.b[0])}${sel(k, 'b', 1, m.b[1])}<i class="cup"></i></span></div>`).join('') + (Object.values(cnt).some(c => c > 1) ? '<p class="warn">Один игрок стоит в игре дважды — проверьте по листу.</p>' : '');
-  [...$('matches').querySelectorAll('.ed')].forEach((row, k) => paint(row, rd[k]));
-  $('prevR').disabled = view === 0;
-  $('nextR').textContent = view < T.rounds.length - 1 ? `К игре ${view + 2} →` : 'К итогу ↓';
+      + `<input class="tt" type="text" inputmode="numeric" maxlength="5" data-time="${r}" placeholder="00:00" value="${esc(when_(r))}" aria-label="Время"></span>`
+      + `<span class="who">${sel(k, 'a', 0, m.a[0])}${sel(k, 'a', 1, m.a[1])}<i class="cup"></i></span>${sc(r, k, 'a', m.sa)}<i>:</i>${sc(r, k, 'b', m.sb)}`
+      + `<span class="who r">${sel(k, 'b', 0, m.b[0])}${sel(k, 'b', 1, m.b[1])}<i class="cup"></i></span></div>`).join('')
+      + (Object.values(cnt).some(c => c > 1) ? '<p class="warn">Один игрок стоит в игре дважды — проверьте по листу.</p>' : '');
+  }).join('');
+  $('matches').querySelectorAll('.ed').forEach(row => paint(row, T.rounds[row.dataset.r][row.dataset.k]));
   renderResult();
+}
+// хоть одна цифра счёта — расстановка уже сыграна
+function lockAuto() {
+  const any = T.rounds.flat().some(m => m.sa != null || m.sb != null);
+  $('autoBtn').disabled = any; $('undoBtn').disabled = any || !undo.length;
 }
 const court = k => (T.courts || [])[k] || '', when_ = r => (T.times || [])[r] || '';
 // победившая пара — жёлтая, рядом с ней кубок
@@ -553,7 +558,7 @@ $('counts').onclick = e => {
   if (T.rounds.flat().some(done) && !confirm('Сменить число игроков? Внесённые счета сотрутся.')) return;
   const n = +b.dataset.n;
   T.n = n; T.names = [...Array(n)].map((_, i) => T.names[i] || ''); T.rounds = [...Array(n - 1)].map((_, r) => schedRound(n, r));
-  view = 0; save(); renderEdit();
+  undo = []; undo.id = T.id; save(); renderEdit();
 };
 $('rMinus').onclick = () => {
   if (T.rounds.length <= 1) return;
@@ -561,28 +566,32 @@ $('rMinus').onclick = () => {
   T.rounds.pop(); save(); renderRounds();
 };
 $('rPlus').onclick = () => { if (T.rounds.length >= 30) return; T.rounds.push(schedRound(T.n, T.rounds.length % (T.n - 1))); save(); renderRounds(); };
-$('rtabs').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { view = +b.dataset.v; renderRounds(); } };
-$('prevR').onclick = () => { if (view > 0) { view--; renderRounds(); } };
-$('nextR').onclick = () => {
-  if (view < T.rounds.length - 1) { view++; renderRounds(); $('rTitle').scrollIntoView({ behavior:'smooth' }); }
-  else $('result').scrollIntoView({ behavior:'smooth' });
+// авто: игроки в случайном порядке по той же схеме — каждый сыграет с каждым в паре
+const keep = () => { undo.push(JSON.stringify(T.rounds)); if (undo.length > 30) undo.shift(); };
+$('autoBtn').onclick = () => {
+  const p = [...Array(T.n).keys()];
+  for (let i = p.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
+  keep();
+  T.rounds = T.rounds.map((_, r) => schedRound(T.n, r % (T.n - 1)).map(m => ({ ...m, a: m.a.map(x => p[x]), b: m.b.map(x => p[x]) })));
+  save(); renderRounds();
 };
+$('undoBtn').onclick = () => { if (!undo.length) return; T.rounds = JSON.parse(undo.pop()); save(); renderRounds(); };
 $('matches').addEventListener('change', e => {
   const s = e.target.closest('select'); if (!s) return;
-  T.rounds[view][+s.dataset.k][s.dataset.s][+s.dataset.j] = +s.value; save(); renderRounds();
+  keep(); T.rounds[+s.dataset.r][+s.dataset.k][s.dataset.s][+s.dataset.j] = +s.value; save(); renderRounds();
 });
 // счёт — любые числа, ничего не подставляем: что в протоколе, то и вносим
 $('matches').addEventListener('input', e => {
   const c = e.target.closest('[data-court]'), tm = e.target.closest('[data-time]');
   if (c) { (T.courts = T.courts || [])[+c.dataset.court] = c.value.trim(); save(); renderHist(); return; }
-  if (tm) { tm.value = hhmm(tm.value); (T.times = T.times || [])[view] = tm.value;
-    $('matches').querySelectorAll('[data-time]').forEach(x => { if (x !== tm) x.value = tm.value; }); save(); renderHist(); return; }
+  if (tm) { tm.value = hhmm(tm.value); (T.times = T.times || [])[+tm.dataset.time] = tm.value;
+    $('matches').querySelectorAll(`[data-time="${tm.dataset.time}"]`).forEach(x => { if (x !== tm) x.value = tm.value; }); save(); renderHist(); return; }
   const inp = e.target.closest('[data-sc]'); if (!inp) return;
   inp.value = inp.value.replace(/\D/g, '');
-  T.rounds[view][+inp.dataset.k]['s' + inp.dataset.sc] = inp.value === '' ? null : +inp.value;
-  save(); renderResult();
-  paint([...$('matches').querySelectorAll('.ed')][+inp.dataset.k], T.rounds[view][+inp.dataset.k]);
-  $('rtabs').children[view].classList.toggle('ok', T.rounds[view].every(done));
+  const m = T.rounds[+inp.dataset.r][+inp.dataset.k];
+  m['s' + inp.dataset.sc] = inp.value === '' ? null : +inp.value;
+  save(); renderResult(); paint(inp.closest('.ed'), m);
+  lockAuto();
 });
 
 // ---------- итог ----------
