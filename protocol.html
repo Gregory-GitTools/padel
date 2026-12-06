@@ -33,7 +33,22 @@
   .meta .wide { grid-column:1 / -1; }
   .tm { display:flex; align-items:center; gap:8px; } .tm span { color:var(--dim); font-weight:800; }
   .meta .tm input { flex:1; min-width:0; text-align:center; }
-  .ttl { font-size:19px; font-weight:800; color:var(--ball); margin:0 0 14px; line-height:1.35; overflow-wrap:anywhere; min-height:1.35em; }
+  .ttl { font-size:19px; font-weight:800; color:var(--ball); margin:0; line-height:1.35; overflow-wrap:anywhere; min-height:1.35em; flex:1; min-width:0; }
+  /* строка названия: справа карандаш — открывает окна ввода (Турнир, Группы, Состав, Игра) */
+  .ttlrow { display:flex; align-items:flex-start; gap:10px; margin:0 0 14px; }
+  #editBtn { flex:none; width:48px; height:48px; padding:0; border-radius:14px; font-size:21px; display:grid; place-items:center; }
+  #editBtn.on { background:var(--ball); border-color:var(--ball); }
+  /* без карандаша ввод спрятан; из окна групп остаются только вкладки — переключаться между группами */
+  #editView.view [data-fold="head"], #editView.view [data-fold="group"], #editView.view [data-fold="game"],
+  #editView.view #gAdd, #editView.view .grp label, #editView.view #tLevel { display:none !important; }
+  #editView.view .grp { padding:0; border:0; background:none; } #editView.view .grp h2 { display:none; }
+  #editView.view .gtabs:not(:has(button + button + button)) { display:none; }
+  /* номера игр и «− 4 ＋» в одну строку */
+  .rrow { display:flex; align-items:flex-start; gap:8px; margin-bottom:12px; }
+  .rrow .rtabs { flex:1; min-width:0; margin-bottom:0; }
+  .rrow .stepper { flex:none; gap:4px; }
+  .rrow .stepper button { width:40px; height:48px; font-size:22px; }
+  .rrow .stepper b { min-width:28px; font-size:19px; }
   .stepper { display:flex; align-items:center; gap:10px; }
   .stepper button { width:52px; height:52px; font-size:24px; border-radius:14px; }
   .stepper b { font-family:Unbounded; font-size:22px; min-width:34px; text-align:center; }
@@ -225,7 +240,7 @@
   <!-- один турнир: ввод протокола + итог -->
   <section id="editView" class="hidden">
     <div class="toprow"><div class="tools"><button id="backBtn" title="Календарь турниров" aria-label="Календарь турниров"><i>📅</i><span class="wide">Все турниры</span></button><button id="xlsBtn" title="Скачать таблицу XLS"><i>💾</i><span class="k">XLS</span></button><button id="csvBtn" title="Скачать таблицу CSV"><i>💾</i><span class="k">CSV</span></button><button class="danger" id="delBtn" title="Удалить" aria-label="Удалить"><i>🗑</i><span class="wide">Турнир</span></button></div><button id="plBtn" title="Игроки" aria-label="Игроки">👥<span class="wide">Игроки</span></button><button id="foldAll"></button></div>
-    <p class="ttl" id="tTitle"></p>
+    <div class="ttlrow"><p class="ttl" id="tTitle"></p><button id="editBtn" title="Изменить" aria-label="Изменить">✏️</button></div>
     <div class="box" data-fold="head">
       <h2>Турнир</h2>
       <div class="meta">
@@ -251,14 +266,13 @@
       <div class="seg" id="counts"></div>
       <h2>Игроки</h2>
       <div class="names" id="names"></div>
-      <h2>Игр</h2>
-      <div class="stepper"><button id="rMinus">−</button><b id="rN"></b><button id="rPlus">＋</button></div>
       <div class="saved"></div>
     </div>
 
     <div class="box" data-fold="game">
       <h2 id="rTitle"></h2>
-      <div class="rtabs" id="rtabs"></div>
+      <div class="rrow"><div class="rtabs" id="rtabs"></div>
+        <div class="stepper" title="Сколько игр"><button id="rMinus" aria-label="Убрать игру">−</button><b id="rN"></b><button id="rPlus" aria-label="Добавить игру">＋</button></div></div>
       <div id="matches"></div>
       <div class="saved"></div>
       <div class="navr"><button id="prevR">← Назад</button><button class="primary" id="nextR">Дальше →</button></div>
@@ -431,6 +445,7 @@ function route() {
   focus = /^p\d+$/.test(p || '') && +p.slice(1) < T.n ? +p.slice(1) : null;
   // «Турнир» (место, игроки) открыт только у нового турнира; у внесённого — свёрнут
   for (const k of ['head', 'group']) if (T.rounds.flat().some(done)) shut.add(k); else shut.delete(k);
+  setEdit(!T.rounds.flat().some(done));
   setFold(); renderEdit();
   if (focus !== null && !$('result').classList.contains('hidden')) $('result').scrollIntoView();
 }
@@ -447,6 +462,16 @@ function refresh() {
 addEventListener('storage', e => { if (e.key === KEY) refresh(); });
 addEventListener('pageshow', e => { if (e.persisted) refresh(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+function setEdit(on) {
+  $('editView').classList.toggle('view', !on); $('editBtn').classList.toggle('on', on);
+  $('editBtn').title = $('editBtn').ariaLabel = on ? 'Готово' : 'Изменить';
+}
+// карандаш: окна ввода раскрыты — можно сразу править; ещё нажатие — снова только итоги
+$('editBtn').onclick = () => {
+  const on = $('editView').classList.contains('view');
+  if (on) { ['head', 'group', 'game'].forEach(k => shut.delete(k)); setFold(); }
+  setEdit(on);
+};
 $('backBtn').onclick = () => { location.hash = ''; };
 // игроки этого турнира — на странице «Игроки»
 $('plBtn').onclick = () => { location.href = 'players.html#t=' + encodeURIComponent(T.id); };
