@@ -18,6 +18,10 @@ html.drum-open { overflow:hidden; }
 .dbtn { display:grid; place-items:center; width:64px; height:64px; border-radius:50%; text-decoration:none; font-size:32px;
   background:#16294a; border:2px solid rgba(255,255,255,.28); box-shadow:0 6px 18px rgba(0,0,0,.45); }
 .dbtn.on { background:#c8dd2c; border-color:#c8dd2c; box-shadow:0 0 22px rgba(200,221,44,.55); }
+/* команды страницы — кант цвета мяча, подпись тоже */
+button.dbtn { padding:0; cursor:pointer; color:inherit; font-family:inherit; }
+.dbtn.act { border-color:rgba(200,221,44,.75); font-size:28px; } .dbtn.act.danger { border-color:rgba(255,90,95,.8); }
+.dlabel.act { color:#d7f205; }
 /* подпись с номером — слева от кнопки, крутится вместе с ней; номер у самой кнопки */
 .dlabel { position:absolute; top:50%; right:calc(100% + 16px); transform:translateY(-50%); white-space:pre; text-align:right; line-height:1.1; pointer-events:none;
   color:#eef3ff; font-family:Unbounded, sans-serif; font-weight:700; font-size:22px; text-shadow:0 0 3px #000, 0 0 6px #000;
