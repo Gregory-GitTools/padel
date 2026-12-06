@@ -91,10 +91,15 @@
   .pcard .also { display:block; color:var(--dim); font-size:14.5px; font-weight:700; margin-top:2px; }
   /* поиск и действия стоят под шапкой, список прокручивается под ними */
   .tourbar { display:flex; align-items:center; gap:10px; margin:0 0 4px; }
-  .tourbar span { flex:1; cursor:pointer; min-width:0; color:var(--ball); font-weight:800; font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .tourbar span { flex:1; cursor:pointer; min-width:0; color:var(--ball); font-weight:800; font-size:15px; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; line-height:1.2; overflow-wrap:anywhere; }
   .tourbar button { min-height:42px; padding:0 14px; font-size:14px; border-radius:14px; flex:none; }
   /* стрелка обратно в турнир */
   #tourBack { width:42px; padding:0; display:grid; place-items:center; }
+  /* карандаш: галочки и кнопки над списком появляются только в режиме правки */
+  #editBtn { width:42px; padding:0; display:grid; place-items:center; }
+  #editBtn .pen { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+  #editBtn.on { background:var(--ball); color:#0b1426; border-color:var(--ball); }
+  body:not(.edit) .selbar, body:not(.edit) .selinfo, body:not(.edit) .pick { display:none; }
   #tourBack .chev { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; transform:rotate(-90deg); }
   .stick { position:sticky; top:var(--toph, 80px); z-index:5; background:#08111f; margin:0 -14px; padding:10px 14px 0; }
   .selbar { display:grid; grid-template-columns:1.2fr .8fr .8fr 1.2fr 1fr; gap:5px; margin-bottom:6px; }
@@ -120,7 +125,7 @@
     </section>
     <div class="stick">
     <div class="bar"><button id="exportBtn"><i>💾</i>Скачать</button><button id="importBtn"><i>📂</i>Загрузить</button><button id="photosBtn"><i>💾</i>Фото</button></div>
-    <div class="tourbar" id="tourBar"><button id="tourBack" title="Назад" aria-label="Назад"><svg class="chev" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><span id="tourName"></span><button id="tourAll"><i class="ppl">👥</i> Все игроки</button></div>
+    <div class="tourbar" id="tourBar"><button id="tourBack" title="Назад" aria-label="Назад"><svg class="chev" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><span id="tourName"></span><button id="tourAll"><i class="ppl">👥</i> Все игроки</button><button id="editBtn" title="Править" aria-label="Править" aria-pressed="false"><svg class="pen" viewBox="0 0 24 24"><path d="M4 20l4.5-1L19 8.5 15.5 5 5 15.5z"/><path d="M13.5 7l3.5 3.5"/></svg></button></div>
     <div class="find"><span class="qbox"><input id="q" type="text" placeholder="🔍 Имя" autocomplete="off"><button id="qClear" class="qclear" type="button" title="Стереть" aria-label="Стереть" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span><button id="newBtn">＋ Новый</button></div>
     <div class="selbar">
       <button id="mergeBtn"><i>🔗</i>Объединить</button><button id="meOn"><i>🙋</i>Это я</button>
@@ -415,6 +420,11 @@ function renderSel() {
   $('selInfo').textContent = cs.length ? `Отмечено: ${cs.map(p => p.names[0]).join(', ')}` : '';   // интерфейс без пояснений; строка держит место — список не прыгает
 }
 const clearPick = () => { picked.clear(); renderList(); };
+$('editBtn').onclick = () => {
+  const on = document.body.classList.toggle('edit');
+  $('editBtn').classList.toggle('on', on); $('editBtn').setAttribute('aria-pressed', on);
+  if (!on) clearPick();   // вышли из правки — отметки снимаем
+};
 const saved = p => all.some(x => x.id === p.id);
 // удалить: карточка с заметками исчезает; имя из протокола останется в списке — протоколы не меняются
 $('delPicked').onclick = () => {
