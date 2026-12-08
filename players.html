@@ -69,6 +69,22 @@
   .ava { display:inline-flex; align-items:center; justify-content:center; flex:none; border-radius:50%; background:rgba(255,255,255,.08); border:1px solid var(--line);
     color:var(--dim); font-weight:800; font-style:normal; overflow:hidden; }
   /* кружок — на всю высоту самой низкой строки (93px), строка от него не растёт */
+  /* «Это я» у заголовка: аватарка — в свою карточку; ниже победы/поражения и график по турнирам */
+  .herorow { display:flex; align-items:center; gap:12px; } .herorow > div { flex:1; min-width:0; }
+  .meava { flex:none; } .meava .ava { width:79px; height:79px; font-size:26px; }
+  .mystat { margin:0 0 14px; }
+  .mystat .pct { display:flex; justify-content:space-between; font-weight:800; font-size:15px; margin-bottom:6px; }
+  .mystat .pct .w { color:var(--ball); } .mystat .pct .l { color:#ff7a7e; } .mystat .pct small { color:var(--dim); font-weight:700; }
+  .mystat .split { display:flex; height:10px; border-radius:999px; overflow:hidden; gap:2px; }
+  .mystat .split i { display:block; } .mystat .split .w { background:var(--ball); } .mystat .split .t { background:rgba(255,255,255,.3); } .mystat .split .l { background:#e0353b; }
+  .mystat .bars { position:relative; display:flex; align-items:flex-end; gap:4px; height:118px; box-sizing:border-box; margin-top:8px; padding:18px 0 20px; }
+  .mystat .bars::after { content:""; position:absolute; left:0; right:0; bottom:calc(20px + 40px); border-top:1px dashed rgba(255,255,255,.25); pointer-events:none; }
+  .mystat .bars a { flex:1; max-width:42px; height:100%; position:relative; display:flex; align-items:flex-end; text-decoration:none; }
+  .mystat .bars a i { display:block; width:100%; min-height:3px; border-radius:5px 5px 2px 2px; background:var(--ball); opacity:.85; }
+  .mystat .bars a.lo i { background:#e0353b; }
+  .mystat .bars a:hover i, .mystat .bars a:focus-visible i { opacity:1; box-shadow:0 0 0 2px #fff; }
+  .mystat .bars b { position:absolute; left:50%; transform:translateX(-50%); font-size:11px; color:var(--text); white-space:nowrap; }
+  .mystat .bars small { position:absolute; left:50%; bottom:-18px; transform:translateX(-50%); font-size:11px; font-weight:700; color:var(--dim); white-space:nowrap; }
   .pcard > .ava { position:absolute; left:6px; top:50%; transform:translateY(-50%); width:79px; height:79px; font-size:26px; }
   .ava img { width:100%; height:100%; object-fit:cover; display:block; }
   /* карточка: большой кружок слева от имени — нажал, выбрал фото */
@@ -121,8 +137,9 @@
   <!-- список -->
   <section id="listView">
     <section class="hero">
-      <h1>Игроки</h1>
-      <p>Как кого зовут и кто как играет.</p>
+      <div class="herorow"><div><h1>Игроки</h1>
+      <p>Как кого зовут и кто как играет.</p></div><a class="meava" id="meAva" hidden></a></div>
+      <div class="mystat" id="myStat" hidden></div>
     </section>
     <div class="stick">
     <div class="bar"><button id="exportBtn"><i>💾</i>Скачать</button><button id="importBtn"><i>📂</i>Загрузить</button><button id="photosBtn"><i>💾</i>Фото</button></div>
@@ -273,7 +290,40 @@ function brief(x) {
 }
 const ini = n => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 const ava = (p, name) => p && p.photo ? `<i class="ava"><img src="${p.photo}" alt="${esc(name)}"></i>` : `<i class="ava">${esc(ini(name))}</i>`;
+// «Это я»: доля выигранных матчей — всего и по каждому турниру (столбик — ссылка в турнир)
+function myStats(me) {
+  const set = new Set(me.names.map(norm)), ts = [];
+  for (const t of read(PROT)) {
+    const idx = (t.names || []).map((n, i) => set.has(norm(n)) ? i : -1).filter(i => i >= 0);
+    if (!idx.length) continue;
+    const x = { id:t.id, i:idx[0], date:t.date || '', where:[t.tour, t.place].filter(Boolean).join(' · '), w:0, t:0, l:0 };
+    for (const r of t.rounds || []) for (const m of r) {
+      if (m.sa == null || m.sb == null || m.sa === '' || m.sb === '') continue;
+      for (const [mine, d] of [[m.a, m.sa - m.sb], [m.b, m.sb - m.sa]])
+        if (mine && mine.some(i => idx.includes(i))) d > 0 ? x.w++ : d < 0 ? x.l++ : x.t++;
+    }
+    if (x.w + x.t + x.l) ts.push(x);
+  }
+  return ts.sort((a, b) => iso(a.date).localeCompare(iso(b.date)));
+}
+function renderMe() {
+  const me = all.find(p => p.me), ts = me && !tour ? myStats(me) : [];
+  $('meAva').hidden = !me || !!tour;
+  if (me) { $('meAva').href = '#' + encodeURIComponent(me.id); $('meAva').innerHTML = ava(me, full(me)); $('meAva').setAttribute('aria-label', full(me)); }
+  $('myStat').hidden = !ts.length;
+  if (!ts.length) return;
+  const sum = k => ts.reduce((a, x) => a + x[k], 0), n = sum('w') + sum('t') + sum('l'), pc = v => Math.round(v * 100 / n);
+  const last = ts.slice(-12), lbl = last.length <= 8;
+  $('myStat').innerHTML = `<div class="pct"><span class="w">Победы ${pc(sum('w'))}%</span><small>${plural(n, 'матч', 'матча', 'матчей')}</small><span class="l">Поражения ${pc(sum('l'))}%</span></div>`
+    + `<div class="split"><i class="w" style="flex:${sum('w')}"></i>${sum('t') ? `<i class="t" style="flex:${sum('t')}"></i>` : ''}<i class="l" style="flex:${sum('l')}"></i></div>`
+    + '<div class="bars">' + last.map((x, k) => { const v = Math.round(x.w * 100 / (x.w + x.t + x.l));
+      const tip = `${x.date} ${x.where}: ${plural(x.w, 'победа', 'победы', 'побед')} из ${x.w + x.t + x.l} — ${v}%`;
+      return `<a href="${href(x)}" class="${v < 50 ? 'lo' : ''}" title="${esc(tip)}" aria-label="${esc(tip)}"><i style="height:${Math.max(3, v * .8)}px"></i>`
+        + (lbl || k === last.length - 1 ? `<b style="bottom:${Math.max(3, v * .8) + 3}px">${v}%</b>` : '')
+        + (lbl || k === 0 || k === last.length - 1 ? `<small>${esc(x.date.slice(0, 5))}</small>` : '') + '</a>'; }).join('') + '</div>';
+}
 function renderList() {
+  renderMe();
   const q = $('q').value, xs = people().filter(x => (!tour || x.m.some(m => m.id === tour.id)) && (!flat(q) || (x.p ? x.p.names : [x.name]).some(n => found(n, q))));
   // у всех игроков стрелка ведёт к результатам турниров, у игроков турнира — в этот турнир
   $('tourName').textContent = tour ? `Турнир ${[tour.date, tour.tour || tour.place].filter(Boolean).join(' · ')}` : 'Календарь турниров';

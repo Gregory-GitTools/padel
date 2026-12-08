@@ -16,7 +16,7 @@
   // ловим раньше страницы: нажатие по фото не открывает карточку, не выделяет игрока и не меняет фото
   document.addEventListener('click', (e) => {
     const img = e.target.closest('.ava img');
-    if (!img || box.contains(img)) return;
+    if (!img || box.contains(img) || img.closest('.meava')) return;   // своя аватарка у заголовка — ссылка в карточку
     e.preventDefault();
     e.stopPropagation();
     box.querySelector('img').src = img.src;
