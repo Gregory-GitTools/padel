@@ -143,7 +143,7 @@
   .pedbg { display:flex; justify-content:space-between; }
   .pedbg button { width:42px; height:42px; padding:0; border-radius:50%; border:2px solid var(--line); background-size:cover; background-position:center; }
   .pedbg button.on { border-color:var(--ball); box-shadow:0 0 0 2px var(--ball); }
-  .pedbg .court { background:linear-gradient(#174f9c, #2f7de1 58%, #fff 58%, #fff 63%, #2f7de1 63%); }
+  .pedbg .add { font-size:21px; font-weight:800; line-height:1; }
   .pedacts { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
   .pedacts button { min-height:42px; border-radius:14px; font-size:15px; padding:0 4px; }
   .pedacts .ok { background:var(--ball); color:#0b1426; border-color:var(--ball); font-weight:800; }
@@ -185,7 +185,7 @@
           <button class="avdel hidden" id="avDel" aria-label="Убрать фото">✕</button></span>
         <input id="pName" type="text" placeholder="Имя" autocomplete="off">
       </div>
-      <input type="file" id="avFile" accept="image/*" hidden>
+      <input type="file" id="avFile" accept="image/*" hidden><input type="file" id="bgFile" accept="image/*" hidden>
       <p class="alias" id="alias"></p>
 
       <p class="q">Рука</p>
@@ -481,8 +481,9 @@ $('avFile').onchange = async e => {
 
 // ---------- редактор фото: двигать, увеличивать, убрать фон или поставить свой ----------
 // в долях кружка: x, y — сдвиг центра фото, z — увеличение (1 = фото как раз закрывает кружок)
-const ED = { src:null, cut:null, z:1, x:0, y:0, bg:'orig' };
-const BGS = ['orig', '#2f7de1', 'court', '#08111f', '#d7f205', '#ffffff'];
+// own — свой фон с телефона: остаётся до закрытия страницы, можно поставить и следующему игроку
+const ED = { src:null, cut:null, own:null, z:1, x:0, y:0, bg:'orig' };
+const BGS = ['orig', 'own', '#2f7de1', 'court', '#08111f', '#d7f205', '#ffffff'];
 const cv = $('pedCv'), ZMAX = 5;
 const zmin = () => ED.bg === 'orig' ? 1 : .4;   // с новым фоном фото можно уменьшить — вокруг будет цвет
 function edPhoto(url) { const im = new Image(); im.onload = () => edOpen(im); im.src = url; }
@@ -492,10 +493,15 @@ function edOpen(img) {
   c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
   c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
   Object.assign(ED, { src:c, cut:null, z:1, x:0, y:0, bg:'orig' });
-  $('pedBg').innerHTML = BGS.map(b => `<button data-bg="${b}" class="${b === 'court' ? 'court' : ''}" aria-label="${b === 'orig' ? 'Фон как на фото' : 'Новый фон'}"
-    style="${b === 'orig' ? `background-image:url(${c.toDataURL('image/jpeg', .6)})` : b === 'court' ? '' : 'background:' + b}"></button>`).join('');
+  ED.thumb = c.toDataURL('image/jpeg', .6); edSwatches();
   $('ped').classList.remove('hidden'); document.body.style.overflow = 'hidden';
   edDraw();
+}
+function edSwatches() {
+  const ic = document.createElement('canvas'); ic.width = ic.height = 84; court(ic.getContext('2d'), 84);
+  const look = { orig:`background-image:url(${ED.thumb})`, court:`background-image:url(${ic.toDataURL()})`, own:ED.own ? `background-image:url(${ED.own.toDataURL('image/jpeg', .6)})` : '' };
+  $('pedBg').innerHTML = BGS.map(b => `<button data-bg="${b}" class="${b === 'own' && !ED.own ? 'add' : ''}" aria-label="${{ orig:'Фон как на фото', own:'Свой фон' }[b] || 'Новый фон'}"
+    style="${look[b] ?? 'background:' + b}">${b === 'own' && !ED.own ? '＋' : ''}</button>`).join('');
 }
 const edClose = () => { $('ped').classList.add('hidden'); $('ped').classList.remove('busy'); document.body.style.overflow = ''; ED.src = ED.cut = null; };
 function edClamp() {
@@ -505,16 +511,30 @@ function edClamp() {
   const lx = ED.bg === 'orig' ? hw - .5 : .5, ylo = ED.bg === 'orig' ? .5 - hh : Math.max(-.5, .5 - hh), yhi = ED.bg === 'orig' ? hh - .5 : .5;
   ED.x = Math.min(lx, Math.max(-lx, ED.x)); ED.y = Math.min(yhi, Math.max(ylo, ED.y));
 }
+// корт за спиной: решётка, стёкла со стойками, синий пол с линией подачи и средней линией
 function court(g, S) {
-  const gr = g.createLinearGradient(0, 0, 0, S); gr.addColorStop(0, '#174f9c'); gr.addColorStop(1, '#2f7de1');
-  g.fillStyle = gr; g.fillRect(0, 0, S, S);
-  g.fillStyle = 'rgba(127,211,255,.18)'; g.fillRect(0, 0, S, S * .3);   // стекло
-  g.fillStyle = 'rgba(255,255,255,.9)'; g.fillRect(0, S * .62, S, S * .025); g.fillRect(S * .4875, S * .62, S * .025, S * .38);   // линии корта
+  g.fillStyle = '#0c1a2e'; g.fillRect(0, 0, S, S);
+  g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = Math.max(1, S / 300);
+  for (let i = -S; i < S * 2; i += S / 22) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + S * .3, S * .3); g.moveTo(i, S * .3); g.lineTo(i + S * .3, 0); g.stroke(); }   // решётка
+  const gl = g.createLinearGradient(0, S * .3, 0, S * .62); gl.addColorStop(0, 'rgba(160,215,255,.35)'); gl.addColorStop(1, 'rgba(160,215,255,.12)');
+  g.fillStyle = gl; g.fillRect(0, S * .3, S, S * .32);   // стекло
+  g.fillStyle = '#1e2c40'; g.fillRect(0, S * .29, S, S * .015);
+  for (let i = 0; i <= 4; i++) g.fillRect(i * S / 4 - S * .008 + (i === 0 ? S * .008 : i === 4 ? -S * .008 : 0), 0, S * .016, S * .62);   // стойки
+  g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.moveTo(S * .08, S * .62); g.lineTo(S * .2, S * .3); g.lineTo(S * .24, S * .3); g.lineTo(S * .12, S * .62); g.fill();   // блик
+  const fl = g.createLinearGradient(0, S * .62, 0, S); fl.addColorStop(0, '#2569c4'); fl.addColorStop(1, '#2f7de1');
+  g.fillStyle = fl; g.fillRect(0, S * .62, S, S * .38);   // пол
+  g.fillStyle = '#fff'; g.fillRect(0, S * .76, S, S * .012);   // линия подачи
+  g.beginPath(); g.moveTo(S * .497, S * .76); g.lineTo(S * .503, S * .76); g.lineTo(S * .51, S); g.lineTo(S * .49, S); g.fill();   // средняя линия
+}
+// свой фон: заполняет кружок целиком, лишнее по краям обрезается
+function own(g, S) {
+  const o = ED.own, k = Math.max(S / o.width, S / o.height);
+  g.drawImage(o, (S - o.width * k) / 2, (S - o.height * k) / 2, o.width * k, o.height * k);
 }
 function edPaint(c) {
   const g = c.getContext('2d'), S = c.width;
   g.clearRect(0, 0, S, S);
-  if (ED.bg === 'court') court(g, S); else if (ED.bg !== 'orig') { g.fillStyle = ED.bg; g.fillRect(0, 0, S, S); }
+  if (ED.bg === 'court') court(g, S); else if (ED.bg === 'own') own(g, S); else if (ED.bg !== 'orig') { g.fillStyle = ED.bg; g.fillRect(0, 0, S, S); }
   const s = ED.z * S / Math.min(ED.src.width, ED.src.height), w = ED.src.width * s, h = ED.src.height * s;
   g.drawImage(ED.bg === 'orig' ? ED.src : ED.cut, S * (.5 + ED.x) - w / 2, S * (.5 + ED.y) - h / 2, w, h);
 }
@@ -546,6 +566,8 @@ async function edCut() {
 }
 $('pedBg').onclick = async e => {
   const b = e.target.closest('[data-bg]'); if (!b || $('ped').classList.contains('busy')) return;
+  // свой фон: первое нажатие — выбрать картинку, повторное по выбранному — заменить
+  if (b.dataset.bg === 'own' && (!ED.own || ED.bg === 'own')) return $('bgFile').click();
   if (b.dataset.bg !== 'orig' && !ED.cut) {
     const src = ED.src; $('ped').classList.add('busy');
     try { ED.cut = await edCut(); } catch (err) { console.error(err); alert('Не получилось убрать фон. Первый раз нужен интернет.'); }
@@ -571,6 +593,16 @@ $('pedSt').onwheel = e => { e.preventDefault(); ED.z *= Math.exp(-e.deltaY * .00
 $('pedZ').oninput = () => { ED.z = zmin() * Math.pow(ZMAX / zmin(), $('pedZ').value / 1000); edClamp(); edPaint(cv); };
 $('pedIn').onclick = () => { ED.z *= 1.15; edDraw(); };
 $('pedOut').onclick = () => { ED.z /= 1.15; edDraw(); };
+$('bgFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const im = await createImageBitmap(f, { imageOrientation:'from-image' }), k = Math.min(1, 1000 / Math.min(im.width, im.height)), c = document.createElement('canvas');
+    c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    ED.own = c;
+  } catch (err) { return alert('Не получилось открыть фото.'); }
+  edSwatches(); if (ED.bg === 'own') ED.bg = 'orig';   // чтобы нажатие ниже поставило фон, а не открыло выбор снова
+  $('pedBg').querySelector('[data-bg="own"]').click();
+};
 $('pedNew').onclick = () => $('avFile').click();
 $('pedNo').onclick = edClose;
 $('pedOk').onclick = () => {
